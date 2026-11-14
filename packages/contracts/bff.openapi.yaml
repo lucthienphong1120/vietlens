@@ -101,6 +101,26 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '503': { $ref: '#/components/responses/Unavailable' }
 
+  /internal/v1/screener/backtest:
+    get:
+      operationId: screenerBacktest
+      summary: Quick weekly backtest of the Bộ lọc criteria (equal weight, 0.3% per side costs, point-in-time inputs, last 60 weeks); cached 10 min
+      parameters:
+        - name: c
+          in: query
+          description: 'Same criteria string as /internal/v1/screener'
+          schema: { type: string }
+      responses:
+        '200':
+          description: NAV against VN-Index by week; empty columns with meta.missing ['screener_backtest'] when there is no scored history
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScreenerBacktestEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '501': { description: The store has no scored history (in-memory store) }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
   /internal/v1/screeners/performance:
     get:
       operationId: screenerPerformance
@@ -120,6 +140,28 @@ paths:
               schema: { $ref: '#/components/schemas/PerfEnvelope' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/screeners/performance/rrg:
+    get:
+      operationId: screenerPerformanceRrg
+      summary: 'Hiệu suất: RRG theo mã (weekly RS-Ratio/Momentum vs VN-Index) của các mã đang xếp hạng; Free sees VN30 only'
+      parameters:
+        - { name: period, in: query, schema: { type: string, enum: [d1, w1, m1, m3, ytd], default: d1 } }
+        - { name: by, in: query, schema: { type: string, enum: [ret, risk], default: ret } }
+        - { name: scope, in: query, schema: { type: string, enum: [all, vn30, HOSE, HNX, UPCOM], default: all }, description: Free is forced to vn30 }
+        - { name: sector, in: query, schema: { type: string, maxLength: 60, default: '' }, description: sectorId slug }
+        - { name: minValue, in: query, schema: { type: integer, enum: [1, 5, 20, 50, 200], default: 5 }, description: Floor on 20-bar mean traded value, tỷ đồng }
+        - { name: hideLocked, in: query, schema: { type: integer, enum: [0, 1], default: 1 } }
+      responses:
+        '200':
+          description: One point per ranked ticker that has weekly waves, in board order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PerfRrgEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '501': { description: The store has no stock waves (in-memory store) }
         '503': { $ref: '#/components/responses/Unavailable' }
 
   /internal/v1/screeners/accumulation:
@@ -1141,6 +1183,33 @@ components:
       type: object
       required: [data, meta]
       properties: { data: { $ref: '#/components/schemas/ScreenerResult' }, meta: { $ref: '#/components/schemas/Meta' } }
+    ScreenerBacktestEnvelope:
+      type: object
+      required: [data, meta]
+      properties: { data: { $ref: '#/components/schemas/ScreenerBacktest' }, meta: { $ref: '#/components/schemas/Meta' } }
+    BacktestStats:
+      type: object
+      description: Fractions (0.05 = 5%); NAV starts at 100
+      required: [total, cagr, maxDD, posWeeks]
+      properties:
+        total: { type: number }
+        cagr: { type: [number, 'null'], description: null under 26 weeks }
+        maxDD: { type: number, description: 'Max drawdown on the weekly NAV points, <= 0' }
+        posWeeks: { type: number, description: Share of weeks with a positive net return }
+    ScreenerBacktest:
+      type: object
+      description: Columnar, weeks + 1 entries; the first is the start point (first entry session, NAV 100 on both lines, no names held), then one per simulated week with d the week's mark session
+      required: [d, nav, benchNav, nNames, stats, benchStats, weeks, skipped, locked]
+      properties:
+        d: { type: array, items: { type: string, format: date } }
+        nav: { type: array, items: { type: number } }
+        benchNav: { type: array, items: { type: number }, description: VN-Index rebased to 100 }
+        nNames: { type: array, items: { type: integer }, description: Basket size each week (0 at the start point) }
+        stats: { $ref: '#/components/schemas/BacktestStats' }
+        benchStats: { $ref: '#/components/schemas/BacktestStats' }
+        weeks: { type: integer, description: Simulated weeks (columns minus the start point) }
+        skipped: { type: integer, description: Name-weeks that passed the criteria but had no entry close, so were not bought }
+        locked: { type: array, items: { type: string }, description: Criteria the tier cannot use (not applied) }
     ScrRet:
       type: object
       description: Period returns in percent; null when not computable
@@ -1212,6 +1281,28 @@ components:
         lockedRest: { type: integer }
         universe: { type: integer }
         intraday: { type: boolean }
+    PerfRrgPoint:
+      type: object
+      required: [symbol, phase, rs, mom, tail]
+      properties:
+        symbol: { type: string }
+        phase: { type: string, enum: [leading, weakening, lagging, improving] }
+        rs: { type: number }
+        mom: { type: number }
+        tail:
+          type: array
+          description: '[rs, mom] per week, index 0 = current week'
+          items: { type: array, minItems: 2, maxItems: 2, prefixItems: [{ type: number }, { type: number }] }
+    PerfRrgResult:
+      type: object
+      required: [items, asOf]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/PerfRrgPoint' } }
+        asOf: { type: string, format: date, nullable: true, description: 'newest weekly wave date; null when there are no waves' }
+    PerfRrgEnvelope:
+      type: object
+      required: [data, meta]
+      properties: { data: { $ref: '#/components/schemas/PerfRrgResult' }, meta: { $ref: '#/components/schemas/Meta' } }
     AccBox:
       type: object
       required: [n, from, hh, ll, width, found]

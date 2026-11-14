@@ -40,6 +40,19 @@ DATABASE_URL=$GATEWAY_DATABASE_URL go run ./cmd/api
 
 Free sees `plan: {"locked":true,"upgrade":"pro"}`, and analyst `points` are left out.
 
+## Screener quick backtest
+
+`GET /internal/v1/screener/backtest?c=key:value,...` replays the custom screener's criteria (same `c` syntax and the same Go predicates as `GET /internal/v1/screener`, via `analysis.Passes`) over the stored weekly history. It answers `{d, nav, benchNav, nNames, stats, benchStats, weeks, locked}`: one column entry per simulated week, NAV indexed to 100, stats as fractions (`total`, `cagr` or null, `maxDD`, `posWeeks`). An empty history gives empty columns and `meta.missing: ['screener_backtest']`; bad criteria give 400 `bad_criteria`.
+
+Rules (a quick measurement, not a recommendation):
+
+- **Rebalance dates**: the last scored session of each ISO week for the latest `model_version`, at most 60 weeks (about one year stored).
+- **Fills**: the basket picked on `d` is bought at the close of the next VNINDEX session and held to the close after the next rebalance; back-adjusted closes; a name that stops trading keeps its last price until the next rebalance.
+- **Point-in-time inputs**: scores at `d`; `pivot` from the last indicators row on or before `d`; `phase` and foreign net from the last sector wave on or before `d`; ratios from the latest period strictly before `d` that was already published (`published_at`, else quarter end + 45 days, +90 for Q4). Rows flagged `illiquid` at `d` are dropped. There is no survivorship filter, but names dropped by the data vendor earlier are missing.
+- **Costs**: 0.2% fee plus 0.1% slippage per side on one-sided turnover (first buy and final sale included), equal weights, cash on an empty basket.
+- **Cache**: history and results are cached 10 minutes (results keyed by the criteria and the tier's foreign-flow entitlement).
+- **Limits**: no lot sizes, T+2 lock, price limits or ADV cap; CAGR is null under 26 weeks.
+
 ## Realtime (workstream C, docs/13 D1/D2)
 
 ```bash
@@ -75,9 +88,12 @@ Screener routes (Hiệu suất, Tích lũy, Hồi & Điều chỉnh; docs/14), w
 
 ```bash
 curl -H "X-HM-Token: $TOKEN" 'localhost:8081/internal/v1/screeners/performance?period=w1&by=risk&scope=HOSE&minValue=20'
+curl -H "X-HM-Token: $TOKEN" 'localhost:8081/internal/v1/screeners/performance/rrg?period=d1&by=ret&scope=all'
 curl -H "X-HM-Token: $TOKEN" 'localhost:8081/internal/v1/screeners/accumulation?group=near&sort=vol&hideLocked=0'
 curl -H "X-HM-Token: $TOKEN" 'localhost:8081/internal/v1/screeners/bounce?sort=strength&sector=bank'
 ```
+
+`GET /internal/v1/screeners/performance/rrg` takes the same query as `/performance` and returns `{items, asOf}`: the tickers on the board (top 20, board order, same Free VN30 rule) as `{symbol, phase, rs, mom, tail}` with `tail` = up to 12 weekly `[rs, mom]` points, newest first, read from `mkt.stock_waves` (migration 0019, written nightly by py/analytics). `asOf` is the newest wave date (`null` when the table is empty); tickers without waves, or whose newest wave is older than the latest, are left out. Waves are cached 5 min. A store without Postgres answers 501.
 
 Common parameters: `scope` = `all|vn30|HOSE|HNX|UPCOM`, `sector` (the sectorId slug, e.g. `bank`, ≤ 60 chars), `minValue` (tỷ đồng GTGD TB20) = `1|5|20|50|200` (default 5), `hideLocked` = `0|1` (default 1). Per screen: performance `period` = `d1|w1|m1|m3|ytd`, `by` = `ret|risk`; accumulation `group` = `pass|near`, `sort` = `len|top|vol`; bounce `sort` = `dip|strength|support`. A value outside the list answers 400 `bad_query`. Rows also need price ≥ 5,000đ and ≥ 18/20 active sessions. Performance returns the top 20, accumulation up to 100, bounce the top 50 plus all map points.
 

@@ -6,15 +6,16 @@
  */
 import { cn } from 'cn'
 import { buttonVariants } from '@/components/ui/button'
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { RefreshCw } from 'lucide-react'
+import { RRGChart } from '../../components/charts/RRGChart'
 import { Disclaimer, ErrorState, PageTitle, Panel, Segmented, Spark } from '../../components/ui'
 import { SESSIONS } from '../../lib/domain'
 import { cx, fmtInt, toneColor } from '../../lib/format'
 import { useHm } from '../../lib/hm-state'
 import { useT } from '../../lib/i18n'
-import { getPerf } from '../../lib/market/api'
+import { getPerf, getPerfRrg } from '../../lib/market/api'
 import type { View } from '../../lib/market/types'
 import { PerfBoard } from './PerfBoard'
 import { ControlCard, RankDelta, ScrIntent, ScrLimitBadge, ScrPrice, TempTag } from './QuickParts'
@@ -34,6 +35,46 @@ import { useFrozenOrder, useQuick } from './useQuick'
 export const loadPerfPage = () =>
   getPerf({ data: perfQuery({ period: 'd1', by: 'ret', qf: DEFAULT_QF }, false) })
 
+/** Weekly RRG of the ranked tickers; refetched when the board query changes (nightly data, no poll). */
+function useRrg(query: ReturnType<typeof perfQuery>) {
+  const key = JSON.stringify(query)
+  const [res, setRes] = useState<{
+    key: string
+    view: Awaited<ReturnType<typeof getPerfRrg>> | null
+    failed: boolean
+  } | null>(null)
+  useEffect(() => {
+    let live = true
+    getPerfRrg({ data: JSON.parse(key) as typeof query })
+      .then((view) => live && setRes({ key, view, failed: false }))
+      .catch((err) => {
+        console.warn('[perf-rrg]', err)
+        if (live) setRes({ key, view: null, failed: true })
+      })
+    return () => {
+      live = false
+    }
+  }, [key])
+  // A result for another query (the board changed, the fetch is still running) is stale: show nothing.
+  const cur = res?.key === key ? res : null
+  const view = cur?.view ?? null
+  const points = useMemo(
+    () =>
+      (view?.data.items ?? []).slice(0, 12).map((p) => ({
+        ...p,
+        id: p.symbol,
+        name: p.symbol,
+        short: p.symbol,
+      })),
+    [view],
+  )
+  return {
+    points,
+    asOf: view?.data.asOf ?? null,
+    failed: (cur?.failed ?? false) || (view?.meta.missing.includes('screeners_rrg') ?? false),
+  }
+}
+
 export function PerfPage({ data }: { data: View<PerfResult> }) {
   const t = useT()
   const { tier, freshEff, session } = useHm()
@@ -51,6 +92,7 @@ export function PerfPage({ data }: { data: View<PerfResult> }) {
     { live: SESSIONS[session].live, freshEff },
   )
   const result = view.data
+  const rrg = useRrg(perfQuery({ period, by, qf }, free))
   const failed = view.meta.missing.includes('screeners')
   const keys = result.items.map((x) => x.symbol)
   const frozen = useFrozenOrder(keys, key)
@@ -209,6 +251,25 @@ export function PerfPage({ data }: { data: View<PerfResult> }) {
             streaming={streaming}
             onSector={toggleSector}
           />
+          <Panel
+            className="mt-3"
+            title={
+              t('Xoay vòng theo mã (RRG tuần, so với VN-Index)') +
+              (rrg.asOf ? ` · ${t('tuần đến')} ${rrg.asOf.slice(8)}/${rrg.asOf.slice(5, 7)}` : '')
+            }
+          >
+            {rrg.failed || !rrg.points.length ? (
+              <p className="text-[13px] c-subtle">
+                {t(rrg.failed ? 'Chưa tải được biểu đồ RRG' : 'Chưa có dữ liệu RRG cho các mã này')}
+              </p>
+            ) : (
+              <RRGChart
+                sectors={rrg.points}
+                tail={12}
+                label={t('Biểu đồ xoay vòng cổ phiếu (RRG)')}
+              />
+            )}
+          </Panel>
         </div>
       )}
       <Disclaimer className="mt-3" />

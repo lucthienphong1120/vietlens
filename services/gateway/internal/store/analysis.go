@@ -30,7 +30,16 @@ type AnalysisStore interface {
 	StockNews(ctx context.Context, symbol string, before time.Time, n int) ([]domain.StockNews, error)
 }
 
-var _ AnalysisStore = (*Postgres)(nil)
+// ScreenerHistoryStore serves the screener backtest. It is separate from
+// AnalysisStore so the other analysis routes do not depend on it.
+type ScreenerHistoryStore interface {
+	ScreenerHistory(ctx context.Context) (analysis.History, domain.Meta, error)
+}
+
+var (
+	_ AnalysisStore        = (*Postgres)(nil)
+	_ ScreenerHistoryStore = (*Postgres)(nil)
+)
 
 func round1(v float64) float64 { return math.Round(v*10) / 10 }
 
@@ -57,7 +66,7 @@ LEFT JOIN LATERAL (SELECT pivot FROM mkt.indicators_daily i WHERE i.symbol = y.s
 LEFT JOIN mkt.sectors sec ON sec.code = y.sector_code
 LEFT JOIN sw ON sw.sector_code = y.sector_code
 LEFT JOIN rq ON rq.symbol = y.symbol
-LEFT JOIN mkt.quotes_snapshot q ON q.symbol = y.symbol
+LEFT JOIN mkt.quotes_snapshot q ON q.symbol = y.symbol` + snapTradingDaySQL + `
 LEFT JOIN LATERAL (` + delayedBarSQL + `) dm ON true
 ORDER BY y.symbol`
 
@@ -67,6 +76,13 @@ func pctChange(c int64, prev *int64) float64 {
 	}
 	return round2(float64(c-*prev) / float64(*prev) * 100)
 }
+
+// snapTradingDaySQL keeps a quotes_snapshot row only when its Vietnam date is a trading
+// day: mkt.trading_calendar when it has the date, else Monday–Friday (realtime.TradingDay).
+// A stray weekend or holiday snapshot would otherwise turn the whole screen "intraday".
+const snapTradingDaySQL = ` AND COALESCE(
+  (SELECT c.is_trading FROM mkt.trading_calendar c WHERE c.d = (q.ts AT TIME ZONE 'Asia/Ho_Chi_Minh')::date),
+  EXTRACT(ISODOW FROM q.ts AT TIME ZONE 'Asia/Ho_Chi_Minh') < 6)`
 
 // liveAfter keeps a realtime snapshot only when it is from a later trading
 // day than the last stored bar (Asia/Ho_Chi_Minh dates).
@@ -152,11 +168,9 @@ func (p *Postgres) ScoredUniverse(ctx context.Context) ([]analysis.Row, domain.M
 			&r.RS[0], &r.RS[1], &r.VolX, &r.PivotDist, &pivot, &r.PE, &r.PB, &r.ROE, &r.EPSG, &foreignNet, &dts, &dc); err != nil {
 			return nil, domain.Meta{}, err
 		}
-		st := domain.Stage(stage)
-		if !st.Valid() || !domain.Verdict(verdict).Valid() {
-			return nil, domain.Meta{}, fmt.Errorf("universe %s: bad verdict/stage %q/%q", r.Symbol, verdict, stage)
+		if r.Verdict, r.Stage, err = verdictStage(r.Symbol, verdict, stage); err != nil {
+			return nil, domain.Meta{}, err
 		}
-		r.Verdict, r.Stage = verdict, st.Label()
 		r.Scores, r.MissingScores = scoreList(sc)
 		r.Price, r.Change = float64(c)/1000, pctChange(c, prev)
 		r.RS = [2]float64{round2(r.RS[0]), round2(r.RS[1])}
@@ -185,6 +199,16 @@ func (p *Postgres) ScoredUniverse(ctx context.Context) ([]analysis.Row, domain.M
 		meta.Missing = []string{"scores"}
 	}
 	return out, meta, nil
+}
+
+// verdictStage validates a stored verdict/stage pair and returns the verdict
+// and the stage's display label (shared by the live and the historical screen).
+func verdictStage(symbol, verdict, stage string) (string, string, error) {
+	st := domain.Stage(stage)
+	if !st.Valid() || !domain.Verdict(verdict).Valid() {
+		return "", "", fmt.Errorf("universe %s: bad verdict/stage %q/%q", symbol, verdict, stage)
+	}
+	return verdict, st.Label(), nil
 }
 
 func ptrF(v float64) *float64 { return &v }
@@ -226,7 +250,7 @@ func (p *Postgres) Quotes(ctx context.Context, syms []string) ([]analysis.QuoteI
 		LEFT JOIN mkt.sectors sec ON sec.code = y.sector_code
 		LEFT JOIN LATERAL (SELECT d, c, v FROM mkt.ohlcv_daily o WHERE o.symbol = y.symbol ORDER BY d DESC LIMIT 1) b ON true
 		LEFT JOIN LATERAL (SELECT c FROM mkt.ohlcv_daily o WHERE o.symbol = y.symbol AND o.d < b.d ORDER BY d DESC LIMIT 1) pb ON true
-		LEFT JOIN mkt.quotes_snapshot q ON q.symbol = y.symbol
+		LEFT JOIN mkt.quotes_snapshot q ON q.symbol = y.symbol`+snapTradingDaySQL+`
 		LEFT JOIN LATERAL (`+strings.Replace(delayedBarSQL, "$1", "$2", 1)+`) dm ON true
 		WHERE y.symbol = ANY($1) AND y.status = 'listed'
 		ORDER BY array_position($1, y.symbol)`, syms, delayedLag)

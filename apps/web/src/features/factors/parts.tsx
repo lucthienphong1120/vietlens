@@ -137,7 +137,14 @@ export function HeadlineTable({ rows, caption }: { rows: BacktestRow[]; caption:
 }
 
 /** Portfolio vs equal weight vs VNINDEX, indexed to 100, with a one-sentence text summary. */
-export function NavPanel({ view }: { view: NavView }) {
+export function NavPanel({
+  view,
+  labels,
+}: {
+  view: Omit<NavView, 'ew'> & { ew?: number[] }
+  /** Line names; the defaults are the factor-lab ones. */
+  labels?: { nav: string; bench: string }
+}) {
   const t = useT()
   const n = view.labels.length
   if (!n)
@@ -151,17 +158,29 @@ export function NavPanel({ view }: { view: NavView }) {
   const last = (a: number[]) => a[a.length - 1]
   const chg = (a: number[]) => fmtPct(last(a) - 100, 1)
   const items = [
-    { key: 'nav', label: t('Danh mục nhân tố'), color: 'var(--s1)', values: view.nav },
-    { key: 'ew', label: t('Cân bằng đều'), color: 'var(--s2)', values: view.ew },
-    { key: 'bench', label: 'VNINDEX', color: 'var(--s3)', values: view.bench },
+    {
+      key: 'nav',
+      label: labels?.nav ?? t('Danh mục nhân tố'),
+      color: 'var(--s1)',
+      values: view.nav,
+    },
+    ...(view.ew
+      ? [{ key: 'ew', label: t('Cân bằng đều'), color: 'var(--s2)', values: view.ew }]
+      : []),
+    { key: 'bench', label: labels?.bench ?? 'VNINDEX', color: 'var(--s3)', values: view.bench },
   ]
-  const summary = t(
-    'Từ {from} đến {to}, chỉ số hoá 100: danh mục nhân tố {nav}, cân bằng đều {ew}, VNINDEX {bench}.',
+  const summary = (
+    view.ew
+      ? t(
+          'Từ {from} đến {to}, chỉ số hoá 100: danh mục nhân tố {nav}, cân bằng đều {ew}, VNINDEX {bench}.',
+        ).replace('{ew}', chg(view.ew))
+      : t('Từ {from} đến {to}, chỉ số hoá 100: {name} {nav}, {benchName} {bench}.')
+          .replace('{name}', labels?.nav ?? '')
+          .replace('{benchName}', labels?.bench ?? 'VNINDEX')
   )
     .replace('{from}', view.labels[0])
     .replace('{to}', view.labels[n - 1])
     .replace('{nav}', chg(view.nav))
-    .replace('{ew}', chg(view.ew))
     .replace('{bench}', chg(view.bench))
   return (
     <div className="space-y-3">

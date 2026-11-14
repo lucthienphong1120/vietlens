@@ -10,6 +10,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { EmptyState, Panel } from '../../components/ui'
 import { MINUS, cx, fmtP, toneColor } from '../../lib/format'
 import { useT } from '../../lib/i18n'
+import { AccBaseLegs } from './AccBaseLegs'
 import { ScrCandles } from './ScrCandles'
 import { LockedNote, ScrChecks, ScrFootnote, ScrMethod, ScrTicker, TempTag } from './QuickParts'
 import { accCheckItems, accSummary, fmtR, triggerGap, type AccResult, type AccRow } from './quick'
@@ -44,7 +45,7 @@ function PosBar({ pos, color, h }: { pos: number; color: string; h: 'h-1.5' | 'h
 }
 
 /** Daily candles of one name with its box and failed breaks (bars load on demand). */
-export function AccChart({ row, n }: { row: AccRow; n: number }) {
+export function AccChart({ row, n, profile }: { row: AccRow; n: number; profile?: boolean }) {
   const t = useT()
   const { bars, loading, failed } = useDailyBars(row.symbol)
   if (!bars)
@@ -60,6 +61,15 @@ export function AccChart({ row, n }: { row: AccRow; n: number }) {
       box={{ from: row.box.from, hh: row.box.hh, ll: row.box.ll, color: accColor(row) }}
       failsUp={row.failsUp}
       failsDn={row.failsDn}
+      profile={
+        profile
+          ? {
+              from: row.box.from,
+              closeLabel: t('Đóng cửa'),
+              estimateLabel: t('Hồ sơ KL (ước tính từ nến ngày)'),
+            }
+          : undefined
+      }
       label={t('Biểu đồ {s} với hộp {n} phiên')
         .replace('{s}', row.symbol)
         .replace('{n}', String(row.box.n))}
@@ -98,7 +108,7 @@ export function AccDetail({ row, onAlert }: { row: AccRow; onAlert: (r: AccRow) 
     >
       <div className="min-w-0">
         <p className="text-[13px] leading-relaxed c-muted">{accSummary(row, t)}</p>
-        <AccChart row={row} n={120} />
+        <AccChart row={row} n={120} profile />
         <div className="f-mono mt-1 flex flex-wrap gap-x-4 gap-y-1 text-micro c-subtle">
           <span>120 {t('phiên')}</span>
           <span>
@@ -115,6 +125,7 @@ export function AccDetail({ row, onAlert }: { row: AccRow; onAlert: (r: AccRow) 
             {t('Trước hộp')} {fmtR(row.pre60, 0)}
           </span>
         </div>
+        <AccBaseLegs row={row} />
       </div>
       <div className="grid content-start gap-4">
         <div>

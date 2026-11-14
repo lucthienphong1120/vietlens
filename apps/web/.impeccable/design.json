@@ -1,0 +1,587 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-11T05:01:28+00:00",
+  "title": "Design System: Horsemoon",
+  "extensions": {
+    "colorMeta": {
+      "background": {
+        "role": "neutral",
+        "displayName": "Giấy",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262626",
+          "#404040",
+          "#737373",
+          "#a1a1a1",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#fafafa"
+        ],
+        "dark": "#0a0a0a"
+      },
+      "sidebar": {
+        "role": "neutral",
+        "displayName": "Giấy xám",
+        "canonical": "#fafafa",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262626",
+          "#404040",
+          "#737373",
+          "#a1a1a1",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#fafafa"
+        ],
+        "dark": "#171717"
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Giấy (khối)",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262626",
+          "#404040",
+          "#737373",
+          "#a1a1a1",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#fafafa"
+        ],
+        "dark": "#171717"
+      },
+      "panel-2": {
+        "role": "neutral",
+        "displayName": "Ô phụ",
+        "canonical": "#f5f5f5",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262626",
+          "#404040",
+          "#737373",
+          "#a1a1a1",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#fafafa"
+        ],
+        "dark": "#262626"
+      },
+      "accent": {
+        "role": "neutral",
+        "displayName": "Mục chọn",
+        "canonical": "#f5f5f5",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262626",
+          "#404040",
+          "#737373",
+          "#a1a1a1",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#fafafa"
+        ],
+        "dark": "#262626"
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Mực",
+        "canonical": "#0a0a0a",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262626",
+          "#404040",
+          "#737373",
+          "#a1a1a1",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#fafafa"
+        ],
+        "dark": "#fafafa"
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Mực nhạt",
+        "canonical": "#737373",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262626",
+          "#404040",
+          "#737373",
+          "#a1a1a1",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#fafafa"
+        ],
+        "dark": "#a1a1a1"
+      },
+      "subtle": {
+        "role": "neutral",
+        "displayName": "Mực mờ",
+        "canonical": "#737373",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262626",
+          "#404040",
+          "#737373",
+          "#a1a1a1",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#fafafa"
+        ],
+        "dark": "#a1a1a1"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Đường kẻ",
+        "canonical": "#e5e5e5",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262626",
+          "#404040",
+          "#737373",
+          "#a1a1a1",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#fafafa"
+        ],
+        "dark": "#ffffff1a"
+      },
+      "input": {
+        "role": "neutral",
+        "displayName": "Viền ô nhập",
+        "canonical": "#e5e5e5",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262626",
+          "#404040",
+          "#737373",
+          "#a1a1a1",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#fafafa"
+        ],
+        "dark": "#ffffff26"
+      },
+      "lime": {
+        "role": "primary",
+        "displayName": "Lime mực",
+        "canonical": "#447108",
+        "tonalRamp": [
+          "#293b12",
+          "#486d18",
+          "#6baa18",
+          "#8fee11",
+          "#a9e755",
+          "#c3e792",
+          "#dcedc4",
+          "#f3f8ed"
+        ],
+        "dark": "#d4f45a"
+      },
+      "lime-soft": {
+        "role": "primary",
+        "displayName": "Lime dịu",
+        "canonical": "#557318",
+        "tonalRamp": [
+          "#2b3617",
+          "#4d6222",
+          "#74982a",
+          "#9cd32c",
+          "#b1d567",
+          "#c8dd9d",
+          "#dee8c9",
+          "#f4f6ee"
+        ],
+        "dark": "#a9c454"
+      },
+      "lime-fill": {
+        "role": "neutral",
+        "displayName": "Nền nút chính",
+        "canonical": "#171717",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262626",
+          "#404040",
+          "#737373",
+          "#a1a1a1",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#fafafa"
+        ],
+        "dark": "#e5e5e5"
+      },
+      "lime-fill-hover": {
+        "role": "neutral",
+        "displayName": "Nền nút chính (hover)",
+        "canonical": "#262626",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262626",
+          "#404040",
+          "#737373",
+          "#a1a1a1",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#fafafa"
+        ],
+        "dark": "#d4d4d4"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#fafafa",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262626",
+          "#404040",
+          "#737373",
+          "#a1a1a1",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#fafafa"
+        ],
+        "dark": "#171717"
+      },
+      "coral": {
+        "role": "secondary",
+        "displayName": "Coral",
+        "canonical": "#c23d1d",
+        "tonalRamp": [
+          "#381c15",
+          "#662c1e",
+          "#9f3b23",
+          "#de4621",
+          "#dc7860",
+          "#e1a799",
+          "#eacec7",
+          "#f7efed"
+        ],
+        "dark": "#ff7355"
+      },
+      "gold": {
+        "role": "secondary",
+        "displayName": "Gold",
+        "canonical": "#8f6200",
+        "tonalRamp": [
+          "#3e2f0f",
+          "#735412",
+          "#b5800d",
+          "#ffaf00",
+          "#f2bd4a",
+          "#edcf8c",
+          "#f0e1c1",
+          "#f9f5ec"
+        ],
+        "dark": "#f6c76d"
+      },
+      "mint": {
+        "role": "secondary",
+        "displayName": "Mint",
+        "canonical": "#0f7556",
+        "tonalRamp": [
+          "#14382d",
+          "#1d6851",
+          "#20a27a",
+          "#1de2a6",
+          "#5ddfb8",
+          "#97e2cb",
+          "#c7ebe0",
+          "#edf7f4"
+        ],
+        "dark": "#8fe8bd"
+      },
+      "sky": {
+        "role": "secondary",
+        "displayName": "Sky",
+        "canonical": "#3b50bf",
+        "tonalRamp": [
+          "#1a1e33",
+          "#29315c",
+          "#34438d",
+          "#3c52c3",
+          "#7280cb",
+          "#a3abd6",
+          "#ccd0e5",
+          "#eff0f6"
+        ],
+        "dark": "#b9c9ff"
+      },
+      "series-1": {
+        "role": "tertiary",
+        "displayName": "Series 1",
+        "canonical": "#5f8a12",
+        "tonalRamp": [
+          "#2b3814",
+          "#4d681d",
+          "#73a220",
+          "#9be21d",
+          "#b0df5d",
+          "#c7e297",
+          "#deebc7",
+          "#f4f7ed"
+        ],
+        "dark": "#7fa02a"
+      },
+      "series-2": {
+        "role": "tertiary",
+        "displayName": "Series 2",
+        "canonical": "#2a78d6",
+        "tonalRamp": [
+          "#162536",
+          "#213f63",
+          "#285c9a",
+          "#2977d6",
+          "#6599d7",
+          "#9cbade",
+          "#c9d7e9",
+          "#eef2f7"
+        ],
+        "dark": "#3987e5"
+      },
+      "series-3": {
+        "role": "tertiary",
+        "displayName": "Series 3",
+        "canonical": "#b07a00",
+        "tonalRamp": [
+          "#3e2f0f",
+          "#735512",
+          "#b5810d",
+          "#ffb100",
+          "#f2bf4a",
+          "#edd08c",
+          "#f0e2c1",
+          "#f9f5ec"
+        ],
+        "dark": "#c98500"
+      },
+      "series-4": {
+        "role": "tertiary",
+        "displayName": "Series 4",
+        "canonical": "#d55181",
+        "tonalRamp": [
+          "#351822",
+          "#60243a",
+          "#942d53",
+          "#cd326a",
+          "#d26b90",
+          "#db9fb5",
+          "#e7cad5",
+          "#f6eef1"
+        ],
+        "dark": "#d55181"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Tiêu đề trang."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Tiêu đề khối."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Chữ đọc mặc định."
+      },
+      "body-dense": {
+        "displayName": "Body dense",
+        "purpose": "Ô bảng, chữ trong khối."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Mọi con số."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Eyebrow, đầu bảng, metadata, pill."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Nút và điều khiển."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel-on-paper",
+        "value": "0 1px 2px rgba(10,10,10,.04), 0 12px 28px -20px rgba(10,10,10,.14)",
+        "purpose": "Mọi khối ở theme sáng."
+      },
+      {
+        "name": "panel-glow",
+        "value": "0 0 0 1px rgba(var(--lime-rgb),.03), 0 18px 48px -28px rgba(var(--lime-rgb),.3)",
+        "purpose": "Khối quan trọng nhất của trang, tối đa một khối."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": "0.15s",
+        "purpose": "Chuyển màu nền, chữ, viền khi hover/focus."
+      },
+      {
+        "name": "view-in",
+        "value": "0.32s ease",
+        "purpose": "Nội dung trang xuất hiện (mờ dần, trượt 6px)."
+      },
+      {
+        "name": "flash",
+        "value": "0.4s ease-out",
+        "purpose": "Ô giá nháy khi giá đổi."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Nút chính",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Hành động chính của khối hoặc trang.",
+      "html": "<button class=\"ds-btn ds-btn-p\">Nâng cấp Pro</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;font-family:'Geist Mono Variable',ui-monospace,monospace;font-size:12px;font-weight:500;letter-spacing:.02em;white-space:nowrap;border:0;border-radius:0;cursor:pointer;transition:background .15s,color .15s,border-color .15s} .ds-btn:focus-visible{outline:2px solid var(--lime);outline-offset:3px} .ds-btn-p{background:var(--lime-fill);color:var(--ink)} .ds-btn-p:hover{background:var(--lime-fill-hover)}"
+    },
+    {
+      "name": "Nút phụ",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Hành động phụ, có viền.",
+      "html": "<button class=\"ds-btn ds-btn-s\">Đặt cảnh báo</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;font-family:'Geist Mono Variable',ui-monospace,monospace;font-size:12px;font-weight:500;letter-spacing:.02em;white-space:nowrap;border:0;border-radius:0;cursor:pointer;transition:background .15s,color .15s,border-color .15s} .ds-btn:focus-visible{outline:2px solid var(--lime);outline-offset:3px} .ds-btn-s{background:none;border:1px solid var(--line);color:var(--foreground)} .ds-btn-s:hover{background:rgba(var(--lime-rgb),.1);color:var(--lime);border-color:rgba(var(--lime-rgb),.35)}"
+    },
+    {
+      "name": "Nút ghost",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Hành động ít quan trọng, không viền.",
+      "html": "<button class=\"ds-btn ds-btn-g\">Xem thêm</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;font-family:'Geist Mono Variable',ui-monospace,monospace;font-size:12px;font-weight:500;letter-spacing:.02em;white-space:nowrap;border:0;border-radius:0;cursor:pointer;transition:background .15s,color .15s,border-color .15s} .ds-btn:focus-visible{outline:2px solid var(--lime);outline-offset:3px} .ds-btn-g{background:none;color:var(--muted-foreground)} .ds-btn-g:hover{color:var(--lime);background:rgba(var(--lime-rgb),.06)}"
+    },
+    {
+      "name": "Ô nhập",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Ô nhập một dòng.",
+      "html": "<input class=\"ds-input\" placeholder=\"Tìm mã, tên doanh nghiệp…\">",
+      "css": ".ds-input{height:34px;width:260px;background:var(--background);border:1px solid var(--input);color:var(--foreground);padding:0 10px;font-size:13px;border-radius:0;transition:border-color .15s} .ds-input:hover{border-color:rgba(var(--hl),.32)} .ds-input:focus{border-color:var(--lime);outline:none} .ds-input::placeholder{color:var(--subtle)}"
+    },
+    {
+      "name": "Pill kết luận",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Nhãn trạng thái: kết luận, pha ngành, giai đoạn.",
+      "html": "<span class=\"ds-pill ds-pill-lime\">Mua sớm</span> <span class=\"ds-pill ds-pill-coral\">Đứng ngoài</span>",
+      "css": ".ds-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;font-family:'Geist Mono Variable',ui-monospace,monospace;font-size:11px;line-height:1;white-space:nowrap} .ds-pill-lime{color:var(--lime);border:1px solid color-mix(in srgb,var(--lime) 42%,transparent);background:color-mix(in srgb,var(--lime) 8%,transparent)} .ds-pill-coral{color:var(--coral);border:1px solid color-mix(in srgb,var(--coral) 42%,transparent);background:color-mix(in srgb,var(--coral) 8%,transparent)}"
+    },
+    {
+      "name": "Khối (Panel)",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Khung chứa mọi khối dữ liệu.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-eyebrow\">Độ rộng thị trường</div><h2 class=\"ds-title\">Số mã tăng áp đảo</h2><p class=\"ds-num\">+1.68%</p></section>",
+      "css": ".ds-panel{background:var(--panel);border:1px solid var(--line);padding:20px;width:280px;box-shadow:0 1px 2px rgba(10,10,10,.04),0 12px 28px -20px rgba(10,10,10,.14)} .ds-eyebrow{font-family:'Geist Mono Variable',ui-monospace,monospace;font-size:11px;line-height:1.3;text-transform:uppercase;letter-spacing:.12em;color:var(--lime-soft);font-weight:500} .ds-title{font-family:'JetBrains Mono Variable',ui-monospace,monospace;font-weight:500;font-size:20px;letter-spacing:-.04em;line-height:1.25;margin:6px 0 12px;color:var(--foreground)} .ds-num{font-family:'Geist Mono Variable',ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-size:13px;color:var(--lime);margin:0}"
+    },
+    {
+      "name": "Segmented",
+      "kind": "custom",
+      "refersTo": "segmented-active",
+      "description": "Chọn một trong vài lựa chọn liền nhau.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-seg-on\">Sáng</button><button>Tối</button><button>Hệ thống</button></div>",
+      "css": ".ds-seg{display:inline-flex;border:1px solid var(--line)} .ds-seg button{height:32px;padding:0 10px;font-family:'Geist Mono Variable',ui-monospace,monospace;font-size:11px;background:none;border:0;border-radius:0;color:var(--muted-foreground);cursor:pointer;transition:color .15s} .ds-seg button:hover{color:var(--lime)} .ds-seg .ds-seg-on,.ds-seg .ds-seg-on:hover{background:var(--lime-fill);color:var(--ink)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Terminal biên tập",
+    "overview": "Horsemoon có mật độ thông tin của một terminal tài chính nhưng được dàn trang như một tờ báo có biên tập. Mỗi trang mở bằng một tiêu đề lớn nói thẳng việc cần làm, sau đó là các khối dữ liệu xếp trên lưới 12 cột, ngăn nhau bằng đường kẻ 1px. Toàn bộ chữ là mono: Geist Mono cho chữ đọc, số và nhãn, JetBrains Mono cho tiêu đề. Số liệu luôn căn theo cột.\n\nHệ thống dựng trên shadcn/ui (style `base-luma`, Base UI, preset `b3DqK6jsIK`): bề mặt, chữ và viền lấy thang xám trung tính của preset; nút chính là đen trên trắng. Theme chuẩn là theme sáng nền trắng; theme tối (nền gần đen) là biến thể đầy đủ, dùng chung tên token. Màu chỉ xuất hiện khi mang nghĩa: lime cho tăng và điểm nhấn, coral, gold, mint, sky cho trạng thái. Mọi góc đều vuông. Trang không trang trí; thứ duy nhất được phép nổi lên là một khối \"panel-glow\" cho nội dung quan trọng nhất của trang.\n\nTài liệu này mô tả ứng dụng (dashboard). Landing page dùng chung token màu và ba font này, nhưng là bề mặt thuyết phục nên được phép biểu cảm hơn: chữ hiển thị lớn hơn và chặt hơn, cảnh 3D, chuyển động theo cuộn. Các quy tắc về mật độ và thang chữ bên dưới không áp cho landing.",
+    "keyCharacteristics": [
+      "Nền trắng, đường kẻ 1px, góc vuông tuyệt đối.",
+      "Bề mặt xám trung tính; lime là màu nhấn duy nhất; coral, gold, mint, sky chỉ mang nghĩa trạng thái.",
+      "Số luôn mono, tabular, căn phải trong bảng.",
+      "Hai font mono: JetBrains Mono cho tiêu đề, Geist Mono cho mọi thứ còn lại.",
+      "Một khối panel-glow duy nhất cho mỗi trang."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Lime là màu nhấn duy nhất. Coral, gold, mint, sky không bao giờ dùng để trang trí; chúng chỉ xuất hiện khi mang đúng nghĩa trạng thái của mình.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sign Rule",
+        "body": "Tăng và giảm luôn có dấu `+` hoặc `−` đi kèm màu. Màu không bao giờ mang nghĩa một mình.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token Rule",
+        "body": "Component đọc màu qua biến CSS, không ghi hex. Canvas và biểu đồ đọc qua `usePalette()`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Micro Floor Rule",
+        "body": "11px (`text-micro`) là cỡ nhỏ nhất. Không có chữ chức năng nào nhỏ hơn.",
+        "section": "typography"
+      },
+      {
+        "name": "The Whole Step Rule",
+        "body": "Thang chữ trong app là 11 / 12 / 13 / 14px rồi nhảy lên cỡ tiêu đề. Không dùng cỡ lẻ nửa pixel.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tracking Floor Rule",
+        "body": "Tracking âm không chặt hơn -0.04em, để dấu tiếng Việt không dính nhau. Nhãn in hoa chỉ có hai mức: 0.12em và 0.08em.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plain Label Rule",
+        "body": "Nhãn chỉ ghi tên, không đánh số thứ tự kiểu \"01 /\". Một nhãn chỉ lặp lại tiêu đề ngay bên dưới thì bỏ.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Glow Rule",
+        "body": "Mỗi trang có tối đa một khối panel-glow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Offset Rule",
+        "body": "Bóng đổ luôn có độ lệch và độ nhòe. Không dùng quầng sáng toả đều quanh khối.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do đọc mọi màu qua biến CSS; cả hai theme phải đúng mà không cần sửa component.",
+      "Do đặt mọi con số ở font mono với `tabular-nums`, căn phải trong bảng.",
+      "Do kèm dấu `+` / `−` cho mọi giá trị tăng giảm.",
+      "Do giữ góc vuông và đường kẻ 1px cho mọi khối mới.",
+      "Do dùng tên mục theo sidebar cho nhãn trang (Sóng ngành, Bàn phân tích, Radar mua sớm…).",
+      "Do để mỗi khối tự báo lỗi, trống, khoá của riêng nó."
+    ],
+    "donts": [
+      "Don't bo góc bất cứ thứ gì ngoài chấm trạng thái.",
+      "Don't dùng cỡ chữ dưới 11px hoặc cỡ lẻ nửa pixel trong app.",
+      "Don't dùng coral, gold, mint, sky để trang trí.",
+      "Don't đặt hơn một khối panel-glow trên một trang.",
+      "Don't đánh số thứ tự cho nhãn, hoặc để nhãn tiếng Anh trong giao diện tiếng Việt.",
+      "Don't dùng quầng sáng toả đều hay chữ gradient.",
+      "Don't áp quy tắc mật độ và thang chữ của app lên landing page."
+    ]
+  }
+}

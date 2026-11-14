@@ -10,6 +10,9 @@ import { PHASES, phaseOf, type PhaseKey } from '../../lib/domain'
 import { clamp } from '../../lib/format'
 import type { SectorWave } from '../../lib/market/types'
 
+/** The fields the chart reads; ticker points fit without the sector-only ones. */
+export type RRGPoint = Pick<SectorWave, 'id' | 'name' | 'short' | 'phase' | 'rs' | 'mom' | 'tail'>
+
 const VW = 640
 const VH = 500
 const M = { l: 44, r: 16, t: 16, b: 40 }
@@ -17,7 +20,7 @@ const M = { l: 44, r: 16, t: 16, b: 40 }
  * Axis domain symmetric around 100 so the four quadrants stay centred. The half-range
  * covers every tail point (all weeks, so the replay never clips), with a 5.5 minimum.
  */
-function scaleFor(sectors: SectorWave[]) {
+function scaleFor(sectors: RRGPoint[]) {
   let span = 5.5
   for (const s of sectors)
     for (const [x, y] of s.tail.length ? s.tail : [[s.rs, s.mom] as [number, number]])
@@ -37,7 +40,7 @@ const grid = 'rgba(var(--hl),.05)'
 const axis = 'rgba(var(--hl),.28)'
 
 /** Interpolated [rs, mom] at fractional week offset k (0 = now). */
-function at(s: SectorWave, k: number): [number, number] {
+function at(s: RRGPoint, k: number): [number, number] {
   const last = s.tail.length - 1
   const kk = clamp(k, 0, last)
   const k0 = Math.floor(kk)
@@ -61,13 +64,16 @@ export function RRGChart({
   selected = null,
   onSelect,
   anim,
+  label,
 }: {
-  sectors: SectorWave[]
+  sectors: RRGPoint[]
   tail?: number
   selected?: string | null
   onSelect?: (id: string) => void
   /** Fractional week offset while the replay animation runs; omit for "now". */
   anim?: number | null | boolean
+  /** Replaces the group's aria-label (the default names sectors). */
+  label?: string
 }) {
   const { t, lang } = useI18n()
   const { sx, sy, ticks: TICKS } = useMemo(() => scaleFor(sectors), [sectors])
@@ -188,7 +194,10 @@ export function RRGChart({
         viewBox={`0 0 ${VW} ${VH}`}
         className="block h-auto w-full"
         role="group"
-        aria-label={`${t('Biểu đồ xoay vòng ngành (RRG)')}. ${sectors.map((s) => `${t(s.name)}: ${t(PHASES[s.phase].label)}`).join('; ')}.`}
+        aria-label={
+          label ??
+          `${t('Biểu đồ xoay vòng ngành (RRG)')}. ${sectors.map((s) => `${t(s.name)}: ${t(PHASES[s.phase].label)}`).join('; ')}.`
+        }
       >
         {quads.map((q) => (
           <g key={q.k} aria-hidden>
@@ -298,13 +307,11 @@ export function RRGChart({
           return (
             <g
               key={s.id}
-              tabIndex={0}
-              role="button"
-              aria-pressed={sel}
+              {...(onSelect && { tabIndex: 0, role: 'button', 'aria-pressed': sel })}
               aria-label={`${t(s.name)}: ${t(ph.label)}, RS-Ratio ${raw[0].toFixed(1)}, RS-Momentum ${raw[1].toFixed(1)}`}
               onClick={() => onSelect?.(s.id)}
               onKeyDown={onKey(s.id)}
-              style={{ cursor: 'pointer' }}
+              style={{ cursor: onSelect ? 'pointer' : undefined }}
               opacity={dim ? 0.45 : 1}
               className="rrg-node"
             >

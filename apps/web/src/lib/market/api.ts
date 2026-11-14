@@ -89,6 +89,26 @@ export const runScreener = createServerFn({ method: 'GET' })
     return runScreen(data.criteria as Record<string, number>, await currentTier())
   })
 
+/** Bộ lọc: quick weekly backtest of the same criteria as runScreener. */
+export const runScreenerBacktest = createServerFn({ method: 'GET' })
+  .validator(
+    z.object({
+      criteria: z
+        .partialRecord(
+          z.enum(['trend', 'pivot', 'vol', 'rs', 'pe', 'roe', 'epsg', 'flow', 'phase', 'conv']),
+          z.number().finite(),
+        )
+        .default({}),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const [{ loadScreenBacktest }, { currentTier }] = await Promise.all([
+      import('./analysis.server'),
+      import('../../server/tier.server'),
+    ])
+    return loadScreenBacktest(data.criteria as Record<string, number>, await currentTier())
+  })
+
 /** ⌘K palette and pickers: symbol prefix, then accent-insensitive name. */
 export const searchSymbols = createServerFn({ method: 'GET' })
   .validator(z.object({ q: z.string().max(60), limit: z.number().int().min(1).max(20).default(8) }))
@@ -132,20 +152,30 @@ const scrCommon = {
   hideLocked: z.boolean(),
 }
 
+const perfInput = z.object({
+  ...scrCommon,
+  period: z.enum(['d1', 'w1', 'm1', 'm3', 'ytd']),
+  by: z.enum(['ret', 'risk']),
+})
+
 export const getPerf = createServerFn({ method: 'GET' })
-  .validator(
-    z.object({
-      ...scrCommon,
-      period: z.enum(['d1', 'w1', 'm1', 'm3', 'ytd']),
-      by: z.enum(['ret', 'risk']),
-    }),
-  )
+  .validator(perfInput)
   .handler(async ({ data }) => {
     const [{ loadPerf }, { currentTier }] = await Promise.all([
       import('./analysis.server'),
       import('../../server/tier.server'),
     ])
     return loadPerf(data, await currentTier())
+  })
+
+export const getPerfRrg = createServerFn({ method: 'GET' })
+  .validator(perfInput)
+  .handler(async ({ data }) => {
+    const [{ loadPerfRrg }, { currentTier }] = await Promise.all([
+      import('./analysis.server'),
+      import('../../server/tier.server'),
+    ])
+    return loadPerfRrg(data, await currentTier())
   })
 
 export const getAccumulation = createServerFn({ method: 'GET' })

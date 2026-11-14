@@ -118,19 +118,27 @@ export function useFrozenOrder(keys: string[], resetKey: string) {
 }
 
 const barsCache = new Map<string, Bar[]>()
+/** One request per symbol while it is in flight, shared by every useDailyBars caller. */
+const barsInflight = new Map<string, ReturnType<typeof getBars>>()
+const loadBars = (symbol: string) => {
+  let p = barsInflight.get(symbol)
+  if (!p) {
+    p = getBars({ data: { symbol, tf: '1D' } })
+    barsInflight.set(symbol, p)
+    const done = () => barsInflight.delete(symbol)
+    p.then(done, done)
+  }
+  return p
+}
 
 /** Daily bars of one symbol for the detail candles; `bars` is null when none could be loaded (`failed`: the load errored). */
 export function useDailyBars(symbol: string | null) {
   const [got, setGot] = useState<{ sym: string; bars: Bar[] | null; failed: boolean } | null>(null)
+  const hit = symbol ? barsCache.get(symbol) : undefined
   useEffect(() => {
-    if (!symbol) return
-    const hit = barsCache.get(symbol)
-    if (hit) {
-      setGot({ sym: symbol, bars: hit, failed: false })
-      return
-    }
+    if (!symbol || barsCache.has(symbol)) return
     let live = true
-    getBars({ data: { symbol, tf: '1D' } })
+    loadBars(symbol)
       .then((v) => {
         const out = barsOutcome(v)
         if (out.failed) console.warn(`daily bars of ${symbol} unavailable`, v.meta.missing)
@@ -145,6 +153,8 @@ export function useDailyBars(symbol: string | null) {
       live = false
     }
   }, [symbol])
+  // A cache hit is read during render, so switching to a cached symbol has no loading flash.
+  if (hit) return { bars: hit, loading: false, failed: false }
   const ready = got?.sym === symbol
   return {
     bars: ready ? got.bars : null,

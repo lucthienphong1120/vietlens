@@ -1,6 +1,6 @@
 package store
 
-// T10 — Postgres.ScreenerRows over a temp database (testdb_test.go). It needs migration
+// T10 — Postgres.ScreenerRows over a temp database (testdb_test.go); snapshots on non-trading days are never live. It needs migration
 // 0011 (mkt.screener_daily), which does not exist yet: the seed fails until it does.
 //
 // Pinned here (see "API pinned by tests" in internal/analysis/screeners_live_test.go):
@@ -78,6 +78,9 @@ INSERT INTO mkt.indicators_daily (symbol, d, ma50, ma200, rsi14, atr14, vol_rati
   -- a stale indicator row of another day must not be picked up for BBB
   ('BBB', '2026-11-05', 8800, 8000, 50, 150, 1.0, 1000000000);
 
+-- The live rows are stamped now(): make today a trading day so the test passes on weekends too.
+INSERT INTO mkt.trading_calendar (d, is_trading) VALUES ((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, true)
+  ON CONFLICT (d) DO UPDATE SET is_trading = true;
 INSERT INTO mkt.quotes_snapshot (symbol, ts, last, ref, ceil, floor, total_v, bid_v, ask_v) VALUES
   ('AAA', now(), 53500, 50000, 53500, 46500, 800000, '{100,200,0}', '{0,0,0}'),
   ('DDD', now(), 30500, 30000, 32100, 27900, 90000, '{100,0,0}', '{50,0,0}'),
@@ -315,5 +318,142 @@ func TestScreenerRowsEmptyBookIsNotLocked(t *testing.T) {
 	}
 	if a := rows[0]; a.Symbol != "AAA" || a.Live == nil || a.AskEmpty || a.BidEmpty {
 		t.Errorf("AAA with an empty book: live %+v askEmpty %v bidEmpty %v", a.Live, a.AskEmpty, a.BidEmpty)
+	}
+}
+
+// stockWavesSeed: latest wave date 2026-11-06 (a Friday).
+//
+//	AAA  15 weekly rows (only the last 12 are returned)
+//	BBB  3 weekly rows
+//	CCC  one row 100 days before the latest date: stale, dropped
+//	EEE  14 rows 5 days apart, all inside 84 days (still only 12 returned)
+//	DDD  3 weekly rows ending a week before the latest date (halted): dropped
+//
+// rs_ratio = 100 + k, rs_momentum = 200 + k, so k identifies the week.
+const stockWavesSeed = `
+INSERT INTO mkt.symbols (symbol, name, exchange, is_vn30, status) VALUES
+  ('AAA', 'Công ty AAA', 'HOSE', true, 'listed'),
+  ('BBB', 'Công ty BBB', 'HOSE', false, 'listed'),
+  ('CCC', 'Công ty CCC', 'HOSE', false, 'listed'),
+  ('DDD', 'Công ty DDD', 'HOSE', false, 'listed'),
+  ('EEE', 'Công ty EEE', 'HOSE', false, 'listed');
+INSERT INTO mkt.stock_waves (symbol, d, rs_ratio, rs_momentum, phase)
+SELECT 'AAA', DATE '2026-11-06' - 7 * k, 100 + k, 200 + k, CASE WHEN k = 0 THEN 'leading' ELSE 'improving' END
+FROM generate_series(0, 14) k;
+INSERT INTO mkt.stock_waves (symbol, d, rs_ratio, rs_momentum, phase)
+SELECT 'BBB', DATE '2026-11-06' - 7 * k, 90 + k, 190 + k, 'lagging'
+FROM generate_series(0, 2) k;
+INSERT INTO mkt.stock_waves (symbol, d, rs_ratio, rs_momentum, phase)
+VALUES ('CCC', DATE '2026-11-06' - 100, 80, 180, 'lagging');
+INSERT INTO mkt.stock_waves (symbol, d, rs_ratio, rs_momentum, phase)
+SELECT 'EEE', DATE '2026-11-06' - 5 * k, 60 + k, 160 + k, 'lagging'
+FROM generate_series(0, 13) k;
+INSERT INTO mkt.stock_waves (symbol, d, rs_ratio, rs_momentum, phase)
+SELECT 'DDD', DATE '2026-11-06' - 7 * (k + 1), 70 + k, 170 + k, 'lagging'
+FROM generate_series(0, 2) k;
+`
+
+func TestStockWavesPostgres(t *testing.T) {
+	pg, ctx := openScreeners(t, stockWavesSeed)
+	var _ StockWaveStore = pg
+
+	got, err := pg.StockWaves(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	aaa := got["AAA"]
+	if len(aaa) != 12 {
+		t.Fatalf("AAA has %d weeks, want the last 12", len(aaa))
+	}
+	for k, w := range aaa {
+		wantD := time.Date(2026, 11, 6, 0, 0, 0, 0, time.UTC).AddDate(0, 0, -7*k)
+		if dateStr(w.D) != dateStr(wantD) {
+			t.Errorf("AAA[%d].D = %s, want %s (newest first)", k, dateStr(w.D), dateStr(wantD))
+		}
+		if math.Abs(w.RS-float64(100+k)) > 1e-4 || math.Abs(w.Mom-float64(200+k)) > 1e-4 {
+			t.Errorf("AAA[%d] rs/mom = %v/%v, want %d/%d", k, w.RS, w.Mom, 100+k, 200+k)
+		}
+	}
+	if aaa[0].Phase != "leading" || aaa[1].Phase != "improving" {
+		t.Errorf("AAA phases = %q, %q", aaa[0].Phase, aaa[1].Phase)
+	}
+
+	if bbb := got["BBB"]; len(bbb) != 3 || bbb[0].Phase != "lagging" || bbb[0].RS < 89.9 || bbb[0].RS > 90.1 {
+		t.Errorf("BBB = %+v, want its 3 rows, newest first", bbb)
+	}
+	if _, ok := got["CCC"]; ok {
+		t.Errorf("CCC has only a row older than 12 weeks before the latest date: %+v", got["CCC"])
+	}
+	if n := len(got["EEE"]); n != 12 {
+		t.Errorf("EEE has %d points, want at most 12", n)
+	}
+	if _, ok := got["DDD"]; ok {
+		t.Errorf("DDD's newest week is before the latest date, it must be dropped: %+v", got["DDD"])
+	}
+}
+
+func TestStockWavesEmpty(t *testing.T) {
+	pg, ctx := openScreeners(t, "")
+	got, err := pg.StockWaves(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 0 {
+		t.Errorf("empty table gave %v", got)
+	}
+}
+
+// liveOf seeds screenerSeed without its snapshots (whose ts is now()), adds one snapshot
+// for AAA (last bar 2026-11-06, a Friday) at snapTS plus extra SQL, and returns AAA's Live.
+func liveOf(t *testing.T, snapTS, extra string) *analysis.RTQuote {
+	t.Helper()
+	pg, ctx := openScreeners(t, screenerSeed+`
+DELETE FROM mkt.quotes_snapshot;
+INSERT INTO mkt.quotes_snapshot (symbol, ts, last, ref, ceil, floor, total_v, bid_v, ask_v)
+VALUES ('AAA', '`+snapTS+`', 51000, 50000, 53500, 46500, 5000, '{100}', '{100}');
+`+extra)
+	rows, _, err := pg.ScreenerRows(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range rows {
+		if r.Symbol == "AAA" {
+			if dateStr(r.BarD) != "2026-11-06" {
+				t.Fatalf("AAA BarD = %v, want the EOD bar 2026-11-06 kept", r.BarD)
+			}
+			return r.Live
+		}
+	}
+	t.Fatal("AAA missing from ScreenerRows")
+	return nil
+}
+
+func TestScreenerRowsSnapshotSaturdayNotLive(t *testing.T) {
+	// 2026-11-07 14:00 VN, a Saturday, no calendar row: Monday to Friday rule.
+	if live := liveOf(t, "2026-11-07 07:00:00+00", ""); live != nil {
+		t.Errorf("a Saturday snapshot must not be merged as live, got %+v", live)
+	}
+}
+
+func TestScreenerRowsSnapshotCalendarHolidayNotLive(t *testing.T) {
+	// 2026-11-09 is a Monday, marked closed in the calendar.
+	live := liveOf(t, "2026-11-09 03:00:00+00",
+		`INSERT INTO mkt.trading_calendar (d, is_trading, note) VALUES ('2026-11-09', false, 'holiday');`)
+	if live != nil {
+		t.Errorf("a calendar-holiday snapshot must not be merged as live, got %+v", live)
+	}
+}
+
+func TestScreenerRowsSnapshotTradingWeekdayIsLive(t *testing.T) {
+	// Guard: Monday 2026-11-09 with a calendar row is_trading=true, and a plain Tuesday.
+	live := liveOf(t, "2026-11-10 03:00:00+00", "")
+	if live == nil || live.Last != 51000 {
+		t.Errorf("a normal weekday snapshot after the bar must be live, got %+v", live)
+	}
+	live = liveOf(t, "2026-11-09 03:00:00+00",
+		`INSERT INTO mkt.trading_calendar (d, is_trading) VALUES ('2026-11-09', true);`)
+	if live == nil || live.Last != 51000 {
+		t.Errorf("a calendar-trading day snapshot must be live, got %+v", live)
 	}
 }

@@ -51,7 +51,7 @@ JOIN mkt.symbols y ON y.symbol = s.symbol AND y.status = 'listed'
 JOIN LATERAL (SELECT d, c FROM mkt.ohlcv_daily o WHERE o.symbol = y.symbol ORDER BY d DESC LIMIT 1) b ON true
 LEFT JOIN mkt.indicators_daily ind ON ind.symbol = s.symbol AND ind.d = s.d
 LEFT JOIN mkt.sectors sec ON sec.code = y.sector_code
-LEFT JOIN mkt.quotes_snapshot q ON q.symbol = y.symbol
+LEFT JOIN mkt.quotes_snapshot q ON q.symbol = y.symbol` + snapTradingDaySQL + `
 LEFT JOIN LATERAL (` + delayedBarSQL + `) dm ON true
 ORDER BY y.symbol`
 
@@ -144,4 +144,48 @@ func jsonList[T any](raw []byte) ([]T, error) {
 		out = []T{}
 	}
 	return out, nil
+}
+
+// StockWave is one weekly RRG point of a ticker (mkt.stock_waves).
+type StockWave struct {
+	D     time.Time
+	RS    float64
+	Mom   float64
+	Phase string
+}
+
+// StockWaveStore serves the ticker RRG tails. Implemented on *Postgres; bff reaches it through a
+// type assertion on Store.
+type StockWaveStore interface {
+	// StockWaves is each ticker's last 12 weekly points, newest first. Tickers whose newest point
+	// is older than the latest wave date (halted, delisted) are left out.
+	StockWaves(ctx context.Context) (map[string][]StockWave, error)
+}
+
+var _ StockWaveStore = (*Postgres)(nil)
+
+func (p *Postgres) StockWaves(ctx context.Context) (map[string][]StockWave, error) {
+	rows, err := p.pool.Query(ctx, `
+SELECT symbol, d, rs_ratio::float8, rs_momentum::float8, COALESCE(phase, '')
+FROM (
+  SELECT *, row_number() OVER (PARTITION BY symbol ORDER BY d DESC) AS rn,
+         max(d) OVER (PARTITION BY symbol) AS newest
+  FROM mkt.stock_waves
+) w
+WHERE rn <= 12 AND newest = (SELECT max(d) FROM mkt.stock_waves)
+ORDER BY symbol, d DESC`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string][]StockWave{}
+	for rows.Next() {
+		var sym string
+		var w StockWave
+		if err := rows.Scan(&sym, &w.D, &w.RS, &w.Mom, &w.Phase); err != nil {
+			return nil, err
+		}
+		out[sym] = append(out[sym], w)
+	}
+	return out, rows.Err()
 }

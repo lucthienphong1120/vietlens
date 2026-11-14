@@ -23,6 +23,7 @@ task ingest:daily                         # incremental daily run
 task ingest:schedule                      # long-running scheduler (docs/04 §2)
 uv run uvicorn horsemoon_analytics.app:app --port 8090
 task analytics:daily                      # hm-analytics run daily (latest session); -- --date D --symbols A,B --days N
+                                          # the daily run also writes mkt.stock_waves (migration 0019): weekly RRG per ticker vs VN-Index, last 12 weeks, same maths as the sector RRG; a ticker needs >= 116 weeks of closes or it gets no row; no VNINDEX bars = skipped with a note
 task analytics:backfill                   # last 260 sessions of scores, regime, breadth, brief, signals, screener_daily (run once after migration 0011)
 task analytics:test:db                    # end-to-end on a throwaway database (needs DATABASE_URL superuser)
 uv run hm-analytics backtest --rule 'verdict=entry'  # read-only report; also early>=70, convergence>=70; --from D --to D --max-hold N --limit-days N --include-illiquid

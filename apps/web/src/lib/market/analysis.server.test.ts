@@ -22,7 +22,9 @@ import {
   loadCompare,
   loadDesk,
   loadPerf,
+  loadPerfRrg,
   loadQuotes,
+  loadScreenBacktest,
   runScreen,
   searchSymbols,
 } from './analysis.server'
@@ -180,6 +182,39 @@ describe('runScreen', () => {
   })
 })
 
+describe('loadScreenBacktest', () => {
+  it('encodes criteria as key:value against the backtest route', async () => {
+    fake.json.mockResolvedValue({
+      data: {
+        d: ['2026-11-13'],
+        nav: [100],
+        benchNav: [100],
+        nNames: [3],
+        stats: { total: 0, cagr: null, maxDD: 0, posWeeks: 0 },
+        benchStats: { total: 0, cagr: null, maxDD: 0, posWeeks: 0 },
+        weeks: 1,
+        skipped: 0,
+        locked: [],
+      },
+      meta,
+    })
+    const r = await loadScreenBacktest({ trend: 1, pe: 18 }, pro)
+    const u = new URL(fake.json.mock.calls[0][0], 'http://x')
+    expect(u.pathname).toBe('/internal/v1/screener/backtest')
+    expect(u.searchParams.get('c')).toBe('trend:1,pe:18')
+    expect(r.data.nav).toEqual([100])
+  })
+
+  it('outage -> screener_backtest missing with empty columns', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    fake.json.mockRejectedValue(new GatewayUnavailable('timeout'))
+    const r = await loadScreenBacktest({}, pro)
+    expect(r.meta.missing).toContain('screener_backtest')
+    expect(r.data.d).toEqual([])
+    expect(r.data.nav).toEqual([])
+  })
+})
+
 describe('searchSymbols / loadQuotes / loadCompare', () => {
   it('search hits come from the gateway', async () => {
     fake.json.mockResolvedValue({
@@ -267,6 +302,36 @@ describe('screeners (Bộ lọc nhanh)', () => {
     const q = scr('/internal/v1/screeners/performance')
     expect(q.hideLocked).toBe('1')
     expect('sector' in q).toBe(false)
+  })
+
+  it('loadPerfRrg calls /screeners/performance/rrg with the board query', async () => {
+    fake.json.mockResolvedValue({ data: { items: [], asOf: '2026-11-06' }, meta })
+    const res = await loadPerfRrg(
+      { period: 'm1', by: 'risk', scope: 'HOSE', sector: 'steel', minValue: 20, hideLocked: false },
+      pro,
+    )
+    expect(res.data.asOf).toBe('2026-11-06')
+    expect(fake.json.mock.calls[0][1]).toBe(pro)
+    expect(scr('/internal/v1/screeners/performance/rrg')).toEqual({
+      period: 'm1',
+      by: 'risk',
+      scope: 'HOSE',
+      sector: 'steel',
+      minValue: '20',
+      hideLocked: '0',
+    })
+  })
+
+  it("loadPerfRrg falls back to empty items with missing 'screeners_rrg' on a 503", async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    fake.json.mockRejectedValue(new GatewayUnavailable(503))
+    const r = await loadPerfRrg(
+      { period: 'd1', by: 'ret', scope: 'all', sector: '', minValue: 5, hideLocked: true },
+      pro,
+    )
+    expect(r.data.items).toEqual([])
+    expect(r.data.asOf).toBeNull()
+    expect(r.meta.missing).toContain('screeners_rrg')
   })
 
   it('loadAcc passes group/sort and the common filters to /accumulation', async () => {

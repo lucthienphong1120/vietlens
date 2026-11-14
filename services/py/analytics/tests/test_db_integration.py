@@ -25,6 +25,7 @@ MIGRATIONS = [
     "0014_factor_portfolio.sql",
     "0015_factor_cycle.sql",
     "0016_jobs.sql",
+    "0019_stock_waves.sql",
 ]
 TEST_DB = "horsemoon_test_analytics"
 
@@ -212,6 +213,29 @@ def test_one_sector_row_per_week_after_past_date_run(test_url):  # review S2
             " GROUP BY 1, 2 HAVING count(*) > 1) x"
         ).fetchone()[0]
     assert dup == 0
+
+
+def test_stock_waves_written(test_url):
+    import psycopg
+
+    from horsemoon_analytics import db
+
+    assert db.run_daily(test_url, end=END, days=1) == 0
+    wed = date(2026, 10, 28)  # a Wednesday whose week already has its Friday row
+    assert db.run_daily(test_url, end=wed, days=1) == 0
+    assert db.run_daily(test_url, end=END, days=1) == 0
+    with psycopg.connect(test_url) as conn:
+        total, symbols = conn.execute(
+            "SELECT count(*), count(DISTINCT symbol) FROM mkt.stock_waves"
+        ).fetchone()
+        dup = conn.execute(
+            "SELECT count(*) FROM (SELECT symbol, date_trunc('week', d) w FROM mkt.stock_waves"
+            " GROUP BY 1, 2 HAVING count(*) > 1) x"
+        ).fetchone()[0]
+        newest = conn.execute("SELECT max(d) FROM mkt.stock_waves").fetchone()[0]
+    assert symbols >= 30 and total <= symbols * 12 + symbols  # ~12 weeks each, never more rows than weeks
+    assert dup == 0
+    assert newest == END
 
 
 def test_screener_daily_written_with_jsonb_columns(test_url):

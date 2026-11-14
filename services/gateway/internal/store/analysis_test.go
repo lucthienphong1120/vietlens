@@ -28,6 +28,9 @@ INSERT INTO mkt.ohlcv_daily (symbol, d, o, h, l, c, v, source) VALUES
   ('HSG', '2026-11-06', 20000, 20000, 19400, 19500, 6000000, 't'),
   ('VCB', '2026-11-06', 59500, 60500, 59000, 60000, 2000000, 't'),
   ('NEW', '2026-11-06', 10000, 10000, 10000, 10000, 100, 't');
+-- HSG's next session falls on a Saturday in this fixture: mark it a trading day so the
+-- snapshot stays live (snapshots on non-trading days are never merged).
+INSERT INTO mkt.trading_calendar (d, is_trading) VALUES ('2026-11-07', true);
 INSERT INTO mkt.quotes_snapshot (symbol, ts, last, ref, ceil, floor, total_v) VALUES
   ('HSG', '2026-11-07 03:00:00+00', 20100, 19500, 20850, 18150, 3100000),
   ('VCB', '2026-11-05 07:45:00+00', 59000, 59500, 63650, 55350, 1000000);

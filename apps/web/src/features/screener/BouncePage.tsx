@@ -17,6 +17,7 @@ import { getBounce } from '../../lib/market/api'
 import type { View } from '../../lib/market/types'
 import { prefersReducedMotion } from '../../lib/theme'
 import { BounceBoard } from './BounceBoard'
+import { BounceHistory } from './BounceHistoryPanel'
 import { ControlCard, ScrChecks, ScrIntent, ScrLimitBadge, ScrPrice, TempTag } from './QuickParts'
 import { ScrCandles } from './ScrCandles'
 import { ScrScatter } from './ScrScatter'
@@ -198,19 +199,25 @@ export function BouncePage({ data }: { data: View<BounceResult> }) {
             className="mb-3"
             eyebrow={t('BẢN ĐỒ')}
             title={t('Giảm bao nhiêu từ đỉnh, đã hồi bao nhiêu từ đáy')}
-            right={
-              <span className="f-mono text-micro c-subtle">
-                {t('Rỗng = dưới MA200 và MA50 < MA200')}
-              </span>
-            }
           >
+            {/* Legend in the body, not `right`: Panel's side slot is shrink-0 and squeezed the title. */}
+            <div className="f-mono text-micro c-subtle mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>{t('Màu = hồi từ đáy')}:</span>
+              {BOUNCE_BANDS.map((b) => (
+                <span key={b.label} className="inline-flex items-center gap-1">
+                  <span className="inline-block size-2 rounded-full" style={{ background: b.c }} />
+                  {b.label}
+                </span>
+              ))}
+              <span>{t('Rỗng = dưới MA200 và MA50 < MA200')}</span>
+            </div>
             <ScrScatter
               points={result.points.map((p) => ({
                 id: p.symbol,
                 x: p.dip,
                 y: p.bounce,
                 r: 4,
-                color: 'var(--subtle)',
+                color: bounceColor(p.bounce),
                 hollow: p.downtrend,
               }))}
               sel={sel ?? undefined}
@@ -233,6 +240,7 @@ export function BouncePage({ data }: { data: View<BounceResult> }) {
               }}
             />
           </Panel>
+          <BounceHistory symbol={sel ?? result.items[0]?.symbol ?? null} />
           <div className="scroll-thin mb-3 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
             {podium.map((x) => (
               <BounceCard key={x.symbol} x={x} sel={sel === x.symbol} temp={result.intraday} />
@@ -250,4 +258,17 @@ export function BouncePage({ data }: { data: View<BounceResult> }) {
       <Disclaimer className="mt-3" />
     </>
   )
+}
+
+// Màu theo % hồi từ đáy: càng hồi mạnh càng nóng.
+const BOUNCE_BANDS = [
+  { min: 20, c: 'var(--gold)', label: '≥20%' },
+  { min: 12, c: 'var(--lime)', label: '12–20%' },
+  { min: 6, c: 'var(--mint)', label: '6–12%' },
+  { min: 2, c: 'var(--sky)', label: '2–6%' },
+  { min: -Infinity, c: 'var(--subtle)', label: '<2%' },
+]
+
+function bounceColor(v: number) {
+  return BOUNCE_BANDS.find((b) => v >= b.min)!.c
 }

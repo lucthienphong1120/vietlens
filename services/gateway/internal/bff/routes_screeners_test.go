@@ -23,6 +23,7 @@ import (
 
 	"github.com/horsemoon/gateway/internal/analysis"
 	"github.com/horsemoon/gateway/internal/auth"
+	"github.com/horsemoon/gateway/internal/cache"
 	"github.com/horsemoon/gateway/internal/domain"
 	"github.com/horsemoon/gateway/internal/entitlement"
 	"github.com/horsemoon/gateway/internal/store"
@@ -370,4 +371,198 @@ func TestScreenersNotImplementedWithoutStore(t *testing.T) {
 			t.Errorf("%s: %d, want 501", ep, rec.Code)
 		}
 	}
+}
+
+// fakeRrg adds the read-only ticker-wave load (store.StockWaveStore) on top of fakeScreeners.
+// Each slice is newest first: index 0 is the current week.
+type fakeRrg struct {
+	*fakeScreeners
+	waves map[string][]store.StockWave
+	loads int
+}
+
+func (f *fakeRrg) StockWaves(context.Context) (map[string][]store.StockWave, error) {
+	f.loads++
+	return f.waves, nil
+}
+
+func rrgWave(phase string, rs, mom float64, older ...[2]float64) []store.StockWave {
+	out := []store.StockWave{{D: scrBarDay, RS: rs, Mom: mom, Phase: phase}}
+	for i, o := range older {
+		out = append(out, store.StockWave{D: scrBarDay.AddDate(0, 0, -7*(i+1)), RS: o[0], Mom: o[1], Phase: phase})
+	}
+	return out
+}
+
+const epRrg = "/internal/v1/screeners/performance/rrg"
+
+func TestPerfRrgFollowsBoardAndTier(t *testing.T) {
+	rows := tierRows()
+	// A known board order for period=d1&by=ret: XQA, VNC, VNA, XQB, VNB.
+	for sym, r1 := range map[string]float64{"XQA": 0.05, "VNC": 0.04, "VNA": 0.03, "XQB": 0.02, "VNB": 0.01} {
+		for i := range rows {
+			if rows[i].Symbol == sym {
+				rows[i].R1 = f64p(r1)
+			}
+		}
+	}
+	waves := map[string][]store.StockWave{
+		"VNA": rrgWave("leading", 104, 101, [2]float64{103, 100.5}, [2]float64{102, 100}),
+		"VNC": rrgWave("improving", 98, 101.5, [2]float64{97.5, 100.8}),
+		"XQA": rrgWave("weakening", 102, 99, [2]float64{101, 99.5}),
+		"XQB": rrgWave("lagging", 95, 98),
+		"ZZZ": rrgWave("leading", 110, 110), // not on the board: never plotted
+		// VNB has no waves: skipped, not an error
+	}
+	f := &fakeRrg{fakeScreeners: &fakeScreeners{rows: rows}, waves: waves}
+	h, s := setupRrg(t, f)
+
+	q := "?period=d1&by=ret&minValue=5&hideLocked=0"
+	itemsFor := func(tier entitlement.Tier) (perf, rrg []any) {
+		t.Helper()
+		rec, body := get(t, h, s, tier, epPerf+q)
+		if rec.Code != 200 {
+			t.Fatalf("%s perf: %d %s", tier, rec.Code, rec.Body)
+		}
+		perf = arr(data(t, body), "items")
+		rec, body = get(t, h, s, tier, epRrg+q)
+		if rec.Code != 200 {
+			t.Fatalf("%s rrg: %d %s", tier, rec.Code, rec.Body)
+		}
+		return perf, arr(data(t, body), "items")
+	}
+
+	check := func(tier entitlement.Tier, want []string) {
+		t.Helper()
+		perf, rrg := itemsFor(tier)
+		// Expected: the Perf items that have waves, in Perf order.
+		var exp []string
+		for _, it := range perf {
+			if sym := it.(map[string]any)["symbol"].(string); len(waves[sym]) > 0 {
+				exp = append(exp, sym)
+			}
+		}
+		if fmt.Sprint(exp) != fmt.Sprint(want) {
+			t.Fatalf("%s: test setup, perf-with-waves = %v, want %v", tier, exp, want)
+		}
+		var got []string
+		for i, it := range rrg {
+			m := it.(map[string]any)
+			sym := m["symbol"].(string)
+			got = append(got, sym)
+			w := waves[sym]
+			if m["phase"] != w[0].Phase || asNum(t, m, "rs") != w[0].RS || asNum(t, m, "mom") != w[0].Mom {
+				t.Errorf("%s item %d %s: %v, want phase/rs/mom of the current week %+v", tier, i, sym, m, w[0])
+			}
+			tail, _ := m["tail"].([]any)
+			if len(tail) != len(w) {
+				t.Errorf("%s %s: tail has %d points, want %d", tier, sym, len(tail), len(w))
+				continue
+			}
+			for j, p := range tail {
+				pt, _ := p.([]any)
+				if len(pt) != 2 || pt[0] != w[j].RS || pt[1] != w[j].Mom {
+					t.Errorf("%s %s tail[%d] = %v, want [%v %v] (newest first)", tier, sym, j, p, w[j].RS, w[j].Mom)
+				}
+			}
+		}
+		if fmt.Sprint(got) != fmt.Sprint(want) {
+			t.Errorf("%s: rrg items %v, want %v (Perf order, no waves skipped, nothing off the board)", tier, got, want)
+		}
+	}
+
+	check(entitlement.Pro, []string{"XQA", "VNC", "VNA", "XQB"})
+	check(entitlement.Free, []string{"VNC", "VNA"})
+
+	// Free never sees a non-VN30 name, whatever the filters ask (no oracle).
+	for _, v := range []string{"?scope=HNX", "?sector=bank&minValue=1&hideLocked=0", "?scope=all&minValue=1"} {
+		rec, _ := get(t, h, s, entitlement.Free, epRrg+v)
+		if rec.Code != 200 {
+			t.Fatalf("free rrg %s: %d %s", v, rec.Code, rec.Body)
+		}
+		for _, leak := range []string{"XQA", "XQB", "ZZZ"} {
+			if strings.Contains(rec.Body.String(), leak) {
+				t.Errorf("free rrg %s leaks %q", v, leak)
+			}
+		}
+	}
+
+	// A bad query is a 400, the same as the board.
+	if rec, _ := get(t, h, s, entitlement.Pro, epRrg+"?period=zz"); rec.Code != http.StatusBadRequest {
+		t.Errorf("bad period: %d, want 400", rec.Code)
+	}
+}
+
+func TestPerfRrgAsOfAndWavesTTL(t *testing.T) {
+	f := &fakeRrg{fakeScreeners: &fakeScreeners{rows: tierRows()}, waves: map[string][]store.StockWave{
+		"VNA": rrgWave("leading", 104, 101, [2]float64{103, 100.5}),
+	}}
+	clock := time.Date(2026, 11, 9, 10, 0, 0, 0, time.UTC)
+	h, s := setupRrgAt(t, f, func() time.Time { return clock })
+
+	_, body := get(t, h, s, entitlement.Pro, epRrg+"?minValue=5&hideLocked=0")
+	if got := data(t, body)["asOf"]; got != "2026-11-06" {
+		t.Errorf("asOf = %v, want the newest wave date 2026-11-06", got)
+	}
+
+	// Nightly data: still cached a minute later, reloaded after the 5 minute TTL.
+	clock = clock.Add(time.Minute)
+	get(t, h, s, entitlement.Pro, epRrg)
+	if f.loads != 1 {
+		t.Errorf("waves loaded %d times within a minute, want 1", f.loads)
+	}
+	clock = clock.Add(5 * time.Minute)
+	get(t, h, s, entitlement.Pro, epRrg)
+	if f.loads != 2 {
+		t.Errorf("waves loaded %d times after the TTL, want 2", f.loads)
+	}
+
+	// No waves at all: asOf is null, the list empty.
+	f.waves = map[string][]store.StockWave{}
+	clock = clock.Add(10 * time.Minute)
+	_, body = get(t, h, s, entitlement.Pro, epRrg)
+	if v, present := data(t, body)["asOf"]; !present || v != nil {
+		t.Errorf("empty waves: asOf = %v (present %v), want null", v, present)
+	}
+}
+
+func TestPerfRrgMemory501(t *testing.T) {
+	// A store without StockWaves (Memory), and one with screeners but no waves.
+	h, s := setup(t)
+	if rec, _ := get(t, h, s, entitlement.Pro, epRrg); rec.Code != http.StatusNotImplemented {
+		t.Errorf("memory: %d, want 501", rec.Code)
+	}
+	h, s = setupScreeners(t, &fakeScreeners{rows: tierRows()})
+	if rec, _ := get(t, h, s, entitlement.Pro, epRrg); rec.Code != http.StatusNotImplemented {
+		t.Errorf("screeners without waves: %d, want 501", rec.Code)
+	}
+}
+
+// setupRrg is setupScreeners for a store that also serves the ticker waves.
+func setupRrg(t *testing.T, f *fakeRrg) (http.Handler, *auth.Signer) {
+	t.Helper()
+	return setupRrgAt(t, f, time.Now)
+}
+
+// setupRrgAt also sets the clock of the screener cache.
+func setupRrgAt(t *testing.T, f *fakeRrg, cacheNow func() time.Time) (http.Handler, *auth.Signer) {
+	t.Helper()
+	signer, err := auth.NewSigner([]byte("test-secret-test-secret-test-secret"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	mem, err := store.NewMemory()
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.Memory = mem
+	if f.meta.Source == "" {
+		f.meta = domain.Meta{Freshness: domain.FreshClosed, AsOf: scrBarDay, Source: "db"}
+	}
+	var _ store.StockWaveStore = f
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	h := New(f, log)
+	h.now = func() time.Time { return scrHandlerNow }
+	h.screeners = cache.New[screenerSnap](cache.WithClock(cacheNow))
+	return h.Routes(auth.Middleware(signer, anyUser{}, log)), signer
 }

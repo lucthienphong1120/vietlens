@@ -232,6 +232,11 @@ TABLES = {  # output attr → (table, key columns, columns)
             "members",
         ),
     ),
+    "stock_waves": (
+        "stock_waves",
+        ("symbol", "d"),
+        ("symbol", "d", "rs_ratio", "rs_momentum", "phase"),
+    ),
     "regime": (
         "market_regime",
         ("d",),
@@ -360,6 +365,13 @@ def write_outputs(
             " AND date_trunc('week', a.d) = date_trunc('week', b.d) AND a.d < b.d"
         )
     if out.days:
+        # Same for tickers; per-symbol rows are valid on --symbols runs, so only those symbols are touched.
+        conn.execute(
+            "DELETE FROM mkt.stock_waves a USING mkt.stock_waves b WHERE a.symbol = b.symbol"
+            " AND date_trunc('week', a.d) = date_trunc('week', b.d) AND a.d < b.d"
+            + (" AND a.symbol = ANY(%s)" if symbols else ""),
+            [list(symbols)] if symbols else None,
+        )
         end = out.days[-1]
         params: list = [list(SIGNAL_TYPES), _ts(out.days[0]), _ts(end)]
         sym_filter = ""

@@ -282,6 +282,7 @@ Free nhận `trade_plan: { locked: true }`, không có số (`01` §4.3).
 - `x_t = 100 · RS_t / SMA10(RS)_t`; **RS-Ratio** = `100 + 10 · z₅₂(x_t)`, với z-score tính trên 52 tuần.
 - **RS-Mom** = `100 + 10 · z₅₂( ROC₄(RS-Ratio) )`.
 - **Pha:** theo góc phần tư (§1), với vùng trễ ±0,5 điểm quanh mốc 100: chỉ đổi pha khi vượt qua 100,5 hoặc xuống dưới 99,5.
+- **RRG theo mã:** cùng công thức, thay chỉ số ngành bằng giá đóng cửa tuần của mã (`pipeline._stock_waves`, bảng `mkt.stock_waves`, 12 tuần gần nhất). RS-Mom là z-score của ROC của z-score nên cần ≥ 116 tuần giá; mã ngắn hơn không có dòng.
 - **Đuôi:** lưu 12 tuần; Free không có đuôi, Pro xem 4 tuần, Max xem 12 tuần.
 - **Điểm sóng ngành (0–100)** = `25·ramp(RS-Ratio, 90, 110) + 50·ramp(RS-Mom, 94, 106) + 15·breadth50_ngành + 10·ramp(tỷ trọng GTGD TB5 / TB20 − 1, −20%, +20%)`.
   Động lượng được trọng số cao nhất để ngành vừa *Khởi sóng* xếp trên ngành *Cuối sóng*, đúng định vị "thấy sóng trước đám đông". Hồi quy trên snapshot cho hệ số động lượng gấp ~4 lần RS. v0.1 không định nghĩa `norm()` và đặt RS nặng hơn động lượng (40/30), nên ngành Cuối sóng như Cảng biển bị chấm cao hơn snapshot.

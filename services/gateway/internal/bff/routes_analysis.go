@@ -28,6 +28,7 @@ func (h *Handler) routesAnalysis(api *http.ServeMux) {
 	api.HandleFunc("GET /internal/v1/desk", h.withAnalysis(h.desk))
 	api.HandleFunc("GET /internal/v1/radar", h.withAnalysis(h.radar))
 	api.HandleFunc("GET /internal/v1/screener", h.withAnalysis(h.screener))
+	api.HandleFunc("GET /internal/v1/screener/backtest", h.screenerBacktest)
 	api.HandleFunc("GET /internal/v1/search", h.withAnalysis(h.search))
 	api.HandleFunc("GET /internal/v1/quotes", h.withAnalysis(h.quotes))
 	api.HandleFunc("GET /internal/v1/compare", h.withAnalysis(h.compare))
@@ -41,6 +42,7 @@ func (h *Handler) routesAnalysis(api *http.ServeMux) {
 const (
 	universeTTL = 30 * time.Second
 	symbolsTTL  = 5 * time.Minute
+	backtestTTL = 10 * time.Minute
 	maxQuotes   = 50
 	maxSearch   = 20
 )
@@ -53,10 +55,23 @@ type universeSnap struct {
 type analysisCaches struct {
 	universe *cache.Cache[universeSnap]
 	symbols  *cache.Cache[[]analysis.Symbol]
+	// history is the same for every criteria set; backtests are keyed by criteria.
+	history   *cache.Cache[historySnap]
+	backtests *cache.Cache[analysis.BacktestResult]
+}
+
+type historySnap struct {
+	hist analysis.History
+	meta domain.Meta
 }
 
 func newAnalysisCaches() analysisCaches {
-	return analysisCaches{universe: cache.New[universeSnap](), symbols: cache.New[[]analysis.Symbol]()}
+	return analysisCaches{
+		universe:  cache.New[universeSnap](),
+		symbols:   cache.New[[]analysis.Symbol](),
+		history:   cache.New[historySnap](cache.WithLoadTimeout(30 * time.Second)),
+		backtests: cache.New[analysis.BacktestResult](),
+	}
 }
 
 type analysisHandler func(w http.ResponseWriter, r *http.Request, as store.AnalysisStore, ent entitlement.Entitlements)
@@ -163,6 +178,52 @@ func (h *Handler) screener(w http.ResponseWriter, r *http.Request, as store.Anal
 	}
 	res := analysis.Screen(h.liveRows(u, ent), crit, ent)
 	h.respond(w, r, domain.Envelope[analysis.ScreenResult]{Data: res, Meta: shapeMeta(u.meta, ent)}, nil)
+}
+
+// screenerBacktest replays the criteria weekly over the stored history. The
+// heavy history load is shared by every criteria set; results are cached by
+// criteria and by whether the tier applies the foreign-flow criterion.
+func (h *Handler) screenerBacktest(w http.ResponseWriter, r *http.Request) {
+	hs, ok := h.store.(store.ScreenerHistoryStore)
+	if !ok {
+		notImplemented(w, r)
+		return
+	}
+	crit, err := analysis.ParseCriteria(r.URL.Query().Get("c"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "bad_criteria", err.Error())
+		return
+	}
+	ent := entitlementFrom(r.Context())
+	snap, err := h.analysis.history.GetOrLoad(r.Context(), cacheVersion+":screener-history", backtestTTL, func(ctx context.Context) (historySnap, error) {
+		hist, meta, err := hs.ScreenerHistory(ctx)
+		return historySnap{hist: hist, meta: meta}, err
+	})
+	if err != nil {
+		h.respond(w, r, nil, err)
+		return
+	}
+	parts := make([]string, 0, len(crit)+2)
+	parts = append(parts, strconv.FormatInt(snap.meta.AsOf.Unix(), 10)) // a reloaded history must not reuse results
+	for _, c := range crit {
+		parts = append(parts, c.Key+":"+strconv.FormatFloat(c.Value, 'g', -1, 64))
+	}
+	if ent.SectorForeignFlows {
+		parts = append(parts, "f")
+	}
+	res, err := h.analysis.backtests.GetOrLoad(r.Context(), cacheVersion+":backtest:"+strings.Join(parts, ","), backtestTTL,
+		func(context.Context) (analysis.BacktestResult, error) {
+			return analysis.Backtest(snap.hist, crit, ent), nil
+		})
+	if err != nil {
+		h.respond(w, r, nil, err)
+		return
+	}
+	meta := snap.meta
+	if len(snap.hist.Weeks) == 0 {
+		meta.Missing = []string{"screener_backtest"}
+	}
+	h.respond(w, r, domain.Envelope[analysis.BacktestResult]{Data: res, Meta: shapeMeta(meta, ent)}, nil)
 }
 
 func (h *Handler) search(w http.ResponseWriter, r *http.Request, as store.AnalysisStore, ent entitlement.Entitlements) {

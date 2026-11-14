@@ -87,6 +87,20 @@ type ScreenResult struct {
 	Locked []string `json:"locked"`
 }
 
+// Passes reports whether r survives every criterion the tier may use, the
+// single-row form of Screen (flow is skipped without SectorForeignFlows).
+func Passes(r Row, crit []Criterion, e entitlement.Entitlements) bool {
+	for _, c := range crit {
+		if c.Key == "flow" && !e.SectorForeignFlows {
+			continue
+		}
+		if !criteria[c.Key](r, c.Value) {
+			return false
+		}
+	}
+	return true
+}
+
 // Screen applies crit in order (the funnel records the pool after each step),
 // sorts by convergence and, for tiers without DeskAllSymbols, keeps VN30 rows
 // only and counts the rest. Criteria the tier may not use are reported in

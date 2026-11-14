@@ -32,7 +32,16 @@ from .early_score import early_score
 from .indicators import compute_symbol, percentile_rank, sma
 from .regime import REGIME_MULT
 from .regime import run as run_regime
-from .sectors_rrg import classify_series, rs_ratio_and_momentum, sector_index, sector_score, week_ends
+from .sectors_rrg import (
+    ROC_WEEKS,
+    SMA_WEEKS,
+    Z_WEEKS,
+    classify_series,
+    rs_ratio_and_momentum,
+    sector_index,
+    sector_score,
+    week_ends,
+)
 from .trade_plan import Plan, build_plan, plan_rows
 
 INDEX_CODE = "VNINDEX"
@@ -43,6 +52,9 @@ LIQ_MIN_PRICE = 5_000  # ‹liq.min_price›
 BASE_WARMUP = 300  # sessions replayed before the window so base state is settled
 MIN_SECTOR_MEMBERS = 5
 WEEKLY_HISTORY = 104
+STOCK_TAIL_WEEKS = 12  # weeks of ticker RRG written per run
+# Weeks the maths looks back: SMA → z of RS-Ratio → ROC → z of the ROC, plus the tail itself.
+STOCK_MATH_WEEKS = (SMA_WEEKS - 1) + (Z_WEEKS - 1) + ROC_WEEKS + (Z_WEEKS - 1) + STOCK_TAIL_WEEKS
 RATIO_LAG_DAYS = 45  # quarterly ratios are usable 45 days after quarter end (point-in-time proxy)
 VN_TZ = timezone(timedelta(hours=7))
 SIGNAL_TYPES = ("breakout", "verdict_change")
@@ -134,6 +146,7 @@ class Outputs:
     indicators: list[dict] = field(default_factory=list)
     scores: list[dict] = field(default_factory=list)
     sector_waves: list[dict] = field(default_factory=list)
+    stock_waves: list[dict] = field(default_factory=list)
     regime: list[dict] = field(default_factory=list)
     breadth: list[dict] = field(default_factory=list)
     brief: list[dict] = field(default_factory=list)
@@ -145,7 +158,17 @@ class Outputs:
         False  # scored a symbol subset: market-wide rows (regime, breadth, brief, waves) not final
     )
 
-    TABLES = ("indicators", "scores", "sector_waves", "regime", "breadth", "brief", "signals", "screener")
+    TABLES = (
+        "indicators",
+        "scores",
+        "sector_waves",
+        "stock_waves",
+        "regime",
+        "breadth",
+        "brief",
+        "signals",
+        "screener",
+    )
 
 
 def exit_code(out: Outputs) -> int:
@@ -361,6 +384,35 @@ def _sector_waves(
     return waves
 
 
+def _stock_waves(
+    syms: dict[str, _Sym], bench: Bars | None, cal: np.ndarray, end: np.datetime64, out: Outputs
+) -> None:
+    """Weekly RRG per ticker vs the index (same maths as sectors); last STOCK_TAIL_WEEKS valid weeks."""
+    if bench is None or len(cal) == 0:
+        return
+    ends = week_ends(cal)
+    ends = ends[cal[ends] <= end][-STOCK_MATH_WEEKS:]
+    bench_w = list(_ffill(_bench_aligned(cal, bench))[ends])
+    for sym, s in syms.items():
+        c = np.full(len(cal), np.nan)
+        c[np.searchsorted(cal, s.bars.d)] = s.bars.c
+        c = _ffill(c)
+        c[cal > s.bars.d[-1]] = np.nan  # forward-fill only inside the symbol's listed span
+        ratio, mom = rs_ratio_and_momentum(list(c[ends]), bench_w)
+        ok = [i for i in range(len(ends)) if not (math.isnan(ratio[i]) or math.isnan(mom[i]))]
+        phases = classify_series([(ratio[i], mom[i]) for i in ok])
+        for i, phase in list(zip(ok, phases, strict=True))[-STOCK_TAIL_WEEKS:]:
+            out.stock_waves.append(
+                {
+                    "symbol": sym,
+                    "d": cal[ends[i]].astype(object),
+                    "rs_ratio": round(ratio[i], 2),
+                    "rs_momentum": round(mom[i], 2),
+                    "phase": phase.value,
+                }
+            )
+
+
 def _sector_flows(
     members: list[_Sym], start: np.datetime64, stop: np.datetime64
 ) -> tuple[int | None, int | None]:
@@ -529,6 +581,7 @@ def compute(
 
     # Step 4: sector waves (weekly).
     waves = _sector_waves(syms, bench, cal, end64, inputs.sector_names, min_sector_members, out)
+    _stock_waves(syms, bench, cal, end64, out)
 
     # Step 5: regime on the benchmark's calendar; breadth = % liquid universe above MA50.
     regime_at: dict[date, tuple[Regime, int]] = {}
@@ -719,10 +772,12 @@ def _why(name: str, syms: dict, bench, window) -> str:
         return "no trading sessions on or before the run date"
     if not syms:
         return "no symbol with ≥ 60 sessions of bars"
-    if name in ("regime", "sector_waves") and bench is None:
+    if name in ("regime", "sector_waves", "stock_waves") and bench is None:
         return f"no {INDEX_CODE} bars"
     if name == "sector_waves":
         return f"no ICB sector with ≥ {MIN_SECTOR_MEMBERS} members and ≥ 116 weeks of history"
+    if name == "stock_waves":
+        return "no symbol with ≥ 116 weeks of history"
     return "no rows produced"
 
 

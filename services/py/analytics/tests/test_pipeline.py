@@ -119,6 +119,58 @@ def test_missing_index_bar_on_week_end_keeps_sector_waves(synthetic_inputs):  # 
     assert len(res.sector_waves) >= len(full.sector_waves) - 10
 
 
+def _relative_to_bench(inp, sym: str, sign: int, weeks: int = 15) -> None:
+    """Make `sym` flat vs the index, then outperform (sign=1) or trail (sign=-1) it for `weeks`."""
+    import numpy as np
+
+    b, idx = inp.bars[sym], inp.bars["VNINDEX"]
+    rel = np.ones(len(b.d))
+    n = weeks * 5
+    rel[-n:] = np.exp(sign * np.linspace(0, 0.4, n))
+    b.c = (idx.c * rel).round()
+
+
+def test_stock_waves_leader_and_laggard(synthetic_inputs):
+    import copy
+
+    import numpy as np
+
+    inp = copy.deepcopy(synthetic_inputs)
+    _relative_to_bench(inp, "S01", +1)
+    _relative_to_bench(inp, "S02", -1)
+    short = inp.bars["S03"]  # 50 weeks of history: below the 62 the RRG math needs
+    for f in ("d", "o", "h", "l", "c", "v", "value"):
+        setattr(short, f, getattr(short, f)[-250:])
+    res = pipeline.compute(inp, end=END, days=1)
+
+    rows = res.stock_waves
+    by_sym: dict[str, list] = {}
+    for r in rows:
+        by_sym.setdefault(r["symbol"], []).append(r)
+    assert set(by_sym["S01"][0]) >= {"symbol", "d", "rs_ratio", "rs_momentum", "phase"}
+    assert all(len(v) <= 12 for v in by_sym.values())
+    assert len(by_sym["S01"]) == 12
+    assert len({r["d"] for r in by_sym["S01"]}) == 12  # one row per week
+    assert by_sym["S01"] and max(r["d"] for r in by_sym["S01"]) == END
+
+    now = {s: max(v, key=lambda r: r["d"]) for s, v in by_sym.items()}
+    assert now["S01"]["rs_ratio"] > 100
+    assert now["S02"]["rs_ratio"] < 100
+    assert now["S01"]["phase"] in {"leading", "weakening", "lagging", "improving"}
+    assert "S03" not in by_sym  # too little history: no row, not plotted
+    assert "VNINDEX" not in by_sym
+    assert all(np.isfinite(r["rs_ratio"]) and np.isfinite(r["rs_momentum"]) for r in rows)
+
+
+def test_stock_waves_need_the_index(synthetic_inputs):
+    import copy
+
+    inp = copy.deepcopy(synthetic_inputs)
+    del inp.bars["VNINDEX"]
+    res = pipeline.compute(inp, end=END, days=1)
+    assert res.stock_waves == []
+
+
 def test_symbol_subset_marks_market_tables_partial(synthetic_inputs):  # review S1
     res = pipeline.compute(synthetic_inputs, end=END, days=1, symbols=("HPG",))
     assert res.partial is True

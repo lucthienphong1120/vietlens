@@ -93,6 +93,14 @@ Cột: `Mã | Giá | 1D | 1T | 1Th | Hộp LL–HH (width %) | Vị trí trong h
 
 Cột: `Mã | Giá | 1D | Giảm từ đỉnh 1T/1Th/3Th | Hồi từ đáy 1T/1Th/3Th | Vị trí 1Th | Hỗ trợ gần nhất | Độ mạnh hồi (ATR) | RSI14 | Nhãn`
 
+**Lịch sử các lần giảm tương tự (số đo, không phải nhãn; tính ở web từ nến 1D của chính mã):**
+- Độ sâu `D = C / HH_21 − 1` (HH_21 gồm cả phiên hôm nay), cùng công thức cho mọi phiên quá khứ.
+- Lần tương tự: phiên t có `|dip_t − D| ≤ 3 điểm %`. Vào ở phiên đầu tiên; 20 phiên kế tiếp không mở lần mới (mỗi đợt giảm tính một lần).
+- Chỉ tính khi đủ 20 phiên sau t: `r10 = C_{t+10}/C_t − 1`, `r20 = C_{t+20}/C_t − 1`, cùng một N. Cần ≥ 41 phiên.
+- Bỏ lần nào có biến động đóng cửa một phiên > 15% trong [t−20, t+20] (nghi sai giá điều chỉnh; 15% là biên rộng nhất, UPCoM). Biến động 7–15% trên HOSE không bị bắt.
+- Hiện N, trung bình, trung vị, % dương (> 0); N < 5 có ghi chú ít mẫu.
+- KL hồi / KL giảm: đỉnh = cao nhất 21 phiên, đáy = thấp nhất từ đỉnh; TB KL (đỉnh..đáy) là KL giảm, TB KL sau đáy là KL hồi; chưa hồi (đáy là phiên cuối) thì "—".
+
 ## 4. UI/UX
 
 ### 4.1 Điều hướng
@@ -129,6 +137,7 @@ Hiệu suất và Tích lũy dùng chung một khung (§4.2), chỉ khác nội 
 4. **Bảng xếp hạng** (hạng 4–20, có dòng tiêu đề cột): mỗi dòng có thanh ngang theo % của kỳ, ▲▼ là hạng nếu xếp lại ngay, nút watchlist. Chế độ xem thứ hai, "So sánh các kỳ", là ma trận màu 5 kỳ.
 5. **Cột phải:** "Độ rộng" (% mã tăng, trung vị, số mã có phiên trần) và "Theo ngành" (bấm để lọc). Dưới khổ xl, hai panel này nằm dưới bảng.
 6. Cuối bảng: chú thích dữ liệu và "Cách tính" thu gọn.
+7. **RRG theo mã** (panel dưới bảng): các mã đang trên bảng (tối đa 20, cùng bộ lọc, Free chỉ VN30), mỗi mã một điểm RS-Ratio / RS-Momentum tuần so với VN-Index, đuôi 12 tuần, màu theo góc phần tư. Tiêu đề ghi "tuần đến dd/mm". Dữ liệu tuần, tính đêm, không poll; đổi bộ lọc thì tải lại. Mã chưa đủ 116 tuần giá không có điểm.
 
 ### 4.3 Tích lũy: cùng khung với Hiệu suất
 
@@ -148,6 +157,8 @@ Không có điểm, không có nhãn Tích lũy / Phân phối, không có thứ
 - một câu tóm tắt chỉ có số, ví dụ "Đi ngang 80 phiên trong hộp 38,53–42,84 (11,2%). Khối lượng gấp 2,1× so với trước hộp";
 - nến 120 phiên với hộp và dấu phá vỡ hụt;
 - vị trí trong hộp và checklist 4 điều kiện kèm giá trị;
+- hồ sơ khối lượng theo giá ở mép phải biểu đồ nến, chung trục giá, ghi là ước tính từ nến ngày: chỉ tính các phiên của hộp (từ ngày đầu hộp đến phiên cuối); 28 khoảng giá bằng nhau trên đúng miền giá của biểu đồ; KL mỗi phiên chia đều trên [thấp, cao] theo phần giao với từng khoảng (phiên thấp = cao thì cả KL vào khoảng chứa giá đóng cửa; phiên KL 0 bỏ qua); POC là khoảng có KL lớn nhất (trùng thì khoảng thấp hơn); vùng giá trị mở rộng từ POC từng khoảng một về phía khoảng kề lớn hơn (trùng thì lên trên) đến khi ≥ 70% tổng KL; "Đóng cửa ±x%" = đóng cửa ngày cuối / giá giữa khoảng POC − 1;
+- các nhịp điều chỉnh dưới biểu đồ: đỉnh nền = đỉnh (H) cao nhất trong 60 phiên trước hộp, tính cả phiên đầu hộp (trùng thì phiên muộn hơn; ít hơn 60 phiên thì tính từ phiên đầu và ghi "Nền ngắn hơn 60 phiên"); zigzag theo H/L từ đỉnh đó, ngưỡng đảo chiều 3%; mỗi nhịp là đỉnh đã xác nhận → đáy kế tiếp, độ sâu = L/H − 1, KL TB = trung bình KL từ đỉnh đến đáy gồm cả hai đầu; nhịp giảm quá 3% nhưng chưa xác nhận đáy được liệt kê là "đang chạy"; "co hẹp liên tiếp" = số nhịp liên tiếp tính đến nhịp cuối, mỗi nhịp nông hơn nhịp liền trước; "nhỏ hơn nhịp trước x/y" = số cặp nhịp nông hơn / số nhịp. Chỉ là số đo, không có nhãn hay điểm (§6);
 - ô kích hoạt hai chiều: "Vượt đỉnh >" (đỉnh hộp + 1 bước giá) và "Thủng đáy <" (đáy hộp), khoảng cách còn lại của từng mức, nút "Đặt cảnh báo" (mở hộp thoại điền sẵn mức) và "Bàn phân tích".
 
 Mã nhóm "Thiếu 1 điều kiện" mang nhãn "Thiếu 1 điều kiện".
@@ -175,6 +186,7 @@ Mã nhóm "Thiếu 1 điều kiện" mang nhãn "Thiếu 1 điều kiện".
 ## 5. Kiến trúc
 
 - **Đêm:** `py/analytics` tính mốc `C_{t−n}`, `HH/LL`, hộp, vùng hỗ trợ, độ mạnh hồi, đếm trần/sàn → bảng `mkt.screener_daily` (`db/migrations/0011_screener_daily.sql`; cột có COMMENT ghi đơn vị; MA50/MA200/RSI14/ATR14 lấy từ `indicators_daily`, không lưu lại). Chạy sau `indicators_daily` trong DAG [10](10-analytics-methodology.md) §0, ghi `model_version = SCREENER_VERSION`.
+- **RRG theo mã:** `py/analytics` ghi `mkt.stock_waves` (`0019_stock_waves.sql`) trong lần chạy hằng ngày, dùng lại toán RRG của ngành ([10](10-analytics-methodology.md) §10) cho từng mã so với VN-Index. Gateway chỉ đọc qua `GET /internal/v1/screeners/performance/rrg`, cache 5 phút. [ADR 0005](adr/0005-rrg-theo-ma-tinh-dem-o-python.md).
 - **Trong phiên:** Gateway (`/internal/v1/screeners/{performance,accumulation,bounce}`) ghép mốc đêm qua với snapshot realtime, **cache 5 giây** cho mọi gói, xếp hạng theo từng request. Web poll 5 giây (Hiệu suất) / 30 giây (Tích lũy, Hồi & Điều chỉnh) cho gói có realtime, 60 giây cho gói trễ, chỉ khi phiên đang chạy; **không** cập nhật theo từng tick. Không cần Kafka hay Web Worker.
 - **Cảnh báo:** `alerter` nghe thay đổi nhãn sau lần chốt cuối phiên (P5, chưa làm; nút chuông hiện mở hộp thoại cảnh báo điền sẵn mức).
 

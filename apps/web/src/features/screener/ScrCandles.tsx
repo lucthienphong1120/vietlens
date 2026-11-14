@@ -1,6 +1,7 @@
 /** Small daily candle chart for an expanded row: optional box, horizontal levels, MA50, failed-break marks. */
-import { fmtP, mix } from '../../lib/format'
+import { fmtP, fmtPct, mix } from '../../lib/format'
 import type { Bar } from '../../lib/market/types'
+import { closeVsPoc, pocPrice, volumeProfile, type VolumeProfile } from './accProfile'
 import { boxStart, markIndices, scale, sma } from './charts'
 
 export interface CandleLevel {
@@ -18,6 +19,8 @@ export interface CandleBox {
 
 const W = 640
 const H = 172
+/** Width of the volume-profile strip on the right edge. */
+const PW = 96
 const PAD = 10
 const MONO = { fontFamily: 'IBM Plex Mono, monospace' }
 
@@ -28,6 +31,7 @@ export function ScrCandles({
   failsUp = [],
   failsDn = [],
   lines = [],
+  profile,
   label,
 }: {
   bars: Bar[]
@@ -38,6 +42,8 @@ export function ScrCandles({
   failsDn?: string[]
   /** Horizontal levels (thousand đồng); levels far from the shown range are skipped. */
   lines?: CandleLevel[]
+  /** Volume profile of the bars from `from` (yyyy-mm-dd) on the right edge, on the chart's price axis. */
+  profile?: { from: string; closeLabel?: string; estimateLabel?: string }
   label: string
 }) {
   const seg = bars.slice(-n)
@@ -53,7 +59,10 @@ export function ScrCandles({
   const lo = Math.min(lo0, ...lv.map((x) => x.v))
   const hi = Math.max(hi0, ...lv.map((x) => x.v))
   const y = scale(lo, hi, H - PAD, PAD)
-  const bw = W / seg.length
+  const p0 = profile ? boxStart(bars, profile.from) : -1
+  const prof = p0 >= 0 ? volumeProfile(bars.slice(p0), lo, hi) : null
+  const cw = prof ? W - PW : W
+  const bw = cw / seg.length
   const maPath = ma
     .map((v, i) =>
       v == null
@@ -67,7 +76,7 @@ export function ScrCandles({
     ...markIndices(bars, failsUp).map((i) => [i, 'up'] as const),
     ...markIndices(bars, failsDn).map((i) => [i, 'dn'] as const),
   ].filter(([i]) => i >= off)
-  return (
+  const svg = (
     <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={label}>
       {box && b0 >= 0 && (
         <rect
@@ -80,11 +89,12 @@ export function ScrCandles({
           strokeDasharray="4 3"
         />
       )}
+      {prof && profileMarks(prof, y, cw)}
       {lv.map((x, i) => (
         <g key={x.l + i}>
           <line
             x1={0}
-            x2={W}
+            x2={cw}
             y1={y(x.v)}
             y2={y(x.v)}
             stroke={x.c}
@@ -93,7 +103,7 @@ export function ScrCandles({
             opacity={0.8}
           />
           <text
-            x={i % 2 ? W - 4 : 4}
+            x={i % 2 ? cw - 4 : 4}
             textAnchor={i % 2 ? 'end' : 'start'}
             y={y(x.v) - 4}
             fontSize={10}
@@ -131,5 +141,72 @@ export function ScrCandles({
         return <path key={i + dir} d={p} fill="var(--gold)" />
       })}
     </svg>
+  )
+  if (!prof) return svg
+  return (
+    <>
+      {svg}
+      {profileCaption(prof, bars[bars.length - 1].c, profile?.estimateLabel, profile?.closeLabel)}
+    </>
+  )
+}
+
+/** POC figures as HTML under the chart, so they stay readable on phones and reach screen readers. */
+function profileCaption(
+  p: VolumeProfile,
+  close: number,
+  estimateLabel?: string,
+  closeLabel?: string,
+) {
+  return (
+    <div className="f-mono mt-1 text-micro c-subtle">
+      <span className="c-lime" aria-hidden="true">
+        ▮{' '}
+      </span>
+      {estimateLabel && `${estimateLabel} · `}
+      POC {fmtP(pocPrice(p))}
+      {closeLabel && ` · ${closeLabel} ${fmtPct(closeVsPoc(p, close) * 100, 1)}`}
+    </div>
+  )
+}
+
+/** Strip of horizontal bars (value area brighter, POC lime) plus a dashed POC line. */
+function profileMarks(p: VolumeProfile, y: (v: number) => number, cw: number) {
+  const max = p.bins[p.poc]
+  const yPoc = Math.round(y(pocPrice(p)))
+  return (
+    <g>
+      {p.bins.map((v, i) => {
+        if (!(v > 0)) return null
+        const top = Math.round(y(p.lo + (i + 1) * p.step))
+        const w = Math.max(1, Math.round((v / max) * (PW - 8)))
+        return (
+          <rect
+            key={i}
+            x={W - w}
+            y={top}
+            width={w}
+            height={Math.max(1, Math.round(y(p.lo + i * p.step)) - top - 1)}
+            fill={
+              i === p.poc
+                ? 'var(--lime)'
+                : i >= p.va[0] && i <= p.va[1]
+                  ? 'var(--sky)'
+                  : 'var(--muted-foreground)'
+            }
+            opacity={i === p.poc ? 0.9 : i >= p.va[0] && i <= p.va[1] ? 0.55 : 0.3}
+          />
+        )
+      })}
+      <line
+        x1={0}
+        x2={cw}
+        y1={yPoc}
+        y2={yPoc}
+        stroke="var(--lime)"
+        strokeDasharray="2 3"
+        opacity={0.7}
+      />
+    </g>
   )
 }

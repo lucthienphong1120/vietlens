@@ -118,3 +118,62 @@ func TestScreenFlowLockedBelowMax(t *testing.T) {
 		t.Errorf("max applies flow: %+v", r)
 	}
 }
+
+// Passes is the single-row form of Screen: for every combination of criteria it
+// keeps exactly the rows Screen keeps under a tier that sees everything.
+func TestPassesMatchesScreen(t *testing.T) {
+	keys := []string{"trend", "pivot", "vol", "rs", "pe", "roe", "epsg", "flow", "phase", "conv"}
+	vals := map[string]string{"trend": "1", "pivot": "3", "vol": "1.55", "rs": "84", "pe": "18", "roe": "15", "epsg": "20", "flow": "1", "phase": "1", "conv": "70"}
+	max := entitlement.For(entitlement.Max)
+	rows := screenRows()
+	for mask := 0; mask < 1<<len(keys); mask++ {
+		spec := ""
+		for i, k := range keys {
+			if mask&(1<<i) != 0 {
+				if spec != "" {
+					spec += ","
+				}
+				spec += k + ":" + vals[k]
+			}
+		}
+		crit, err := ParseCriteria(spec)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := map[string]bool{}
+		for _, it := range Screen(rows, crit, max).Items {
+			want[it.Symbol] = true
+		}
+		for _, r := range rows {
+			if got := Passes(r, crit, max); got != want[r.Symbol] {
+				t.Fatalf("%q %s: Passes=%v, Screen keeps it=%v", spec, r.Symbol, got, want[r.Symbol])
+			}
+		}
+	}
+}
+
+func TestPassesEmptyCriteriaKeepsEveryRow(t *testing.T) {
+	for _, r := range screenRows() {
+		if !Passes(r, nil, entitlement.For(entitlement.Free)) {
+			t.Errorf("%s: no criteria must pass", r.Symbol)
+		}
+	}
+}
+
+// A tier without sector foreign flows skips "flow" exactly like Screen does.
+func TestPassesSkipsFlowWithoutForeignFlows(t *testing.T) {
+	flow, _ := ParseCriteria("flow:1")
+	both, _ := ParseCriteria("flow:1,trend:1")
+	pro, max := entitlement.For(entitlement.Pro), entitlement.For(entitlement.Max)
+	rows := screenRows()
+	bbb := rows[1] // Suy yếu, sector foreign net -3
+	if !Passes(bbb, flow, pro) || Passes(bbb, flow, max) {
+		t.Errorf("BBB under flow:1: pro want pass (skipped), max want fail")
+	}
+	if Passes(bbb, both, pro) {
+		t.Error("BBB is weak: trend still applies for Pro")
+	}
+	if !Passes(rows[3], both, pro) {
+		t.Error("DDD passes trend; flow skipped for Pro")
+	}
+}

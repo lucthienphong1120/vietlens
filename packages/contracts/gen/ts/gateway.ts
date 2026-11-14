@@ -73,6 +73,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/screener/backtest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quick weekly backtest of the Bộ lọc criteria (equal weight, 0.3% per side costs, point-in-time inputs, last 60 weeks); cached 10 min */
+        get: operations["screenerBacktest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/v1/screeners/performance": {
         parameters: {
             query?: never;
@@ -82,6 +99,23 @@ export interface paths {
         };
         /** Bộ lọc nhanh: hiệu suất tích lũy (top 20 by period return or return/risk); Free sees VN30 only */
         get: operations["screenerPerformance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v1/screeners/performance/rrg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hiệu suất: RRG theo mã (weekly RS-Ratio/Momentum vs VN-Index) của các mã đang xếp hạng; Free sees VN30 only */
+        get: operations["screenerPerformanceRrg"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1011,6 +1045,37 @@ export interface components {
             data: components["schemas"]["ScreenerResult"];
             meta: components["schemas"]["meta.schema"];
         };
+        ScreenerBacktestEnvelope: {
+            data: components["schemas"]["ScreenerBacktest"];
+            meta: components["schemas"]["meta.schema"];
+        };
+        /** @description Fractions (0.05 = 5%); NAV starts at 100 */
+        BacktestStats: {
+            total: number;
+            /** @description null under 26 weeks */
+            cagr: number | null;
+            /** @description Max drawdown on the weekly NAV points, <= 0 */
+            maxDD: number;
+            /** @description Share of weeks with a positive net return */
+            posWeeks: number;
+        };
+        /** @description Columnar, weeks + 1 entries; the first is the start point (first entry session, NAV 100 on both lines, no names held), then one per simulated week with d the week's mark session */
+        ScreenerBacktest: {
+            d: string[];
+            nav: number[];
+            /** @description VN-Index rebased to 100 */
+            benchNav: number[];
+            /** @description Basket size each week (0 at the start point) */
+            nNames: number[];
+            stats: components["schemas"]["BacktestStats"];
+            benchStats: components["schemas"]["BacktestStats"];
+            /** @description Simulated weeks (columns minus the start point) */
+            weeks: number;
+            /** @description Name-weeks that passed the criteria but had no entry close */
+            skipped: number;
+            /** @description Criteria the tier cannot use (not applied) */
+            locked: string[];
+        };
         /** @description Period returns in percent; null when not computable */
         ScrRet: {
             d1: number | null;
@@ -1070,6 +1135,30 @@ export interface components {
             lockedRest: number;
             universe: number;
             intraday: boolean;
+        };
+        PerfRrgPoint: {
+            symbol: string;
+            /** @enum {string} */
+            phase: "leading" | "weakening" | "lagging" | "improving";
+            rs: number;
+            mom: number;
+            /** @description [rs, mom] per week, index 0 = current week */
+            tail: [
+                number,
+                number
+            ][];
+        };
+        PerfRrgResult: {
+            items: components["schemas"]["PerfRrgPoint"][];
+            /**
+             * Format: date
+             * @description newest weekly wave date; null when there are no waves
+             */
+            asOf: string | null;
+        };
+        PerfRrgEnvelope: {
+            data: components["schemas"]["PerfRrgResult"];
+            meta: components["schemas"]["meta.schema"];
         };
         AccBox: {
             n: number;
@@ -2002,6 +2091,39 @@ export interface operations {
             503: components["responses"]["Unavailable"];
         };
     };
+    screenerBacktest: {
+        parameters: {
+            query?: {
+                /** @description Same criteria string as /internal/v1/screener */
+                c?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description NAV against VN-Index by week; empty columns with meta.missing ['screener_backtest'] when there is no scored history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScreenerBacktestEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The store has no scored history (in-memory store) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            503: components["responses"]["Unavailable"];
+        };
+    };
     screenerPerformance: {
         parameters: {
             query?: {
@@ -2032,6 +2154,46 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    screenerPerformanceRrg: {
+        parameters: {
+            query?: {
+                period?: "d1" | "w1" | "m1" | "m3" | "ytd";
+                by?: "ret" | "risk";
+                /** @description Free is forced to vn30 */
+                scope?: "all" | "vn30" | "HOSE" | "HNX" | "UPCOM";
+                /** @description sectorId slug */
+                sector?: string;
+                /** @description Floor on 20-bar mean traded value */
+                minValue?: 1 | 5 | 20 | 50 | 200;
+                hideLocked?: 0 | 1;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One point per ranked ticker that has weekly waves, in board order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerfRrgEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The store has no stock waves (in-memory store) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             503: components["responses"]["Unavailable"];
         };
     };

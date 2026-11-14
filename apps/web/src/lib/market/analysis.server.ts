@@ -10,6 +10,7 @@
  */
 import type { components } from '@horsemoon/contracts/gateway'
 import { tierAtLeast } from '../domain'
+import type { BacktestData } from '../../features/screener/screener-backtest'
 import { GatewayUnavailable, gatewayClient, type GatewayCtx } from './gateway'
 import { FREE_EXTRA_PER_DAY, deskUnlocked, quotaOwner } from './quota.server'
 import type {
@@ -192,6 +193,33 @@ export async function runScreen(
   )
 }
 
+/** Quick weekly backtest of the same criteria; an outage gives empty columns + `screener_backtest` missing. */
+export async function loadScreenBacktest(
+  criteria: Record<string, number>,
+  ctx: GatewayCtx,
+): Promise<View<BacktestData>> {
+  const c = Object.entries(criteria)
+    .map(([k, v]) => `${k}:${v}`)
+    .join(',')
+  const qs = c ? `?${new URLSearchParams({ c })}` : ''
+  const none = { total: 0, cagr: null, maxDD: 0, posWeeks: 0 }
+  return guarded(
+    'screener_backtest',
+    () => gatewayClient().json<BacktestData>(`/internal/v1/screener/backtest${qs}`, ctx),
+    {
+      d: [],
+      nav: [],
+      benchNav: [],
+      nNames: [],
+      stats: none,
+      benchStats: none,
+      weeks: 0,
+      skipped: 0,
+      locked: [],
+    },
+  )
+}
+
 export async function searchSymbols(
   q: string,
   limit: number,
@@ -278,6 +306,17 @@ export function loadPerf(q: PerfQuery, ctx: GatewayCtx): Promise<View<Schemas['P
       sectors: [],
       ...emptyBase,
     },
+  )
+}
+
+export function loadPerfRrg(
+  q: PerfQuery,
+  ctx: GatewayCtx,
+): Promise<View<Schemas['PerfRrgResult']>> {
+  return guarded(
+    'screeners_rrg',
+    () => gatewayClient().json<Schemas['PerfRrgResult']>(screenerPath('performance/rrg', q), ctx),
+    { items: [], asOf: null },
   )
 }
 

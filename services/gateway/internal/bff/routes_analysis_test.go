@@ -386,3 +386,177 @@ func TestAnalysisRoutesNeedAnalysisStore(t *testing.T) {
 		t.Errorf("desk without AnalysisStore: %d", rec.Code)
 	}
 }
+
+// fakeHistory adds ScreenerHistory to the fake and counts how often the store is hit.
+type fakeHistory struct {
+	*fakeAnalysis
+	hist  analysis.History
+	calls int
+	asOf  time.Time // overrides meta.AsOf when set
+}
+
+func (f *fakeHistory) ScreenerHistory(context.Context) (analysis.History, domain.Meta, error) {
+	f.calls++
+	m := f.meta()
+	if !f.asOf.IsZero() {
+		m.AsOf = f.asOf
+	}
+	return f.hist, m, nil
+}
+
+// Two weeks, one name A (+10% then +10%) with a negative sector foreign net so
+// that "flow" separates Pro (skipped) from Max (applied).
+func setupBacktest(t *testing.T, hist analysis.History) (http.Handler, *auth.Signer, *fakeHistory) {
+	t.Helper()
+	h, s, st := setupBacktestHandler(t, hist)
+	return h.Routes(auth.Middleware(s, anyUser{}, slog.New(slog.NewTextHandler(io.Discard, nil)))), s, st
+}
+
+func setupBacktestHandler(t *testing.T, hist analysis.History) (*Handler, *auth.Signer, *fakeHistory) {
+	t.Helper()
+	signer, err := auth.NewSigner([]byte("test-secret-test-secret-test-secret"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := &fakeHistory{fakeAnalysis: newFake(), hist: hist}
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	h := New(st, log)
+	h.now = func() time.Time { return time.Date(2026, 11, 7, 4, 0, 0, 0, time.UTC) }
+	return h, signer, st
+}
+
+func twoWeekHistory() analysis.History {
+	a := analysis.Row{Symbol: "A", Stage: "Bứt phá", VolX: 1.5, SectorForeignNet: fp(-3)}
+	return analysis.History{
+		Weeks:    []analysis.Week{{D: "2026-10-02", Rows: []analysis.Row{a}}, {D: "2026-10-09", Rows: []analysis.Row{a}}},
+		Sessions: []string{"2026-10-05", "2026-10-12", "2026-10-19"},
+		Close:    map[string][]*float64{"A": {fp(100), fp(110), fp(121)}},
+		Bench:    []float64{1000, 1010, 1020},
+	}
+}
+
+func TestScreenerBacktestRoute(t *testing.T) {
+	h, s, st := setupBacktest(t, twoWeekHistory())
+	const path = "/internal/v1/screener/backtest?c=trend:1,vol:1.3"
+
+	// 400 on bad criteria
+	for _, bad := range []string{"bogus:1", "pivot", "pivot:x", "pivot:5,pivot:6"} {
+		if rec, _ := get(t, h, s, entitlement.Pro, "/internal/v1/screener/backtest?c="+bad); rec.Code != 400 {
+			t.Errorf("c=%s: %d, want 400", bad, rec.Code)
+		}
+	}
+	if st.calls != 0 {
+		t.Errorf("bad criteria must not reach the store (%d calls)", st.calls)
+	}
+
+	rec, body := get(t, h, s, entitlement.Pro, path)
+	if rec.Code != 200 {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	d := data(t, body)
+	n := len(arr(d, "d")) // the start point and 2 weeks
+	if n != 3 || len(arr(d, "nav")) != n || len(arr(d, "benchNav")) != n || len(arr(d, "nNames")) != n || d["weeks"].(float64) != 2 {
+		t.Errorf("columns must align on the start point plus 2 weeks: %v", d)
+	}
+	if nn := arr(d, "nNames"); nn[1].(float64) != 1 || nn[2].(float64) != 1 {
+		t.Errorf("nNames %v", nn)
+	}
+	// 100*0.997*1.1 = 109.67 (week 1); week 2 re-buys nothing (weights unchanged, turnover 0),
+	// *1.1 = 120.637, then the final sale 0.3% -> 120.275089
+	nav := arr(d, "nav")
+	if nav[0].(float64) != 100 {
+		t.Errorf("nav starts at 100: %v", nav)
+	}
+	if v := nav[1].(float64); v < 109.669 || v > 109.671 {
+		t.Errorf("nav[1] = %v, want 109.67", v)
+	}
+	if v := nav[2].(float64); v < 120.274 || v > 120.276 {
+		t.Errorf("nav[2] = %v, want 120.275089", v)
+	}
+	stats, _ := d["stats"].(map[string]any)
+	if stats == nil || stats["total"] == nil || stats["maxDD"] == nil || stats["posWeeks"] == nil {
+		t.Fatalf("stats %v", d["stats"])
+	}
+	if c, ok := stats["cagr"]; !ok || c != nil {
+		t.Errorf("cagr must be present and null under 26 weeks: %v", stats)
+	}
+	if bs, _ := d["benchStats"].(map[string]any); bs == nil || bs["total"] == nil {
+		t.Errorf("benchStats %v", d["benchStats"])
+	}
+	if l := arr(d, "locked"); l == nil || len(l) != 1 || l[0] != "flow" {
+		t.Errorf("Pro cannot use flow: locked %v", d["locked"])
+	}
+	if st.calls != 1 {
+		t.Errorf("store calls %d, want 1", st.calls)
+	}
+
+	// cache hit: same criteria, and a different set (the history is shared)
+	get(t, h, s, entitlement.Pro, path)
+	get(t, h, s, entitlement.Pro, "/internal/v1/screener/backtest?c=trend:1")
+	if st.calls != 1 {
+		t.Errorf("repeat and other criteria must not reload history: %d calls", st.calls)
+	}
+}
+
+// The result cache is keyed by tier capability too: Pro (flow skipped) and Max (flow applied)
+// must not share an entry.
+func TestScreenerBacktestCacheSplitsByForeignFlows(t *testing.T) {
+	h, s, _ := setupBacktest(t, twoWeekHistory())
+	const path = "/internal/v1/screener/backtest?c=flow:1"
+	_, pro := get(t, h, s, entitlement.Pro, path)
+	_, max := get(t, h, s, entitlement.Max, path)
+	if nn := arr(data(t, pro), "nNames"); nn[1].(float64) != 1 {
+		t.Errorf("pro holds A: %v", nn)
+	}
+	dm := data(t, max)
+	if nn := arr(dm, "nNames"); nn[1].(float64) != 0 {
+		t.Errorf("max applies flow (A has net outflow): %v", nn)
+	}
+	if l := arr(dm, "locked"); len(l) != 0 {
+		t.Errorf("max locks nothing: %v", l)
+	}
+}
+
+func TestScreenerBacktestEmptyHistoryIsMissing(t *testing.T) {
+	h, s, _ := setupBacktest(t, analysis.History{})
+	rec, body := get(t, h, s, entitlement.Max, "/internal/v1/screener/backtest?c=trend:1")
+	if rec.Code != 200 {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	d := data(t, body)
+	for _, k := range []string{"d", "nav", "benchNav", "nNames"} {
+		if a, ok := d[k].([]any); !ok || len(a) != 0 {
+			t.Errorf("%s must be an empty array: %v", k, d[k])
+		}
+	}
+	meta, _ := body["meta"].(map[string]any)
+	miss, _ := meta["missing"].([]any)
+	if len(miss) != 1 || miss[0] != "screener_backtest" {
+		t.Errorf("meta.missing %v", meta["missing"])
+	}
+}
+
+func TestScreenerBacktestNeedsAnalysisStore(t *testing.T) {
+	h, s := setup(t) // Memory store
+	if rec, _ := get(t, h, s, entitlement.Pro, "/internal/v1/screener/backtest?c=trend:1"); rec.Code != 501 {
+		t.Errorf("memory store: %d, want 501", rec.Code)
+	}
+}
+
+// A history reload (new AsOf) must not serve a result computed on the old history.
+func TestScreenerBacktestCacheFollowsHistoryAsOf(t *testing.T) {
+	h, signer, st := setupBacktestHandler(t, twoWeekHistory())
+	routes := h.Routes(auth.Middleware(signer, anyUser{}, slog.New(slog.NewTextHandler(io.Discard, nil))))
+	const path = "/internal/v1/screener/backtest?c=trend:1"
+	st.asOf = time.Date(2026, 10, 9, 0, 0, 0, 0, time.UTC)
+	_, first := get(t, routes, signer, entitlement.Pro, path)
+
+	h.analysis.history.Delete(cacheVersion + ":screener-history") // the history reloads, a week later
+	st.asOf = time.Date(2026, 10, 16, 0, 0, 0, 0, time.UTC)
+	st.hist.Close = map[string][]*float64{"A": {fp(100), fp(120), fp(144)}}
+	_, second := get(t, routes, signer, entitlement.Pro, path)
+
+	if a, b := arr(data(t, first), "nav"), arr(data(t, second), "nav"); a[1] == b[1] {
+		t.Errorf("result reused across a history reload: %v vs %v", a, b)
+	}
+}

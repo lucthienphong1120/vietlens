@@ -49,6 +49,7 @@ import {
   type CritMap,
   type CritOn,
 } from './criteria'
+import { BacktestPanel } from './BacktestPanel'
 
 const GROUPS = [...new Set(SCR_CRIT.map((c) => c.g))]
 
@@ -136,10 +137,8 @@ export function ScreenerPage({ data }: { data: View<ScreenResult> }) {
     setCrit((c) => ({ ...c, [k]: { ...c[k], ...patch } }))
   }
   const active = useMemo(() => SCR_CRIT.filter((c) => crit[c.k].on), [crit])
-  const { res, pending } = useScreen(
-    data,
-    useMemo(() => critPayload(crit), [crit]),
-  )
+  const payload = useMemo(() => critPayload(crit), [crit])
+  const { res, pending } = useScreen(data, payload)
   const failed = res.meta.missing.length > 0
   const universe = res.data.universe
   const funnel = res.data.funnel
@@ -354,6 +353,8 @@ export function ScreenerPage({ data }: { data: View<ScreenResult> }) {
               </p>
             )}
           </Panel>
+
+          <BacktestPanel criteria={payload} />
 
           <Panel eyebrow={t('03 / KẾT QUẢ')} title={t('Xếp theo điểm hội tụ')} noPad>
             <div className="scroll-thin overflow-x-auto">
