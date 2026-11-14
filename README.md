@@ -6,6 +6,14 @@ Horsemoon là mã nguồn mở và **tự host**: bạn chạy toàn bộ trên 
 
 > Horsemoon là công cụ phân tích, **không phải khuyến nghị đầu tư**. Mọi quyết định mua bán là của bạn.
 
+![Kiến trúc và bộ máy Quant của Horsemoon](docs/assets/horsemoon-architecture.png)
+
+Dữ liệu đi từ DNSE/VCI qua ingest vào Postgres + Timescale. Pipeline analytics chạy mỗi tối để tính chế độ thị trường, sóng ngành (RRG), điểm của 6 nhà phân tích, điểm hội tụ, Radar mua sớm và kế hoạch giao dịch. Go Gateway phục vụ kết quả cho web. Công thức chi tiết ở [docs/10-analytics-methodology.md](docs/10-analytics-methodology.md).
+
+![Luồng phân tích của Horsemoon trong một phiên](docs/assets/horsemoon-analytics-board.png)
+
+Một phiên cuối ngày đi qua bốn bước: đầu vào và chỉ báo nền, bối cảnh thị trường và ngành, chấm điểm từng mã, rồi ra kết luận kèm kế hoạch giao dịch. Số trên ảnh là số minh hoạ.
+
 ## Tự host trong 15 phút
 
 ### 1. Cài công cụ
