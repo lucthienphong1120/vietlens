@@ -1,0 +1,401 @@
+{
+ "serverDateTime": "2026-11-08T14:47:40.510744876",
+ "traceId": "87e55cdc700553324779220ca0e36588",
+ "status": 200,
+ "code": 0,
+ "msg": "Successful",
+ "exception": null,
+ "successful": true,
+ "data": [
+  {
+   "id": "92",
+   "name": "Tổng Công ty Cổ phần Dịch vụ Kỹ thuật Dầu khí Việt Nam",
+   "floor": "HNX",
+   "phone": "",
+   "fax": "",
+   "code": "PVS",
+   "shortName": "DVKT Dầu khí PTSC",
+   "logoUrl": "https://vietcap-website.s3.ap-southeast-1.amazonaws.com/cms/logo/PVS.webp",
+   "tax": "",
+   "organCode": "PVS",
+   "icbLv1": {
+    "code": "0001",
+    "name": "Dầu khí",
+    "level": 1,
+    "level1Custom": true
+   },
+   "icbLv2": {
+    "code": "0500",
+    "name": "Dầu khí",
+    "level": 2,
+    "level1Custom": false
+   },
+   "icbLv3": {
+    "code": "0570",
+    "name": "Thiết bị, Dịch vụ và Phân phối Dầu khí",
+    "level": 3,
+    "level1Custom": false
+   },
+   "icbLv4": {
+    "code": "0573",
+    "name": "Thiết bị và Dịch vụ Dầu khí",
+    "level": 4,
+    "level1Custom": false
+   },
+   "isBank": false,
+   "isIndex": false,
+   "comTypeCode": "CT",
+   "inCu": true,
+   "rating": "BUY",
+   "upsideToTpPercentage": 0.6723549488,
+   "projectedTsrPercentage": 0.6723549488,
+   "currentPrice": 29300.0,
+   "dividendPerShareTsr": 0.0,
+   "targetPrice": 49000.0,
+   "bank": false,
+   "index": false
+  },
+  {
+   "id": "63",
+   "name": "Công ty Cổ phần Tập đoàn Hòa Phát",
+   "floor": "HOSE",
+   "phone": "",
+   "fax": "",
+   "code": "HPG",
+   "shortName": "Hòa Phát",
+   "logoUrl": "https://vietcap-website.s3.ap-southeast-1.amazonaws.com/cms/logo/HPG.webp",
+   "tax": "",
+   "organCode": "HPG",
+   "icbLv1": {
+    "code": "1000",
+    "name": "Nguyên vật liệu",
+    "level": 1,
+    "level1Custom": true
+   },
+   "icbLv2": {
+    "code": "1700",
+    "name": "Tài nguyên Cơ bản",
+    "level": 2,
+    "level1Custom": false
+   },
+   "icbLv3": {
+    "code": "1750",
+    "name": "Kim loại",
+    "level": 3,
+    "level1Custom": false
+   },
+   "icbLv4": {
+    "code": "1757",
+    "name": "Thép và sản phẩm thép",
+    "level": 4,
+    "level1Custom": false
+   },
+   "isBank": false,
+   "isIndex": false,
+   "comTypeCode": "CT",
+   "inCu": true,
+   "rating": "BUY",
+   "upsideToTpPercentage": 0.5424528302,
+   "projectedTsrPercentage": 0.570754717,
+   "currentPrice": 21200.0,
+   "dividendPerShareTsr": 600.0,
+   "targetPrice": 32700.0,
+   "bank": false,
+   "index": false
+  },
+  {
+   "id": "174",
+   "name": "Công ty Cổ phần FPT",
+   "floor": "HOSE",
+   "phone": "",
+   "fax": "",
+   "code": "FPT",
+   "shortName": "FPT Corp",
+   "logoUrl": "https://vietcap-website.s3.ap-southeast-1.amazonaws.com/cms/logo/FPT.webp",
+   "tax": "",
+   "organCode": "FPT",
+   "icbLv1": {
+    "code": "9000",
+    "name": "Công nghệ Thông tin",
+    "level": 1,
+    "level1Custom": true
+   },
+   "icbLv2": {
+    "code": "9500",
+    "name": "Công nghệ Thông tin",
+    "level": 2,
+    "level1Custom": false
+   },
+   "icbLv3": {
+    "code": "9530",
+    "name": "Phần mềm & Dịch vụ Máy tính",
+    "level": 3,
+    "level1Custom": false
+   },
+   "icbLv4": {
+    "code": "9537",
+    "name": "Phần mềm",
+    "level": 4,
+    "level1Custom": false
+   },
+   "isBank": false,
+   "isIndex": false,
+   "comTypeCode": "CT",
+   "inCu": true,
+   "rating": "BUY",
+   "upsideToTpPercentage": 0.531496063,
+   "projectedTsrPercentage": 0.5708661417,
+   "currentPrice": 50800.0,
+   "dividendPerShareTsr": 2000.0,
+   "targetPrice": 77800.0,
+   "bank": false,
+   "index": false
+  },
+  {
+   "id": "172",
+   "name": "Ngân hàng Thương mại Cổ phần Ngoại thương Việt Nam",
+   "floor": "HOSE",
+   "phone": "",
+   "fax": "",
+   "code": "VCB",
+   "shortName": "Vietcombank",
+   "logoUrl": "https://vietcap-website.s3.ap-southeast-1.amazonaws.com/cms/logo/VCB.webp",
+   "tax": "",
+   "organCode": "VCB",
+   "icbLv1": {
+    "code": "8301",
+    "name": "Ngân hàng",
+    "level": 1,
+    "level1Custom": true
+   },
+   "icbLv2": {
+    "code": "8300",
+    "name": "Ngân hàng",
+    "level": 2,
+    "level1Custom": false
+   },
+   "icbLv3": {
+    "code": "8350",
+    "name": "Ngân hàng",
+    "level": 3,
+    "level1Custom": false
+   },
+   "icbLv4": {
+    "code": "8355",
+    "name": "Ngân hàng",
+    "level": 4,
+    "level1Custom": false
+   },
+   "isBank": true,
+   "isIndex": false,
+   "comTypeCode": "NH",
+   "inCu": true,
+   "rating": "BUY",
+   "upsideToTpPercentage": 0.427238806,
+   "projectedTsrPercentage": 0.4356343284,
+   "currentPrice": 53600.0,
+   "dividendPerShareTsr": 450.0,
+   "targetPrice": 76500.0,
+   "bank": true,
+   "index": false
+  },
+  {
+   "id": "161",
+   "name": "Công ty Cổ phần Chứng khoán SSI",
+   "floor": "HOSE",
+   "phone": "",
+   "fax": "",
+   "code": "SSI",
+   "shortName": "Chứng khoán SSI",
+   "logoUrl": "https://vietcap-website.s3.ap-southeast-1.amazonaws.com/cms/logo/SSI.webp",
+   "tax": "",
+   "organCode": "SSI",
+   "icbLv1": {
+    "code": "8000",
+    "name": "Tài chính",
+    "level": 1,
+    "level1Custom": false
+   },
+   "icbLv2": {
+    "code": "8700",
+    "name": "Dịch vụ tài chính",
+    "level": 2,
+    "level1Custom": true
+   },
+   "icbLv3": {
+    "code": "8770",
+    "name": "Dịch vụ tài chính",
+    "level": 3,
+    "level1Custom": false
+   },
+   "icbLv4": {
+    "code": "8777",
+    "name": "Môi giới chứng khoán",
+    "level": 4,
+    "level1Custom": false
+   },
+   "isBank": false,
+   "isIndex": false,
+   "comTypeCode": "CK",
+   "inCu": true,
+   "rating": "BUY",
+   "upsideToTpPercentage": 0.2647058824,
+   "projectedTsrPercentage": 0.3137254902,
+   "currentPrice": 20400.0,
+   "dividendPerShareTsr": 1000.0,
+   "targetPrice": 25800.0,
+   "bank": false,
+   "index": false
+  },
+  {
+   "id": "152",
+   "name": "Công ty Cổ phần Tập đoàn Gemadept",
+   "floor": "HOSE",
+   "phone": "",
+   "fax": "",
+   "code": "GMD",
+   "shortName": "Tập đoàn Gemadept",
+   "logoUrl": "https://vietcap-website.s3.ap-southeast-1.amazonaws.com/cms/logo/GMD.webp",
+   "tax": "",
+   "organCode": "GMD",
+   "icbLv1": {
+    "code": "2000",
+    "name": "Công nghiệp",
+    "level": 1,
+    "level1Custom": true
+   },
+   "icbLv2": {
+    "code": "2700",
+    "name": "Hàng & Dịch vụ Công nghiệp",
+    "level": 2,
+    "level1Custom": false
+   },
+   "icbLv3": {
+    "code": "2770",
+    "name": "Vận tải",
+    "level": 3,
+    "level1Custom": false
+   },
+   "icbLv4": {
+    "code": "2777",
+    "name": "Kho bãi, hậu cần và bảo dưỡng",
+    "level": 4,
+    "level1Custom": false
+   },
+   "isBank": false,
+   "isIndex": false,
+   "comTypeCode": "CT",
+   "inCu": true,
+   "rating": "BUY",
+   "upsideToTpPercentage": 0.2102272727,
+   "projectedTsrPercentage": 0.2386363636,
+   "currentPrice": 52800.0,
+   "dividendPerShareTsr": 1500.0,
+   "targetPrice": 63900.0,
+   "bank": false,
+   "index": false
+  },
+  {
+   "id": "385",
+   "name": "Tập đoàn Vingroup - Công ty CP",
+   "floor": "HOSE",
+   "phone": "",
+   "fax": "",
+   "code": "VIC",
+   "shortName": "VinGroup",
+   "logoUrl": "https://vietcap-website.s3.ap-southeast-1.amazonaws.com/cms/logo/VIC.webp",
+   "tax": "",
+   "organCode": "VIC",
+   "icbLv1": {
+    "code": "8000",
+    "name": "Tài chính",
+    "level": 1,
+    "level1Custom": false
+   },
+   "icbLv2": {
+    "code": "8600",
+    "name": "Bất động sản",
+    "level": 2,
+    "level1Custom": true
+   },
+   "icbLv3": {
+    "code": "8630",
+    "name": "Bất động sản",
+    "level": 3,
+    "level1Custom": false
+   },
+   "icbLv4": {
+    "code": "8633",
+    "name": "Bất động sản",
+    "level": 4,
+    "level1Custom": false
+   },
+   "isBank": false,
+   "isIndex": false,
+   "comTypeCode": "CT",
+   "inCu": true,
+   "rating": "SELL",
+   "upsideToTpPercentage": -0.5010660981,
+   "projectedTsrPercentage": -0.5010660981,
+   "currentPrice": 234500.0,
+   "dividendPerShareTsr": 0.0,
+   "targetPrice": 117000.0,
+   "bank": false,
+   "index": false
+  },
+  {
+   "id": "16",
+   "name": "Quỹ ETF DCVFMVN30",
+   "floor": "HOSE",
+   "phone": "",
+   "fax": "",
+   "code": "E1VFVN30",
+   "shortName": "Quỹ ETF DCVFMVN30",
+   "tax": "",
+   "organCode": "E1VFVN30",
+   "icbLv1": {
+    "code": "8000",
+    "name": "Tài chính",
+    "level": 1,
+    "level1Custom": false
+   },
+   "icbLv2": {
+    "code": "8700",
+    "name": "Dịch vụ tài chính",
+    "level": 2,
+    "level1Custom": true
+   },
+   "icbLv3": {
+    "code": "8980",
+    "name": "Quỹ đầu tư",
+    "level": 3,
+    "level1Custom": false
+   },
+   "icbLv4": {
+    "code": "8985",
+    "name": "Quỹ đầu tư",
+    "level": 4,
+    "level1Custom": false
+   },
+   "isBank": false,
+   "isIndex": false,
+   "comTypeCode": "QU",
+   "inCu": false,
+   "bank": false,
+   "index": false
+  },
+  {
+   "id": "1000001",
+   "name": "HNX30",
+   "floor": "HNX",
+   "code": "HNX30",
+   "shortName": "HNX30",
+   "organCode": "COM_GROUP_CODE#HNX30",
+   "isBank": false,
+   "isIndex": true,
+   "inCu": false,
+   "bank": false,
+   "index": true
+  }
+ ]
+}

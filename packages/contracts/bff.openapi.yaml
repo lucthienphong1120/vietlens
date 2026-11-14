@@ -1,0 +1,1731 @@
+openapi: 3.1.0
+info:
+  title: Horsemoon Data Gateway (internal)
+  version: 0.1.0
+  description: |
+    Internal market-data API of services/gateway, called only by apps/web
+    server functions (docs/06-upgrade-plan.md §2). Routes mirror the web
+    `MarketSource` interface. Every response is `{data, meta}`; data is
+    already shaped for the caller's tier, which arrives in the signed
+    `X-HM-Token` (HS256 JWT: iss=hm-web, aud=hm-gateway, sub=user, tier).
+    Locked values are `{locked: true, upgrade}` and never carry real numbers.
+servers:
+  - url: http://gateway.internal:8081
+    description: private network only
+security:
+  - internalToken: []
+
+paths:
+  /healthz:
+    get:
+      operationId: healthz
+      security: []
+      responses:
+        '200':
+          description: Liveness
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { const: ok }
+
+  /internal/v1/desk:
+    get:
+      operationId: desk
+      summary: Analysis desk (WS-E); filter, sort and 50-row pages run server-side over the scored universe
+      description: |
+        Tiers without the whole desk (Free) see VN30 plus `unlocked` (≤ desk.extra_symbols_per_day,
+        counted by web in app.usage_counters) in full; other rows are `teaser` rows (no scores)
+        while views remain, then only `lockedRest`. Score filters/sorts apply to full rows only;
+        teasers take q/sector in symbol order.
+      parameters:
+        - { $ref: '#/components/parameters/DeskQ' }
+        - { $ref: '#/components/parameters/DeskSector' }
+        - { $ref: '#/components/parameters/DeskStage' }
+        - { $ref: '#/components/parameters/DeskVerdict' }
+        - { $ref: '#/components/parameters/DeskMinEarly' }
+        - { $ref: '#/components/parameters/DeskSort' }
+        - { $ref: '#/components/parameters/DeskPage' }
+        - { name: unlocked, in: query, description: Comma-separated symbols the Free viewer opened today, schema: { type: string } }
+      responses:
+        '200':
+          description: One shaped page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeskPageEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '501': { $ref: '#/components/responses/NotImplemented' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/radar:
+    get:
+      operationId: radar
+      summary: Early-buy radar (WS-E); Early ≥ 65 by default, sorted by Early; Free gets the default top radar.limit (filters apply inside it), rest counted
+      parameters:
+        - { $ref: '#/components/parameters/DeskQ' }
+        - { $ref: '#/components/parameters/DeskSector' }
+        - { $ref: '#/components/parameters/DeskStage' }
+        - { $ref: '#/components/parameters/DeskVerdict' }
+        - { $ref: '#/components/parameters/DeskMinEarly' }
+        - { $ref: '#/components/parameters/DeskSort' }
+        - { $ref: '#/components/parameters/DeskPage' }
+      responses:
+        '200':
+          description: One shaped page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeskPageEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/screener:
+    get:
+      operationId: screener
+      summary: Bộ lọc (WS-E); criteria of features/screener/criteria.ts run server-side; Free sees VN30 rows only
+      parameters:
+        - name: c
+          in: query
+          description: 'Enabled criteria in funnel order, key:value (boolean criteria use 1), e.g. trend:1,pivot:5,vol:1.3. Keys: trend pivot vol rs pe roe epsg flow phase conv'
+          schema: { type: string }
+      responses:
+        '200':
+          description: Funnel and matching rows
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScreenerEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/screeners/performance:
+    get:
+      operationId: screenerPerformance
+      summary: 'Bộ lọc nhanh: hiệu suất tích lũy (top 20 by period return or return/risk); Free sees VN30 only'
+      parameters:
+        - { name: period, in: query, schema: { type: string, enum: [d1, w1, m1, m3, ytd], default: d1 } }
+        - { name: by, in: query, schema: { type: string, enum: [ret, risk], default: ret } }
+        - { name: scope, in: query, schema: { type: string, enum: [all, vn30, HOSE, HNX, UPCOM], default: all }, description: Free is forced to vn30 }
+        - { name: sector, in: query, schema: { type: string, maxLength: 60, default: '' }, description: sectorId slug }
+        - { name: minValue, in: query, schema: { type: integer, enum: [1, 5, 20, 50, 200], default: 5 }, description: Floor on 20-bar mean traded value, tỷ đồng }
+        - { name: hideLocked, in: query, schema: { type: integer, enum: [0, 1], default: 1 } }
+      responses:
+        '200':
+          description: Ranked rows, summaries and sector table; empty arrays with meta.missing ['screeners'] when the table is empty
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PerfEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/screeners/accumulation:
+    get:
+      operationId: screenerAccumulation
+      summary: 'Bộ lọc nhanh: tích lũy (sideways box; pass = 4 checks, near = 3); Free sees VN30 only'
+      parameters:
+        - { name: group, in: query, schema: { type: string, enum: [pass, near], default: pass } }
+        - { name: sort, in: query, schema: { type: string, enum: [len, top, vol], default: len } }
+        - { name: scope, in: query, schema: { type: string, enum: [all, vn30, HOSE, HNX, UPCOM], default: all }, description: Free is forced to vn30 }
+        - { name: sector, in: query, schema: { type: string, maxLength: 60, default: '' }, description: sectorId slug }
+        - { name: minValue, in: query, schema: { type: integer, enum: [1, 5, 20, 50, 200], default: 5 }, description: Floor on 20-bar mean traded value, tỷ đồng }
+        - { name: hideLocked, in: query, schema: { type: integer, enum: [0, 1], default: 1 } }
+      responses:
+        '200':
+          description: Ranked rows, summaries and sector table; empty arrays with meta.missing ['screeners'] when the table is empty
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/screeners/bounce:
+    get:
+      operationId: screenerBounce
+      summary: 'Bộ lọc nhanh: hồi điều chỉnh (dip, bounce and support per row); Free sees VN30 only'
+      parameters:
+        - { name: sort, in: query, schema: { type: string, enum: [dip, strength, support], default: dip } }
+        - { name: scope, in: query, schema: { type: string, enum: [all, vn30, HOSE, HNX, UPCOM], default: all }, description: Free is forced to vn30 }
+        - { name: sector, in: query, schema: { type: string, maxLength: 60, default: '' }, description: sectorId slug }
+        - { name: minValue, in: query, schema: { type: integer, enum: [1, 5, 20, 50, 200], default: 5 }, description: Floor on 20-bar mean traded value, tỷ đồng }
+        - { name: hideLocked, in: query, schema: { type: integer, enum: [0, 1], default: 1 } }
+      responses:
+        '200':
+          description: Ranked rows, summaries and sector table; empty arrays with meta.missing ['screeners'] when the table is empty
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BounceEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/search:
+    get:
+      operationId: search
+      summary: Symbol search for the ⌘K palette (WS-E); symbol prefix first, then accent-insensitive name
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 60 }, description: Empty → VN30 suggestions }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 20, default: 8 } }
+      responses:
+        '200':
+          description: Hits
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /internal/v1/quotes:
+    get:
+      operationId: quotes
+      summary: Latest price per symbol (WS-E; consumed by WS-F watchlist/portfolio); unknown symbols listed
+      description: |
+        Realtime snapshot (mkt.quotes_snapshot) when newer than the last EOD bar and the tier may see
+        it (tiers without realtime: only once quote_delay_sec old); otherwise the last close.
+      parameters:
+        - name: symbols
+          in: query
+          required: true
+          description: 1–50 comma-separated symbols
+          schema: { type: string }
+      responses:
+        '200':
+          description: Quotes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QuotesEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/compare:
+    get:
+      operationId: compare
+      summary: So sánh mã (WS-E); fundamentals from financial_statements/ratios_quarterly, sector medians; compare.max per tier (Free locked)
+      parameters:
+        - name: symbols
+          in: query
+          required: true
+          description: 1–10 comma-separated symbols; the first compare.max known ones are compared
+          schema: { type: string }
+      responses:
+        '200':
+          description: Compared symbols, or Locked for tiers with compare.max 0
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompareEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/stock/{symbol}/financials:
+    get:
+      operationId: stockFinancials
+      summary: Quarterly revenue/profit (tỷ ₫, last financials.quarters per tier) and ratio cards (WS-E)
+      parameters: [{ $ref: '#/components/parameters/Symbol' }]
+      responses:
+        '200': { description: Financials, content: { application/json: { schema: { $ref: '#/components/schemas/StockFinancialsEnvelope' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/stock/{symbol}/flows:
+    get:
+      operationId: stockFlows
+      summary: Net foreign / proprietary trading, last 20 sessions, tỷ ₫ (WS-E)
+      parameters: [{ $ref: '#/components/parameters/Symbol' }]
+      responses:
+        '200': { description: Flows, content: { application/json: { schema: { $ref: '#/components/schemas/StockFlowsEnvelope' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/stock/{symbol}/company:
+    get:
+      operationId: stockCompany
+      summary: Profile, major holders, corporate actions (WS-E)
+      parameters: [{ $ref: '#/components/parameters/Symbol' }]
+      responses:
+        '200': { description: Company, content: { application/json: { schema: { $ref: '#/components/schemas/StockCompanyEnvelope' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/stock/{symbol}/news:
+    get:
+      operationId: stockNews
+      summary: Latest 6 news items tagged with the symbol (summary + source link) (WS-E)
+      parameters: [{ $ref: '#/components/parameters/Symbol' }]
+      responses:
+        '200': { description: News, content: { application/json: { schema: { $ref: '#/components/schemas/StockNewsEnvelope' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/stock/{symbol}/peers:
+    get:
+      operationId: stockPeers
+      summary: Up to 6 scored symbols of the same sector, by convergence; Free sees VN30 peers only (WS-E)
+      parameters: [{ $ref: '#/components/parameters/Symbol' }]
+      responses:
+        '200': { description: Peers, content: { application/json: { schema: { $ref: '#/components/schemas/StockPeersEnvelope' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/stock/{symbol}:
+    get:
+      operationId: stock
+      summary: Stock detail view; lead/guidance/analysts/details from scores_daily.rationale
+      parameters:
+        - { $ref: '#/components/parameters/Symbol' }
+        - name: access
+          in: query
+          description: teaser = the Free viewer's daily non-VN30 views are spent (web decides); analysis blocks are dropped and quotaLocked is set. Ignored for tiers with the whole desk and for VN30.
+          schema: { type: string, enum: [teaser] }
+      responses:
+        '200':
+          description: Stock view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StockViewEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/stock/{symbol}/bars:
+    get:
+      operationId: bars
+      summary: Adjusted OHLCV in đồng, columnar; history capped by tier (Free 1y, Pro 10y, Max + 1m); 1H open to all tiers, 2y
+      parameters:
+        - { $ref: '#/components/parameters/Symbol' }
+        - { name: tf, in: query, schema: { type: string, enum: ['1D', '1H', '1m'], default: '1D' } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Bars
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BarsEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  # --- Market pages (workstream D, routes_market.go). Shapes mirror apps/web/src/lib/market/types.ts;
+  # a block the store cannot provide is listed in meta.missing and the screen still answers 200.
+  /internal/v1/overview:
+    get:
+      operationId: overview
+      summary: 'Tổng quan: indices, VNINDEX 6M + FTD, regime, breadth, brief, level-2 sectors, opportunities, news (tier-shaped)'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MarketOverviewEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /internal/v1/universe:
+    get:
+      operationId: universe
+      summary: Compact rows of every scored listed symbol + level-2 sectors, indices, regime, VNINDEX (MarketContext; cached per tier)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UniverseEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /internal/v1/sectors/waves:
+    get:
+      operationId: sectorWaves
+      summary: RRG sector waves; ICB level capped by tier (1/2/3), tail by tier (0/4/12 weeks), leaders per sector
+      parameters:
+        - { name: level, in: query, schema: { type: integer, enum: [1, 2, 3] }, description: 'Default min(2, tier max); higher values are capped to the tier max' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SectorWavesScreenEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /internal/v1/regime:
+    get:
+      operationId: regime
+      summary: 'Regime (Free: exposure locked) with daily history (Max only) and VNINDEX 6M'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RegimeScreenEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /internal/v1/macro:
+    get:
+      operationId: macro
+      summary: Macro series from mkt.macro_meta/macro_series; sector sensitivity matrix Max only
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MacroEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /internal/v1/news:
+    get:
+      operationId: news
+      summary: News list, newest first, 20 per page (Free delayed 1 hour; impact filter Max only, ignored below)
+      parameters:
+        - { name: symbol, in: query, schema: { $ref: './canonical/symbol.schema.json#/$defs/code' } }
+        - { name: sentiment, in: query, schema: { type: string, enum: [pos, neu, neg] } }
+        - { name: impact, in: query, schema: { type: string, enum: [high, medium, low] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 1 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MarketNewsPageEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /internal/v1/news/{slug}:
+    get:
+      operationId: newsArticle
+      summary: 'One news item: summary and source link only (no full text). 404 inside the Free delay window'
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9-]{1,160}$' } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MarketNewsItemEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /internal/v1/board:
+    get:
+      operationId: board
+      summary: Price board snapshot (workstream C). Exactly one of symbols, exchange or basket. Book only with price_board.depth (Max); Free sees 15-minute-delayed prices without book or foreign flow
+      parameters:
+        - { name: symbols, in: query, description: 'Comma-separated, at most 200', schema: { type: string } }
+        - { name: exchange, in: query, schema: { type: string, enum: [HOSE, HNX, UPCOM] } }
+        - { name: basket, in: query, schema: { type: string, enum: [vn30] } }
+      responses:
+        '200':
+          description: Board rows (đồng, shares) and indices
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BoardEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  # --- Factor pipeline reads (Backtest entitlement: none = Locked, stats/custom = data) ---
+  /internal/v1/factors:
+    get:
+      operationId: factorLibrary
+      summary: 'Factor library with the latest metrics per horizon; entitlement backtest (none gets Locked, upgrade pro)'
+      responses:
+        '200':
+          description: Every factor with status and metrics, or Locked; empty list with meta.missing ['factors'] on an empty table
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FactorLibraryEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '501': { $ref: '#/components/responses/NotImplemented' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/factors/ensemble:
+    get:
+      operationId: factorEnsemble
+      summary: 'Current ensemble members, market info and latest factor cycle; entitlement backtest'
+      responses:
+        '200':
+          description: Latest-day ensemble; absent parts are null/empty with meta.missing ensemble, market_info, cycle
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EnsembleEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '501': { $ref: '#/components/responses/NotImplemented' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/factors/{name}/ic:
+    get:
+      operationId: factorIC
+      summary: 'Daily IC and rank IC series of one factor; entitlement backtest'
+      parameters:
+        - { name: name, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9_]{1,64}$' } }
+        - { name: horizon, in: query, schema: { type: integer, enum: [5, 10, 20], default: 5 } }
+      responses:
+        '200':
+          description: Columnar series ascending by day (checked after the tier gate), or Locked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FactorICEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '501': { $ref: '#/components/responses/NotImplemented' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/backtests:
+    get:
+      operationId: backtestList
+      summary: 'Frozen method-2 backtests (newest ok run per kind and regime flag, at most 4); entitlement backtest'
+      responses:
+        '200':
+          description: Backtests with metrics and config, or Locked; empty list with meta.missing ['backtests']
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BacktestListEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '501': { $ref: '#/components/responses/NotImplemented' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/backtests/{id}/nav:
+    get:
+      operationId: backtestNav
+      summary: 'NAV curve of one frozen backtest; entitlement backtest'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64, minimum: 1 } }
+      responses:
+        '200':
+          description: Columnar NAV series, or Locked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BacktestNavEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '501': { $ref: '#/components/responses/NotImplemented' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/paper/book:
+    get:
+      operationId: paperBook
+      summary: 'Paper book series and latest holdings of the frozen walk-forward backtests; entitlement backtest'
+      responses:
+        '200':
+          description: One book per regime flag, or Locked; empty list with meta.missing ['paper_book']
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaperBookListEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '501': { $ref: '#/components/responses/NotImplemented' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/performance/public:
+    get:
+      operationId: performancePublic
+      summary: 'Public performance summary: headline metrics and paper NAV only; open to every tier including anonymous'
+      description: No factor names, expressions, picks, members, holdings, targets or config are ever returned.
+      responses:
+        '200':
+          description: Headline metrics per frozen backtest and paper NAV curves
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicPerformanceEnvelope' }
+        '501': { $ref: '#/components/responses/NotImplemented' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  # --- Custom backtest jobs (Backtest entitlement custom: Max, Team) ---
+  /internal/v1/jobs/backtest:
+    post:
+      operationId: jobBacktestEnqueue
+      summary: 'Enqueue a custom backtest for the signed-in user; the body is the params object itself ({} = defaults)'
+      description: |
+        The owner is always the verified user of the token, never the body. At most one queued or running
+        job per owner. Params are validated like jobs.parse_params; the worker re-validates.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BacktestParams' }
+      responses:
+        '202':
+          description: Job queued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '501': { $ref: '#/components/responses/NotImplemented' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /internal/v1/jobs/backtest/latest:
+    get:
+      operationId: jobBacktestLatest
+      summary: 'Latest custom backtest job of the signed-in user (Cache-Control: no-store)'
+      responses:
+        '200':
+          description: The job, null when the user has none yet, or Locked (upgrade max) below the custom tier
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobLatestEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '501': { $ref: '#/components/responses/NotImplemented' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+components:
+  securitySchemes:
+    internalToken:
+      type: apiKey
+      in: header
+      name: X-HM-Token
+      description: HS256 JWT signed with HM_INTERNAL_SECRET. Optional X-HM-Tier / X-HM-User copies must match its claims.
+
+  parameters:
+    Symbol:
+      name: symbol
+      in: path
+      required: true
+      description: Case-insensitive; normalised to upper case
+      schema: { type: string, pattern: '^[A-Za-z0-9]{3,10}$' }
+    Cursor:
+      name: cursor
+      in: query
+      schema: { type: string }
+    DeskQ: { name: q, in: query, description: Symbol or accent-insensitive name, schema: { type: string, maxLength: 60 } }
+    DeskSector: { name: sector, in: query, description: Sector id (slug) or name, schema: { type: string, maxLength: 60 } }
+    DeskStage: { name: stage, in: query, description: Stage label, schema: { type: string, maxLength: 40 } }
+    DeskVerdict: { name: verdict, in: query, schema: { type: string, enum: [early, entry, pullback, watch, out] } }
+    DeskMinEarly: { name: minEarly, in: query, schema: { type: integer, minimum: 0, maximum: 100 } }
+    DeskSort: { name: sort, in: query, schema: { type: string, enum: [conv, early, change, symbol, pivot, volume, rs] } }
+    DeskPage: { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 10000, default: 1 } }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+
+  responses:
+    BadRequest:
+      description: Invalid parameter
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Missing or invalid internal token
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Unknown resource
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotImplemented:
+      description: The gateway runs without a database store
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unavailable:
+      description: All providers down and no stale data within the stale-if-error window
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+    Forbidden:
+      description: The tier lacks the entitlement (code upgrade_required)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: The user already has a queued or running job (code job_active)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    PayloadTooLarge:
+      description: Request body over 4 KiB (code body_too_large)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Meta: { $ref: './canonical/meta.schema.json' }
+    Locked: { $ref: './canonical/locked.schema.json' }
+    StockRow: { $ref: './canonical/stock-row.schema.json' }
+    StockView: { $ref: './canonical/stock-view.schema.json' }
+    SectorWave: { $ref: './canonical/sector-wave.schema.json' }
+    NewsItem: { $ref: './canonical/news-item.schema.json' }
+    MarketRegime: { $ref: './canonical/market-regime.schema.json' }
+    BarsColumnar: { $ref: './canonical/bars-columnar.schema.json' }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+
+    StockRowPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/StockRow' } }
+        nextCursor: { type: [string, 'null'] }
+        total: { type: integer, minimum: 0 }
+
+    StockRowPageEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: '#/components/schemas/StockRowPage' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    StockViewEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: '#/components/schemas/StockView' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    BarsEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          oneOf:
+            - { $ref: '#/components/schemas/BarsColumnar' }
+            - { $ref: '#/components/schemas/Locked' }
+        meta: { $ref: '#/components/schemas/Meta' }
+
+    # --- Market pages (workstream D) ---
+    SeriesPoint:
+      type: object
+      required: [d, v]
+      properties:
+        d: { type: string, format: date }
+        v: { type: number }
+    IndexCard:
+      type: object
+      required: [id, name, value, change, points, traded, spark]
+      properties:
+        id: { type: string, examples: [VNINDEX] }
+        name: { type: string }
+        value: { type: number, description: points }
+        change: { type: number, description: '% vs previous close' }
+        points: { type: number }
+        traded: { type: integer, description: 'traded value, đồng' }
+        spark: { type: array, items: { type: number }, description: 'last closes, oldest first (≤ 40)' }
+    RegimeView:
+      type: object
+      required: [key, label, exposure, since, sessions, distributionDays, distributionWindow, distributionThreshold, reasons]
+      properties:
+        key: { $ref: './canonical/labels.schema.json#/$defs/regime' }
+        label: { type: string }
+        exposure:
+          oneOf: [{ type: integer, minimum: 0, maximum: 100 }, { $ref: '#/components/schemas/Locked' }]
+        since: { type: string, format: date }
+        sessions: { type: integer }
+        distributionDays: { type: integer }
+        distributionWindow: { type: integer }
+        distributionThreshold: { type: integer }
+        reasons:
+          type: array
+          items:
+            type: object
+            required: [k, v, text]
+            properties: { k: { type: string }, v: { type: string }, text: { type: string } }
+    BreadthView:
+      type: object
+      required: [adv, dec, unch, ceil, floor, aboveMA50, newHigh, newLow]
+      properties:
+        adv: { type: integer }
+        dec: { type: integer }
+        unch: { type: integer }
+        ceil: { type: integer }
+        floor: { type: integer }
+        aboveMA50: { type: number }
+        newHigh: { type: integer }
+        newLow: { type: integer }
+    MarketSectorWave:
+      type: object
+      required: [id, code, name, short, level, phase, rs, mom, score, delta, share, index, indexChange, foreignNet, propNet, tail, history, spark]
+      properties:
+        id: { type: string, description: 'mkt.sectors.slug, or code' }
+        code: { type: string }
+        name: { type: string }
+        short: { type: string }
+        level: { type: integer, enum: [1, 2, 3] }
+        phase: { $ref: './canonical/labels.schema.json#/$defs/sectorPhase' }
+        rs: { type: number }
+        mom: { type: number }
+        score: { type: integer }
+        delta: { type: integer }
+        share: { type: number }
+        index: { type: number }
+        indexChange: { type: number }
+        foreignNet:
+          description: 'khối ngoại, tỷ đồng, 5 sessions; Max only (sector_flows.foreign); null = not computed yet (meta.missing has flows when no sector has any)'
+          oneOf: [{ type: number }, { type: 'null' }, { $ref: '#/components/schemas/Locked' }]
+        propNet:
+          description: 'tự doanh, tỷ đồng, 5 sessions; Pro+ (sector_flows); null = not computed yet'
+          oneOf: [{ type: number }, { type: 'null' }, { $ref: '#/components/schemas/Locked' }]
+        tail:
+          type: array
+          description: '[rs, mom] per week, index 0 = current; length 1 + tier tail weeks (0/4/12)'
+          items: { type: array, items: { type: number }, minItems: 2, maxItems: 2 }
+        history: { type: array, items: { $ref: './canonical/labels.schema.json#/$defs/sectorPhase' } }
+        spark: { type: array, items: { type: number } }
+    UniverseRow:
+      type: object
+      description: 'Compact row = web StockRow. price in thousand đồng; verdict/phase are keys, stage the label'
+      required: [symbol, name, exchange, sector, sectorId, phase, price, change, stage, verdict, convergence, early, vn30, volX, pivotDist, pivot, rs, scores]
+      properties:
+        symbol: { type: string }
+        name: { type: string }
+        exchange: { type: string }
+        sector: { type: string }
+        sectorId: { type: string }
+        phase: { $ref: './canonical/labels.schema.json#/$defs/sectorPhase' }
+        price: { type: number }
+        change: { type: number }
+        stage: { type: string }
+        verdict: { $ref: './canonical/labels.schema.json#/$defs/verdict' }
+        convergence: { type: integer }
+        early: { type: integer }
+        vn30: { type: boolean }
+        volX: { type: number }
+        pivotDist: { type: [number, 'null'] }
+        pivot: { type: [number, 'null'] }
+        rs: { type: array, items: { type: number }, minItems: 2, maxItems: 2 }
+        scores: { type: array, items: { type: integer } }
+    MarketNewsItem:
+      type: object
+      required: [slug, title, summary, sentiment, category, impact, publishedAt, source, url, symbols]
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        summary: { type: string, description: 'summary only, no full text' }
+        sentiment: { type: string, enum: [pos, neu, neg] }
+        category: { type: string }
+        impact: { type: string, description: 'Tác động cao | Tác động trung bình | Tác động thấp | ""' }
+        publishedAt: { type: string, format: date-time }
+        source: { type: string }
+        url: { type: string }
+        symbols: { type: array, items: { type: string } }
+    MarketOverview:
+      type: object
+      required: [indices, vnindex, ftdIndex, regime, breadth, brief, sectors, opportunities, gainers, losers, news, totalTickers]
+      properties:
+        indices: { type: array, items: { $ref: '#/components/schemas/IndexCard' } }
+        vnindex: { type: array, items: { $ref: '#/components/schemas/SeriesPoint' } }
+        ftdIndex: { type: integer, description: 'index of the follow-through day in vnindex, -1 when none' }
+        regime: { oneOf: [{ $ref: '#/components/schemas/RegimeView' }, { type: 'null' }] }
+        breadth: { oneOf: [{ $ref: '#/components/schemas/BreadthView' }, { type: 'null' }] }
+        brief: { type: array, items: { type: string } }
+        sectors: { type: array, items: { $ref: '#/components/schemas/MarketSectorWave' } }
+        opportunities: { type: array, items: { $ref: '#/components/schemas/UniverseRow' } }
+        gainers: { type: array, description: 'top 10: change > 0, volX ≥ 1.3, traded ≥ 1 tỷ ₫, last two bars = the latest two market sessions; change desc', items: { $ref: '#/components/schemas/UniverseRow' } }
+        losers: { type: array, description: 'top 10: change < 0, traded ≥ 1 tỷ ₫, last two bars = the latest two market sessions; change asc', items: { $ref: '#/components/schemas/UniverseRow' } }
+        news: { type: array, items: { $ref: '#/components/schemas/MarketNewsItem' } }
+        totalTickers: { type: integer }
+    Universe:
+      type: object
+      required: [rows, sectors, indices, regime, vnindex, ftdIndex]
+      properties:
+        rows: { type: array, items: { $ref: '#/components/schemas/UniverseRow' } }
+        sectors: { type: array, items: { $ref: '#/components/schemas/MarketSectorWave' } }
+        indices: { type: array, items: { $ref: '#/components/schemas/IndexCard' } }
+        regime: { oneOf: [{ $ref: '#/components/schemas/RegimeView' }, { type: 'null' }] }
+        vnindex: { type: array, items: { $ref: '#/components/schemas/SeriesPoint' } }
+        ftdIndex: { type: integer }
+    SectorWavesScreen:
+      type: object
+      required: [level, maxLevel, sectors, stocks]
+      properties:
+        level: { type: integer, enum: [1, 2, 3] }
+        maxLevel: { type: integer, enum: [1, 2, 3] }
+        sectors: { type: array, items: { $ref: '#/components/schemas/MarketSectorWave' } }
+        stocks: { type: array, items: { $ref: '#/components/schemas/UniverseRow' }, description: 'up to 5 leaders per sector; sectorId is the sector at this level' }
+    RegimeScreen:
+      type: object
+      required: [regime, history, vnindex, ftdIndex]
+      properties:
+        regime: { oneOf: [{ $ref: '#/components/schemas/RegimeView' }, { type: 'null' }] }
+        history:
+          oneOf:
+            - type: array
+              items:
+                type: object
+                required: [d, key]
+                properties:
+                  d: { type: string, format: date }
+                  key: { $ref: './canonical/labels.schema.json#/$defs/regime' }
+            - { $ref: '#/components/schemas/Locked' }
+        vnindex: { type: array, items: { $ref: '#/components/schemas/SeriesPoint' } }
+        ftdIndex: { type: integer }
+    MacroSeries:
+      type: object
+      required: [code, name, unit, freq, source, points]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        unit: { type: string }
+        freq: { type: string, description: 'daily | weekly | monthly | quarterly | annual (mkt.macro_meta.freq)' }
+        source: { type: string }
+        points: { type: array, items: { $ref: '#/components/schemas/SeriesPoint' } }
+    Macro:
+      type: object
+      required: [series, sectorLinks]
+      properties:
+        series: { type: array, items: { $ref: '#/components/schemas/MacroSeries' } }
+        sectorLinks:
+          description: 'rule table −2…+2 per sector slug; Max only (macro.sector_links)'
+          oneOf:
+            - type: array
+              items:
+                type: object
+                required: [k, v]
+                properties:
+                  k: { type: string }
+                  v: { type: object, additionalProperties: { type: integer } }
+            - { $ref: '#/components/schemas/Locked' }
+    MarketNewsPage:
+      type: object
+      required: [items, total, page, limit]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/MarketNewsItem' } }
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+    MarketOverviewEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: '#/components/schemas/MarketOverview' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    UniverseEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: '#/components/schemas/Universe' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    SectorWavesScreenEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: '#/components/schemas/SectorWavesScreen' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    RegimeScreenEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: '#/components/schemas/RegimeScreen' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    MacroEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: '#/components/schemas/Macro' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    MarketNewsPageEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: '#/components/schemas/MarketNewsPage' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    MarketNewsItemEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: '#/components/schemas/MarketNewsItem' }
+        meta: { $ref: '#/components/schemas/Meta' }
+
+    # --- WS-E analysis pages (docs/13 §3.1) ------------------------------------
+    AnalysisRow:
+      description: One scored symbol as apps/web StockRow — verdict and phase are keys, stage is the label, prices in thousand đồng.
+      type: object
+      required: [symbol, name, exchange, sector, sectorId, phase, price, change, stage, verdict, convergence, early, vn30, volX, pivotDist, pivot, rs, scores]
+      properties:
+        symbol: { type: string }
+        name: { type: string }
+        exchange: { type: string }
+        sector: { type: string }
+        sectorId: { type: string }
+        phase: { type: string, enum: [improving, leading, weakening, lagging, ''] }
+        price: { type: number }
+        change: { type: number }
+        stage: { type: string }
+        verdict: { type: string, enum: [early, entry, pullback, watch, out] }
+        convergence: { type: integer }
+        early: { type: integer }
+        vn30: { type: boolean }
+        volX: { type: number }
+        pivotDist: { type: [number, 'null'], description: '% from pivot' }
+        pivot: { type: [number, 'null'], description: pivot price, thousand đồng }
+        rs: { type: array, items: { type: number }, minItems: 2, maxItems: 2 }
+        scores: { type: array, items: { type: integer }, minItems: 6, maxItems: 6 }
+        missingScores: { type: array, items: { type: integer }, description: indexes into scores with no analyst data (0 there is a placeholder) }
+    TeaserRow:
+      type: object
+      required: [symbol, name, exchange, sector, price, change]
+      properties:
+        symbol: { type: string }
+        name: { type: string }
+        exchange: { type: string }
+        sector: { type: string }
+        price: { type: number }
+        change: { type: number }
+    DeskPage:
+      type: object
+      required: [items, teaser, lockedRest, total, page, pages, pageSize, universe, remaining, sectors]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AnalysisRow' } }
+        teaser: { type: array, items: { $ref: '#/components/schemas/TeaserRow' } }
+        lockedRest: { type: integer }
+        total: { type: integer, description: rows matching the filter }
+        page: { type: integer }
+        pages: { type: integer }
+        pageSize: { type: integer }
+        universe: { type: integer }
+        remaining: { type: integer, description: Free views left today; -1 unlimited }
+        sectors:
+          type: array
+          items: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }
+    ScreenRow:
+      allOf:
+        - { $ref: '#/components/schemas/AnalysisRow' }
+        - type: object
+          required: [pe, roe, epsG, sectorForeignNet]
+          properties:
+            pe: { type: [number, 'null'] }
+            roe: { type: [number, 'null'] }
+            epsG: { type: [number, 'null'] }
+            sectorForeignNet: { type: [number, 'null'], description: tỷ đồng }
+    ScreenerResult:
+      type: object
+      required: [funnel, items, lockedRest, total, universe, locked]
+      properties:
+        locked: { type: array, items: { type: string }, description: 'Criteria the tier may not use; not applied (flow below Max: sector_flows.foreign)' }
+        funnel:
+          type: array
+          items: { type: object, required: [k, n], properties: { k: { type: string }, n: { type: integer } } }
+        items: { type: array, items: { $ref: '#/components/schemas/ScreenRow' } }
+        lockedRest: { type: integer }
+        total: { type: integer }
+        universe: { type: integer }
+    SymbolHit:
+      type: object
+      required: [symbol, name, exchange, sector, vn30]
+      properties:
+        symbol: { type: string }
+        name: { type: string }
+        exchange: { type: string }
+        sector: { type: string }
+        vn30: { type: boolean }
+    QuoteRow:
+      type: object
+      required: [symbol, name, exchange, sector, vn30, price, change, ref, volume, ts, source]
+      properties:
+        symbol: { type: string }
+        name: { type: string }
+        exchange: { type: string }
+        sector: { type: string }
+        vn30: { type: boolean }
+        price: { type: number, description: thousand đồng }
+        change: { type: number, description: '% vs ref' }
+        ref: { type: number }
+        volume: { type: integer }
+        ts: { type: string, format: date-time }
+        source: { type: string, enum: [eod, rt] }
+    Fundamentals:
+      description: apps/web Fundamentals; tỷ đồng and percent, null when not reported
+      type: object
+      required: [quarters, revenue, profit, fin]
+      properties:
+        quarters: { type: array, items: { type: string } }
+        revenue: { type: array, items: { type: [number, 'null'] } }
+        profit: { type: array, items: { type: [number, 'null'] } }
+        fin: { type: boolean, description: no gross-profit line (bank/broker) }
+      additionalProperties: { type: [number, 'null'] }
+    ComparePage:
+      type: object
+      required: [items, limit, unknown, medians]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [row, fin]
+            properties:
+              row: { $ref: '#/components/schemas/AnalysisRow' }
+              fin: { $ref: '#/components/schemas/Fundamentals' }
+        limit: { type: integer }
+        unknown: { type: array, items: { type: string } }
+        medians:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              pe: { type: [number, 'null'] }
+              pb: { type: [number, 'null'] }
+              roe: { type: [number, 'null'] }
+    StockFinancials:
+      type: object
+      required: [quarters, revenue, profit, ratios]
+      properties:
+        quarters: { type: array, items: { type: string } }
+        revenue: { type: array, items: { type: [number, 'null'] } }
+        profit: { type: array, items: { type: [number, 'null'] } }
+        ratios:
+          type: array
+          items:
+            type: object
+            required: [k, v, note]
+            properties: { k: { type: string }, v: { type: string }, note: { type: string }, tone: { type: integer } }
+    FlowDay:
+      type: object
+      required: [d, foreign, prop]
+      properties: { d: { type: string }, foreign: { type: number }, prop: { type: number } }
+    StockCompany:
+      type: object
+      required: [profile, holders, actions]
+      properties:
+        profile:
+          oneOf:
+            - type: object
+              required: [overview, website, established, employees]
+              properties: { overview: { type: string }, website: { type: string }, established: { type: string }, employees: { type: integer } }
+            - { type: 'null' }
+        holders:
+          type: array
+          items:
+            type: object
+            required: [name, type, pct, chg]
+            properties: { name: { type: string }, type: { type: string }, pct: { type: number }, chg: { type: number } }
+        actions:
+          type: array
+          items:
+            type: object
+            required: [date, type, detail, status]
+            properties: { date: { type: string }, type: { type: string }, detail: { type: string }, status: { type: string } }
+    StockNewsItem:
+      type: object
+      required: [slug, title, summary, sentiment, category, impact, publishedAt, source, url, symbols]
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        summary: { type: string }
+        sentiment: { type: string, enum: [pos, neu, neg] }
+        category: { type: string }
+        impact: { type: string }
+        publishedAt: { type: string, format: date-time }
+        source: { type: string }
+        url: { type: string }
+        symbols: { type: array, items: { type: string } }
+
+    DeskPageEnvelope:
+      type: object
+      required: [data, meta]
+      properties: { data: { $ref: '#/components/schemas/DeskPage' }, meta: { $ref: '#/components/schemas/Meta' } }
+    ScreenerEnvelope:
+      type: object
+      required: [data, meta]
+      properties: { data: { $ref: '#/components/schemas/ScreenerResult' }, meta: { $ref: '#/components/schemas/Meta' } }
+    ScrRet:
+      type: object
+      description: Period returns in percent; null when not computable
+      required: [d1, w1, m1, m3, ytd]
+      properties:
+        d1: { type: [number, 'null'] }
+        w1: { type: [number, 'null'] }
+        m1: { type: [number, 'null'] }
+        m3: { type: [number, 'null'] }
+        ytd: { type: [number, 'null'] }
+    ScrRow:
+      type: object
+      description: Shared row of the quick screeners. Prices thousand đồng, value20 tỷ đồng, percents 2 dp
+      required: [symbol, name, exchange, sector, sectorId, vn30, price, ref, ceil, floor, live, ret, adjPending, value20, volX, ceil5, floor5, locked]
+      properties:
+        symbol: { type: string }
+        name: { type: string }
+        exchange: { type: string, enum: [HOSE, HNX, UPCOM] }
+        sector: { type: string }
+        sectorId: { type: string }
+        vn30: { type: boolean }
+        price: { type: number }
+        ref: { type: number }
+        ceil: { type: number }
+        floor: { type: number }
+        live: { type: boolean }
+        ret: { $ref: '#/components/schemas/ScrRet' }
+        adjPending: { type: boolean }
+        value20: { type: number }
+        volX: { type: [number, 'null'] }
+        ceil5: { type: integer }
+        floor5: { type: integer }
+        locked: { type: boolean }
+    ScrSector:
+      type: object
+      description: avg is omitted on the accumulation table
+      required: [id, name, n]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        n: { type: integer }
+        avg: { type: number }
+    ScrBreadth:
+      type: object
+      required: [n, up, median, withCeil]
+      properties:
+        n: { type: integer }
+        up: { type: integer }
+        median: { type: [number, 'null'] }
+        withCeil: { type: integer }
+    PerfRow:
+      allOf:
+        - $ref: '#/components/schemas/ScrRow'
+        - type: object
+          required: [spark]
+          properties:
+            spark: { type: array, items: { type: number } }
+    PerfResult:
+      type: object
+      required: [period, by, items, breadth, sectors, total, thin, lockedRest, universe, intraday]
+      properties:
+        period: { type: string, enum: [d1, w1, m1, m3, ytd] }
+        by: { type: string, enum: [ret, risk] }
+        items: { type: array, items: { $ref: '#/components/schemas/PerfRow' } }
+        breadth: { $ref: '#/components/schemas/ScrBreadth' }
+        sectors: { type: array, items: { $ref: '#/components/schemas/ScrSector' } }
+        total: { type: integer }
+        thin: { type: integer }
+        lockedRest: { type: integer }
+        universe: { type: integer }
+        intraday: { type: boolean }
+    AccBox:
+      type: object
+      required: [n, from, hh, ll, width, found]
+      properties:
+        n: { type: integer }
+        from: { type: string }
+        hh: { type: number }
+        ll: { type: number }
+        width: { type: number }
+        found: { type: boolean }
+    AccChecks:
+      type: object
+      required: [box, er, vol, fails]
+      properties:
+        box: { type: boolean }
+        er: { type: boolean }
+        vol: { type: boolean }
+        fails: { type: boolean }
+    AccRow:
+      allOf:
+        - $ref: '#/components/schemas/ScrRow'
+        - type: object
+          required: [box, er, volBoost, cmf, udv, failsUp, failsDn, pre60, trigger, pos, checks]
+          properties:
+            box: { $ref: '#/components/schemas/AccBox' }
+            er: { type: number }
+            volBoost: { type: [number, 'null'] }
+            cmf: { type: [number, 'null'] }
+            udv: { type: [number, 'null'] }
+            failsUp: { type: array, items: { type: string } }
+            failsDn: { type: array, items: { type: string } }
+            pre60: { type: [number, 'null'] }
+            trigger: { type: number }
+            pos: { type: number }
+            checks: { $ref: '#/components/schemas/AccChecks' }
+    AccResult:
+      type: object
+      required: [group, sort, items, counts, overview, sectors, total, thin, lockedRest, universe, intraday]
+      properties:
+        group: { type: string, enum: [pass, near] }
+        sort: { type: string, enum: [len, top, vol] }
+        items: { type: array, items: { $ref: '#/components/schemas/AccRow' } }
+        counts: { type: object, required: [pass, near], properties: { pass: {type: integer}, near: {type: integer} } }
+        overview: { type: object, required: [nearTop, avgN], properties: { nearTop: {type: integer}, avgN: { type: [integer, 'null'] } } }
+        sectors: { type: array, items: { $ref: '#/components/schemas/ScrSector' } }
+        total: { type: integer }
+        thin: { type: integer }
+        lockedRest: { type: integer }
+        universe: { type: integer }
+        intraday: { type: boolean }
+    ScrTri:
+      type: object
+      required: [w1, m1, m3]
+      properties:
+        w1: { type: [number, 'null'] }
+        m1: { type: [number, 'null'] }
+        m3: { type: [number, 'null'] }
+    ScrSupport:
+      type: object
+      required: [level, kind, touches, dist]
+      properties:
+        level: { type: number }
+        kind: { type: string, enum: [swing, ma50, ma200] }
+        touches: { type: [integer, 'null'] }
+        dist: { type: number }
+    BounceRow:
+      allOf:
+        - $ref: '#/components/schemas/ScrRow'
+        - type: object
+          required: [dip, bounce, pos, support, swings, strength, closeLoc, rsi, ma50, ma200, minL5, downtrend]
+          properties:
+            dip: { $ref: '#/components/schemas/ScrTri' }
+            bounce: { $ref: '#/components/schemas/ScrTri' }
+            pos: { $ref: '#/components/schemas/ScrTri' }
+            support: { oneOf: [{ $ref: '#/components/schemas/ScrSupport' }, { type: 'null' }] }
+            swings: { type: array, items: { type: number } }
+            strength: { type: [number, 'null'] }
+            closeLoc: { type: [number, 'null'] }
+            rsi: { type: [number, 'null'] }
+            ma50: { type: [number, 'null'] }
+            ma200: { type: [number, 'null'] }
+            minL5: { type: number }
+            downtrend: { type: boolean }
+    BouncePoint:
+      type: object
+      required: [symbol, dip, bounce, downtrend]
+      properties:
+        symbol: { type: string }
+        dip: { type: number }
+        bounce: { type: number }
+        downtrend: { type: boolean }
+    BounceResult:
+      type: object
+      required: [sort, items, points, overview, sectors, lockedSymbols, total, thin, lockedRest, universe, intraday]
+      properties:
+        sort: { type: string, enum: [dip, strength, support] }
+        items: { type: array, items: { $ref: '#/components/schemas/BounceRow' } }
+        points: { type: array, items: { $ref: '#/components/schemas/BouncePoint' } }
+        overview: { type: object, required: [n, medianDip, dip8, nearSup, belowMa200], properties: { n: {type: integer}, medianDip: { type: [number, 'null'] }, dip8: {type: integer}, nearSup: {type: integer}, belowMa200: {type: integer} } }
+        sectors: { type: array, items: { $ref: '#/components/schemas/ScrSector' } }
+        lockedSymbols: { type: array, items: { type: string } }
+        total: { type: integer }
+        thin: { type: integer }
+        lockedRest: { type: integer }
+        universe: { type: integer }
+        intraday: { type: boolean }
+    PerfEnvelope:
+      type: object
+      required: [data, meta]
+      properties: { data: { $ref: '#/components/schemas/PerfResult' }, meta: { $ref: '#/components/schemas/Meta' } }
+    AccEnvelope:
+      type: object
+      required: [data, meta]
+      properties: { data: { $ref: '#/components/schemas/AccResult' }, meta: { $ref: '#/components/schemas/Meta' } }
+    BounceEnvelope:
+      type: object
+      required: [data, meta]
+      properties: { data: { $ref: '#/components/schemas/BounceResult' }, meta: { $ref: '#/components/schemas/Meta' } }
+    SearchEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/SymbolHit' } } } }
+        meta: { $ref: '#/components/schemas/Meta' }
+    QuotesEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [items, unknown, noData]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/QuoteRow' } }
+            unknown: { type: array, items: { type: string }, description: not a listed symbol }
+            noData: { type: array, items: { type: string }, description: listed, but no bar or snapshot yet }
+        meta: { $ref: '#/components/schemas/Meta' }
+    CompareEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          oneOf:
+            - { $ref: '#/components/schemas/ComparePage' }
+            - { $ref: '#/components/schemas/Locked' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    StockFinancialsEnvelope:
+      type: object
+      required: [data, meta]
+      properties: { data: { $ref: '#/components/schemas/StockFinancials' }, meta: { $ref: '#/components/schemas/Meta' } }
+    StockFlowsEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/FlowDay' } } } }
+        meta: { $ref: '#/components/schemas/Meta' }
+    StockCompanyEnvelope:
+      type: object
+      required: [data, meta]
+      properties: { data: { $ref: '#/components/schemas/StockCompany' }, meta: { $ref: '#/components/schemas/Meta' } }
+    StockNewsEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/StockNewsItem' } } } }
+        meta: { $ref: '#/components/schemas/Meta' }
+    StockPeersEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [items, lockedRest]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/AnalysisRow' } }
+            lockedRest: { type: integer, description: peers hidden from tiers without the whole desk (non-VN30) }
+        meta: { $ref: '#/components/schemas/Meta' }
+
+    # Realtime (workstream C). Short keys: the same shape travels over the WS hub per tick.
+    BoardQuote:
+      type: object
+      description: Quote in đồng and shares. bid/ask are [price, volume] levels best first (HOSE 3, HNX/UPCOM 10); [] when a side is empty, null without price_board.depth. p = 0 before the first trade.
+      required: [s, t, ref, ceil, floor, p, o, h, l, v, val, lv, ch, pct, fb, fs]
+      properties:
+        s: { type: string }
+        t: { type: string, format: date-time }
+        ref: { type: integer }
+        ceil: { type: integer }
+        floor: { type: integer }
+        p: { type: integer }
+        o: { type: integer }
+        h: { type: integer }
+        l: { type: integer }
+        v: { type: integer }
+        val: { type: integer }
+        lv: { type: integer }
+        ch: { type: integer }
+        pct: { type: number }
+        bid: { type: [array, 'null'], items: { type: array, items: { type: integer }, minItems: 2, maxItems: 2 } }
+        ask: { type: [array, 'null'], items: { type: array, items: { type: integer }, minItems: 2, maxItems: 2 } }
+        fb: { type: integer }
+        fs: { type: integer }
+    BoardRow:
+      allOf:
+        - { $ref: '#/components/schemas/BoardQuote' }
+        - type: object
+          required: [x]
+          properties:
+            x: { type: string, enum: [HOSE, HNX, UPCOM] }
+    BoardIndex:
+      type: object
+      required: [c, t, v, ch, pct, tv, tval, adv, dec, unch]
+      properties:
+        c: { type: string, examples: [VNINDEX] }
+        t: { type: string, format: date-time }
+        v: { type: number }
+        ch: { type: number }
+        pct: { type: number }
+        tv: { type: integer }
+        tval: { type: integer }
+        adv: { type: integer }
+        dec: { type: integer }
+        unch: { type: integer }
+    BoardView:
+      type: object
+      required: [rows, indices, depth]
+      properties:
+        rows: { type: array, items: { $ref: '#/components/schemas/BoardRow' } }
+        indices: { type: array, items: { $ref: '#/components/schemas/BoardIndex' } }
+        depth: { type: boolean, description: 'The tier sees the book (price_board.depth); rows carry bid/ask once quoted' }
+    BoardEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: '#/components/schemas/BoardView' }
+        meta: { $ref: '#/components/schemas/Meta' }
+
+    # --- Factor pipeline, backtests and jobs ---
+    FactorMetric:
+      type: object
+      required: [horizon, windowStart, windowEnd, direction, accepted, validatedAt]
+      properties:
+        horizon: { type: integer, enum: [5, 10, 20] }
+        windowStart: { type: string, format: date }
+        windowEnd: { type: string, format: date }
+        ic: { type: [number, 'null'] }
+        rankIc: { type: [number, 'null'] }
+        icir: { type: [number, 'null'] }
+        rankIcir: { type: [number, 'null'] }
+        hit: { type: [number, 'null'] }
+        coverage: { type: [number, 'null'] }
+        turnover: { type: [number, 'null'] }
+        nDays: { type: [integer, 'null'] }
+        direction: { type: integer }
+        accepted: { type: boolean }
+        validatedAt: { type: string, format: date-time }
+    FactorItem:
+      type: object
+      required: [name, expression, source, status, metrics]
+      properties:
+        name: { type: string }
+        expression: { type: string }
+        source: { type: string }
+        status: { type: string }
+        metrics: { type: array, description: Latest row per horizon, ordered by horizon, items: { $ref: '#/components/schemas/FactorMetric' } }
+    FactorLibrary:
+      type: array
+      items: { $ref: '#/components/schemas/FactorItem' }
+    FactorLibraryEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          oneOf:
+            - { $ref: '#/components/schemas/FactorLibrary' }
+            - { $ref: '#/components/schemas/Locked' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    FactorIC:
+      type: object
+      required: [name, horizon, d, ic, rankIc]
+      properties:
+        name: { type: string }
+        horizon: { type: integer, enum: [5, 10, 20] }
+        d: { type: array, items: { type: string, format: date }, description: Ascending }
+        ic: { type: array, items: { type: [number, 'null'] } }
+        rankIc: { type: array, items: { type: [number, 'null'] } }
+    FactorICEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          oneOf:
+            - { $ref: '#/components/schemas/FactorIC' }
+            - { $ref: '#/components/schemas/Locked' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    EnsembleMember:
+      type: object
+      required: [horizon, factor, weight, direction]
+      properties:
+        horizon: { type: integer, enum: [5, 10, 20] }
+        factor: { type: string }
+        weight: { type: number }
+        direction: { type: integer }
+        suitability: { type: [number, 'null'] }
+        rankIcir: { type: [number, 'null'] }
+    MarketInfo:
+      type: object
+      required: [d]
+      properties:
+        d: { type: string, format: date }
+        trend: { type: [number, 'null'] }
+        volatility: { type: [number, 'null'] }
+        correlation: { type: [number, 'null'] }
+        breadth: { type: [number, 'null'] }
+        regimeState: { type: [string, 'null'] }
+        exposurePct: { type: [integer, 'null'] }
+    CycleSummary:
+      type: object
+      required: [d, status, startedAt]
+      description: The cycle error text is never exposed
+      properties:
+        d: { type: string, format: date }
+        status: { type: string }
+        regimeState: { type: [string, 'null'] }
+        exposurePct: { type: [integer, 'null'] }
+        choice: { type: [object, 'null'], additionalProperties: true }
+        book: { type: [object, 'null'], additionalProperties: true }
+        feedback: { type: [array, 'null'], items: { type: object, additionalProperties: true } }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: [string, 'null'], format: date-time }
+    EnsembleView:
+      type: object
+      required: [d, members, market, cycle]
+      properties:
+        d: { type: [string, 'null'], format: date, description: "The members' session date; can be older than cycle.d, null without members" }
+        members: { type: array, items: { $ref: '#/components/schemas/EnsembleMember' } }
+        market: { oneOf: [{ $ref: '#/components/schemas/MarketInfo' }, { type: 'null' }] }
+        cycle: { oneOf: [{ $ref: '#/components/schemas/CycleSummary' }, { type: 'null' }] }
+    EnsembleEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          oneOf:
+            - { $ref: '#/components/schemas/EnsembleView' }
+            - { $ref: '#/components/schemas/Locked' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    Backtest:
+      type: object
+      required: [id, kind, useRegime, suitabilitySessions, windowStart, windowEnd, metrics, config, createdAt]
+      properties:
+        id: { type: integer, format: int64 }
+        kind: { type: string, enum: [walk_forward, holdout] }
+        useRegime: { type: boolean }
+        suitabilitySessions: { type: integer }
+        windowStart: { type: string, format: date }
+        windowEnd: { type: string, format: date }
+        metrics: { type: object, additionalProperties: true }
+        config: { type: object, additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+    BacktestList:
+      type: array
+      items: { $ref: '#/components/schemas/Backtest' }
+    BacktestListEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          oneOf:
+            - { $ref: '#/components/schemas/BacktestList' }
+            - { $ref: '#/components/schemas/Locked' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    BacktestNav:
+      type: object
+      required: [backtestId, d, nav, benchNav, ewNav, gross, nNames]
+      properties:
+        backtestId: { type: integer, format: int64 }
+        d: { type: array, items: { type: string, format: date } }
+        nav: { type: array, items: { type: number } }
+        benchNav: { type: array, items: { type: [number, 'null'] } }
+        ewNav: { type: array, items: { type: [number, 'null'] } }
+        gross: { type: array, items: { type: [number, 'null'] } }
+        nNames: { type: array, items: { type: [integer, 'null'] } }
+    BacktestNavEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          oneOf:
+            - { $ref: '#/components/schemas/BacktestNav' }
+            - { $ref: '#/components/schemas/Locked' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    PaperLatest:
+      type: object
+      required: [d, holdings, targets, orders]
+      properties:
+        d: { type: string, format: date }
+        holdings: { type: object, additionalProperties: true }
+        targets: { type: object, additionalProperties: true }
+        orders: { type: array, items: { type: object, additionalProperties: true } }
+    PaperBook:
+      type: object
+      required: [backtestId, useRegime, d, nav, ewNav, benchNav, cash, gross, nNames, latest]
+      properties:
+        backtestId: { type: integer, format: int64 }
+        useRegime: { type: boolean }
+        d: { type: array, items: { type: string, format: date } }
+        nav: { type: array, items: { type: number } }
+        ewNav: { type: array, items: { type: [number, 'null'] } }
+        benchNav: { type: array, items: { type: [number, 'null'] } }
+        cash: { type: array, items: { type: [number, 'null'] } }
+        gross: { type: array, items: { type: [number, 'null'] } }
+        nNames: { type: array, items: { type: [integer, 'null'] } }
+        latest: { oneOf: [{ $ref: '#/components/schemas/PaperLatest' }, { type: 'null' }] }
+    PaperBookList:
+      type: array
+      items: { $ref: '#/components/schemas/PaperBook' }
+    PaperBookListEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          oneOf:
+            - { $ref: '#/components/schemas/PaperBookList' }
+            - { $ref: '#/components/schemas/Locked' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    HeadlineMetrics:
+      type: object
+      properties:
+        totalReturn: { type: [number, 'null'] }
+        annualReturn: { type: [number, 'null'] }
+        sharpe: { type: [number, 'null'] }
+        maxDrawdown: { type: [number, 'null'] }
+        informationRatio: { type: [number, 'null'], description: Portfolio only }
+    PublicBacktest:
+      type: object
+      required: [kind, useRegime, windowStart, windowEnd, portfolio, equalWeight, vnindex]
+      properties:
+        kind: { type: string, enum: [walk_forward, holdout] }
+        useRegime: { type: boolean }
+        windowStart: { type: string, format: date }
+        windowEnd: { type: string, format: date }
+        portfolio: { $ref: '#/components/schemas/HeadlineMetrics' }
+        equalWeight: { $ref: '#/components/schemas/HeadlineMetrics' }
+        vnindex: { $ref: '#/components/schemas/HeadlineMetrics' }
+    PublicPaper:
+      type: object
+      required: [useRegime, d, nav, ewNav, benchNav]
+      properties:
+        useRegime: { type: boolean }
+        d: { type: array, items: { type: string, format: date } }
+        nav: { type: array, items: { type: number } }
+        ewNav: { type: array, items: { type: [number, 'null'] } }
+        benchNav: { type: array, items: { type: [number, 'null'] } }
+    PublicPerformance:
+      type: object
+      required: [backtests, paper]
+      properties:
+        backtests: { type: array, items: { $ref: '#/components/schemas/PublicBacktest' } }
+        paper: { type: array, items: { $ref: '#/components/schemas/PublicPaper' } }
+    PublicPerformanceEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: '#/components/schemas/PublicPerformance' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    BacktestParams:
+      type: object
+      additionalProperties: false
+      description: Mirrors jobs.parse_params; the grid (len(grid_top_k) * 2 + 4) * len(grid_schedule) is at most 32 configs
+      properties:
+        start: { type: string, format: date, description: 'On or after 2017-01-01' }
+        nav: { type: number, exclusiveMinimum: 0 }
+        grid_top_k: { type: array, minItems: 1, items: { type: integer, minimum: 1, maximum: 100 } }
+        grid_schedule:
+          type: array
+          minItems: 1
+          description: '[h, R] pairs'
+          items:
+            type: array
+            minItems: 2
+            maxItems: 2
+            prefixItems:
+              - { type: integer, enum: [5, 10, 20] }
+              - { type: integer, minimum: 1, maximum: 60 }
+        max_adv: { type: number, exclusiveMinimum: 0, maximum: 0.2 }
+        suitability_sessions: { type: integer, minimum: 20, maximum: 500 }
+        max_factors: { type: integer, minimum: 1, maximum: 30 }
+    Job:
+      type: object
+      required: [id, kind, status, params, attempts, createdAt]
+      properties:
+        id: { type: integer, format: int64 }
+        kind: { type: string, enum: [custom_backtest] }
+        status: { type: string, enum: [queued, running, ok, failed] }
+        params: { type: object, additionalProperties: true }
+        attempts: { type: integer }
+        createdAt: { type: string, format: date-time }
+        startedAt: { type: [string, 'null'], format: date-time }
+        finishedAt: { type: [string, 'null'], format: date-time }
+        result: { type: [object, 'null'], additionalProperties: true, description: 'result.report is cut to 16384 characters' }
+        error: { type: [string, 'null'] }
+    JobEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: '#/components/schemas/Job' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    JobLatestEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          oneOf:
+            - { $ref: '#/components/schemas/Job' }
+            - { $ref: '#/components/schemas/Locked' }
+            - { type: 'null' }
+        meta: { $ref: '#/components/schemas/Meta' }

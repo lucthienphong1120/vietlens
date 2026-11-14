@@ -1,0 +1,41 @@
+# uv workspace root for the Python services (docs/02-architecture.md §3).
+# Not a package itself: `uv sync` installs every member in one .venv.
+[project]
+name = "horsemoon-py"
+version = "0.0.0"
+description = "Horsemoon Python workspace (ingest, analytics, common)"
+requires-python = ">=3.12"
+dependencies = [
+    "horsemoon-common",
+    "horsemoon-ingest",
+    "horsemoon-analytics",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["services/py/*"]
+
+[tool.uv.sources]
+horsemoon-common = { workspace = true }
+horsemoon-ingest = { workspace = true }
+horsemoon-analytics = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["services/py/ingest/tests", "services/py/analytics/tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["services/py/common/src", "services/py/ingest/src", "services/py/analytics/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

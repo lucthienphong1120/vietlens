@@ -1,0 +1,21 @@
+{
+ "Count": 20,
+ "Date": "2026-11-06T00:00:00",
+ "UpdatedDate": "2026-11-06T23:00:00+07:00",
+ "Data": [
+  {
+   "currencyName": "US DOLLAR",
+   "currencyCode": "USD",
+   "cash": "25370.00",
+   "transfer": "25400.00",
+   "sell": "25780.00"
+  },
+  {
+   "currencyName": "EURO",
+   "currencyCode": "EUR",
+   "cash": "27861.91",
+   "transfer": "28143.34",
+   "sell": "29332.03"
+  }
+ ]
+}

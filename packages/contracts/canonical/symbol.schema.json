@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.horsemoon.vn/canonical/symbol.schema.json",
+  "title": "Symbol",
+  "type": "object",
+  "required": [
+    "symbol",
+    "name",
+    "exchange"
+  ],
+  "$defs": {
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{3,10}$",
+      "description": "Upper case, no suffix (HPG, not HOSE:HPG)."
+    }
+  },
+  "properties": {
+    "symbol": {
+      "$ref": "#/$defs/code"
+    },
+    "name": {
+      "type": "string"
+    },
+    "exchange": {
+      "$ref": "labels.schema.json#/$defs/exchange"
+    },
+    "icbL1": {
+      "type": "string"
+    },
+    "icbL2": {
+      "type": "string"
+    },
+    "icbL3": {
+      "type": "string"
+    },
+    "isVn30": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "listed",
+        "suspended",
+        "delisted"
+      ]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+/* Landing page ("/") styles, one file per area. Imported by src/styles.css after hm.css. */
+@import './landing/base.css';
+@import './landing/hero.css';
+@import './landing/story.css';
+@import './landing/sections.css';

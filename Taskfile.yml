@@ -1,0 +1,229 @@
+# Cross-language tasks (docs/02-architecture.md §3). Requires go-task v3:
+#   https://taskfile.dev  ·  task --list
+version: '3'
+
+dotenv: ['infra/.env']
+
+vars:
+  # infra/.env (if present) is loaded by `dotenv`, so compose sees it via the environment.
+  COMPOSE: docker compose -f infra/docker-compose.yml
+  GATEWAY: services/gateway
+
+tasks:
+  default:
+    cmds:
+      - task --list
+    silent: true
+
+  dev:
+    desc: Run the web app and the gateway API together (start infra first with task infra:up)
+    deps: [dev:web, dev:gateway]
+
+  dev:web:
+    desc: TanStack Start dev server on :3000
+    cmds:
+      - pnpm --filter @horsemoon/web dev
+
+  dev:gateway:
+    desc: Go gateway API on HM_GATEWAY_ADDR (default :8081)
+    dir: '{{.GATEWAY}}'
+    cmds:
+      - DATABASE_URL="${GATEWAY_DATABASE_URL:-}" REDIS_URL="${REDIS_URL:-}" HM_INTERNAL_SECRET="${HM_INTERNAL_SECRET:-dev-only-secret-dev-only-secret-0000}" HM_AUTH_JWKS_URL="${HM_AUTH_JWKS_URL:-http://localhost:3000/api/auth/jwks}" HM_AUTH_ISSUER="${HM_AUTH_ISSUER:-http://localhost:3000}" go run ./cmd/api
+
+  dev:ingest-rt:
+    desc: DNSE realtime ingest (writes mkt.quotes_snapshot/index_snapshot/ohlcv_1m as hm_rt, publishes Redis quote:*/index:*)
+    dir: '{{.GATEWAY}}'
+    cmds:
+      - go run ./cmd/ingest-rt
+
+  dev:alerter:
+    desc: Go alerter (alert rules → deliveries, SMTP to Mailpit); needs ALERTER_DATABASE_URL
+    dir: '{{.GATEWAY}}'
+    cmds:
+      - ALERTER_DATABASE_URL="${ALERTER_DATABASE_URL:-}" SMTP_URL="${SMTP_URL:-smtp://localhost:1025}" REDIS_URL="${REDIS_URL:-}" go run ./cmd/alerter
+
+  smoke:gateway:
+    desc: Gateway-mode SSR smoke against a running web (WEB_URL, default :3000); pass -- --expect-down with the Gateway stopped
+    cmds:
+      - node apps/web/scripts/smoke-gateway.mjs {{.CLI_ARGS}}
+
+  dev:analytics:
+    desc: Python analytics (internal FastAPI) on :8090
+    cmds:
+      - uv run uvicorn horsemoon_analytics.app:app --reload --port 8090
+
+  gen:
+    desc: Codegen from packages/contracts → TS (Go and Pydantic deferred)
+    cmds:
+      - pnpm --filter @horsemoon/contracts gen
+      - echo 'deferred(gen) go-jsonschema/oapi-codegen -> services/gateway/internal/domain'
+      - echo 'deferred(gen) datamodel-code-generator -> services/py/common'
+
+  test:
+    desc: Web unit tests, Go tests and the contracts check
+    cmds:
+      - task: test:web
+      - task: test:go
+      - task: test:contracts
+
+  test:web:
+    cmds:
+      - pnpm --filter @horsemoon/web test
+
+  test:go:
+    dir: '{{.GATEWAY}}'
+    cmds:
+      - go test ./...
+
+  test:contracts:
+    cmds:
+      - node packages/contracts/scripts/check.mjs
+
+  test:py:
+    desc: Python tests (needs uv)
+    cmds:
+      - uv run pytest
+
+  lint:
+    desc: Static checks across languages
+    cmds:
+      - task: lint:go
+      - task: lint:web
+      - task: lint:py
+
+  lint:go:
+    dir: '{{.GATEWAY}}'
+    cmds:
+      - go vet ./...
+      - test -z "$(gofmt -l .)" || (gofmt -l . && echo "gofmt needed" && exit 1)
+
+  lint:web:
+    cmds:
+      - pnpm --filter @horsemoon/web typecheck
+      - pnpm --filter @horsemoon/web format:check
+
+  lint:py:
+    desc: Ruff (needs uv)
+    cmds:
+      - uv run ruff check services/py
+
+  infra:up:
+    desc: Start Postgres/Timescale, Redis, NATS, MinIO, Mailpit and wait for health
+    cmds:
+      - '{{.COMPOSE}} up -d --wait'
+
+  infra:down:
+    desc: Stop infra (volumes are kept; add -- -v to drop them)
+    cmds:
+      - '{{.COMPOSE}} down {{.CLI_ARGS}}'
+
+  ingest:slice:
+    desc: Load the 8-symbol vertical slice from VCI into Postgres (live, 1 req/s)
+    dir: services/py/ingest
+    cmds:
+      - uv run hm-ingest run symbols
+      - uv run hm-ingest run eod_bars --symbols HPG,FPT,SSI,MWG,VCB,TCB,FRT,ACB
+
+  ingest:all:
+    desc: "Backfill everything from public sources (symbols → 10y EOD → calendar → flows → company → financials → actions → news → macro; hours, resumable)"
+    dir: services/py/ingest
+    cmds:
+      - uv run hm-ingest run all
+
+  ingest:daily:
+    desc: Incremental daily ingest (EOD, calendar, flows, corporate actions, new statements, news, macro)
+    dir: services/py/ingest
+    cmds:
+      - uv run hm-ingest run daily
+
+  ingest:schedule:
+    desc: Run the ingest scheduler (docs/04 §2 cadence, Asia/Ho_Chi_Minh)
+    dir: services/py/ingest
+    cmds:
+      - uv run hm-ingest schedule
+
+  analytics:daily:
+    desc: 'Nightly analytics (docs/10) as hm_analytics; args pass through, e.g. task analytics:daily -- --date 2026-11-06'
+    dir: services/py/analytics
+    cmds:
+      - uv run hm-analytics run daily {{.CLI_ARGS}}
+
+  analytics:watch:
+    desc: Run analytics:daily automatically whenever ingest has loaded new bars or flows
+    dir: services/py/analytics
+    cmds:
+      - uv run hm-analytics watch
+
+  analytics:worker:
+    desc: Run the custom-backtest job queue worker (app.jobs, read-only backtests)
+    dir: services/py/analytics
+    cmds:
+      - uv run hm-analytics worker
+
+  analytics:jobs:enqueue:
+    desc: 'Queue a custom backtest; e.g. task analytics:jobs:enqueue -- --owner USER_ID --params ''{"nav": 5e9}'''
+    dir: services/py/analytics
+    cmds:
+      - uv run hm-analytics jobs enqueue {{.CLI_ARGS}}
+
+  dev:pipeline:
+    desc: Keep market data current (ingest scheduler + analytics watcher + DNSE realtime), in parallel
+    deps: [ingest:schedule, analytics:watch, analytics:worker, dev:ingest-rt]
+
+  analytics:backfill:
+    desc: Recompute the last N sessions (default 260) of indicators, scores, regime, breadth, brief and signals
+    dir: services/py/analytics
+    cmds:
+      - uv run hm-analytics backfill {{.CLI_ARGS}}
+
+  analytics:factors:validate:
+    desc: 'Validate the seed factor library and store metrics; args pass through, e.g. task analytics:factors:validate -- --start 2020-01-01'
+    dir: services/py/analytics
+    cmds:
+      - uv run hm-analytics factors validate {{.CLI_ARGS}}
+
+  analytics:factors:maintain:
+    desc: Re-validate active factors due (90 days) on the trailing 2 years and retire the ones that now fail
+    dir: services/py/analytics
+    cmds:
+      - uv run hm-analytics factors maintain
+
+  analytics:factors:screen:
+    desc: 'Store market information and the factor ensemble at a session; args pass through, e.g. task analytics:factors:screen -- --horizon 5'
+    dir: services/py/analytics
+    cmds:
+      - uv run hm-analytics factors screen {{.CLI_ARGS}}
+
+  analytics:factors:cycle:
+    desc: 'Run the factor cycle (miner, screener, paper trader) for a session; e.g. task analytics:factors:cycle -- --date 2026-11-13'
+    dir: services/py/analytics
+    cmds:
+      - uv run hm-analytics factors cycle {{.CLI_ARGS}}
+
+  analytics:factors:backtest:
+    desc: 'Walk-forward backtest of the factor portfolio (--dry-run writes nothing); e.g. task analytics:factors:backtest -- --dry-run'
+    dir: services/py/analytics
+    cmds:
+      - uv run hm-analytics factors backtest {{.CLI_ARGS}}
+
+  analytics:test:db:
+    desc: Analytics end-to-end test on a throwaway database (horsemoon_test_analytics, dropped afterwards)
+    cmds:
+      - HM_TEST_DATABASE_URL="$DATABASE_URL" uv run pytest services/py/analytics/tests/test_db_integration.py
+
+  db:migrate:
+    desc: Apply db/migrations with psql inside the postgres container (goose later)
+    cmds:
+      - for f in db/migrations/*.sql; do sed '/-- +goose Down/,$d' "$f" | {{.COMPOSE}} exec -T postgres psql -v ON_ERROR_STOP=1 -U "${POSTGRES_USER:-horsemoon}" -d "${POSTGRES_DB:-horsemoon}"; done
+
+  db:seed:
+    desc: Set dev role passwords and seed the HPG scores row (dev only)
+    cmds:
+      - '{{.COMPOSE}} exec -T postgres psql -v ON_ERROR_STOP=1 -U "${POSTGRES_USER:-horsemoon}" -d "${POSTGRES_DB:-horsemoon}" -v gw_pw="${GATEWAY_DB_PASSWORD:-hm_gateway_dev}" -v ingest_pw="${INGEST_DB_PASSWORD:-hm_ingest_dev}" -v web_pw="${WEB_DB_PASSWORD:-hm_web_dev}" -v analytics_pw="${ANALYTICS_DB_PASSWORD:-hm_analytics_dev}" -v rt_pw="${RT_DB_PASSWORD:-hm_rt_dev}" -v alerter_pw="${ALERTER_DB_PASSWORD:-hm_alerter_dev}" < db/seed/dev.sql'
+
+  db:reset:
+    desc: Drop mkt and app schemas, then migrate and seed (dev only)
+    cmds:
+      - '{{.COMPOSE}} exec -T postgres psql -v ON_ERROR_STOP=1 -U "${POSTGRES_USER:-horsemoon}" -d "${POSTGRES_DB:-horsemoon}" -c "DROP SCHEMA IF EXISTS mkt, app CASCADE"'
+      - task: db:migrate
+      - task: db:seed

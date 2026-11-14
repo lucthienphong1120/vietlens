@@ -1,0 +1,77 @@
+{
+  "asOf": "2026-11-05",
+  "source": "snapshot",
+  "indices": [
+    {
+      "id": "VNINDEX",
+      "value": 1284.36,
+      "change": 0.92,
+      "points": 11.71,
+      "traded": "21.480 tỷ"
+    },
+    {
+      "id": "VN30",
+      "value": 1352.18,
+      "change": 1.14,
+      "points": 15.24,
+      "traded": "11.920 tỷ"
+    },
+    {
+      "id": "HNX",
+      "value": 231.47,
+      "change": 0.63,
+      "points": 1.45,
+      "traded": "1.840 tỷ"
+    },
+    {
+      "id": "UPCOM",
+      "value": 94.82,
+      "change": -0.21,
+      "points": -0.2,
+      "traded": "742 tỷ"
+    }
+  ],
+  "regime": {
+    "key": "confirmed_uptrend",
+    "exposure": 85,
+    "since": "2026-10-21",
+    "sessions": 13,
+    "distributionDays": 2,
+    "distributionWindow": 25,
+    "distributionThreshold": 4,
+    "reasons": [
+      {
+        "k": "Độ rộng",
+        "v": "62%",
+        "text": "cổ phiếu nằm trên MA50, tăng từ 38% hai tuần trước. Dòng tiền đang lan rộng ra nhiều mã ngoài nhóm trụ."
+      },
+      {
+        "k": "Ngày phân phối",
+        "v": "2 / 25",
+        "text": "phiên phân phối trong 25 phiên, dưới ngưỡng cảnh báo 4. Áp lực bán của tổ chức còn thấp."
+      },
+      {
+        "k": "Khối ngoại",
+        "v": "3 / 5",
+        "text": "phiên mua ròng gần nhất, tổng +612 tỷ. Lần đầu mua ròng chiếm đa số kể từ tháng 7."
+      }
+    ]
+  },
+  "breadth": {
+    "adv": 248,
+    "dec": 146,
+    "unch": 72,
+    "ceil": 9,
+    "floor": 2,
+    "aboveMA50": 62,
+    "newHigh": 31,
+    "newLow": 6
+  },
+  "brief": [
+    "VNINDEX đóng cửa tại 1,284.36, phiên tăng thứ hai liên tiếp sau ngày follow-through 21/10; khối lượng vẫn trên trung bình 20 phiên.",
+    "Chứng khoán dẫn sóng: 5/6 mã lớn trong ngành đã vượt nền, điểm ngành tăng +6 lên 94, cao nhất 10 tuần.",
+    "Thép và Hóa chất ở pha Khởi sóng: RS-Momentum trên 100 hai tuần liền, nên đưa HPG, HSG, DCM vào danh sách theo dõi sát.",
+    "Rủi ro cần để ý: Bất động sản vẫn Ngoài sóng và bị khối ngoại bán ròng 126 tỷ; tránh bắt đáy nhóm này khi chưa có nền giá."
+  ],
+  "totalTickers": 1612
+}

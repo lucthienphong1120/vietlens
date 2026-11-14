@@ -1,0 +1,641 @@
+{
+ "serverDateTime": "2026-11-08T14:47:40.412964986",
+ "traceId": "732b6b0105686ff6069961b4beb34b95",
+ "status": 200,
+ "code": 0,
+ "msg": "Successful",
+ "exception": null,
+ "successful": true,
+ "data": [
+  {
+   "name": "3530",
+   "enSector": "Beverages",
+   "viSector": "Bia và đồ uống",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 83605389560976.0,
+   "level1Custom": false
+  },
+  {
+   "name": "1730",
+   "enSector": "Forestry & Paper",
+   "viSector": "Lâm nghiệp và Giấy",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 30400928654160.0,
+   "level1Custom": false
+  },
+  {
+   "name": "1000",
+   "enSector": "Basic Materials",
+   "viSector": "Nguyên vật liệu",
+   "icbLevel": 1,
+   "isLevel1Custom": true,
+   "marketCap": 571950179249842.0,
+   "level1Custom": true
+  },
+  {
+   "name": "1770",
+   "enSector": "Mining",
+   "viSector": "Khai khoáng",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 110686746329202.0,
+   "level1Custom": false
+  },
+  {
+   "name": "2700",
+   "enSector": "Industrial Goods & Services",
+   "viSector": "Hàng & Dịch vụ Công nghiệp",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 538765490307135.0,
+   "level1Custom": false
+  },
+  {
+   "name": "3500",
+   "enSector": "Food & Beverage",
+   "viSector": "Thực phẩm và đồ uống",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 705526210221158.0,
+   "level1Custom": false
+  },
+  {
+   "name": "3000",
+   "enSector": "Consumer Goods",
+   "viSector": "Hàng Tiêu dùng",
+   "icbLevel": 1,
+   "isLevel1Custom": true,
+   "marketCap": 789960836002001.0,
+   "level1Custom": true
+  },
+  {
+   "name": "2000",
+   "enSector": "Industrials",
+   "viSector": "Công nghiệp",
+   "icbLevel": 1,
+   "isLevel1Custom": true,
+   "marketCap": 799327973888493.0,
+   "level1Custom": true
+  },
+  {
+   "name": "2350",
+   "enSector": "Construction & Materials",
+   "viSector": "Xây dựng và Vật liệu",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 260562483581358.0,
+   "level1Custom": false
+  },
+  {
+   "name": "2300",
+   "enSector": "Construction & Materials",
+   "viSector": "Xây dựng và Vật liệu",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 260562483581358.0,
+   "level1Custom": false
+  },
+  {
+   "name": "2730",
+   "enSector": "Electronic & Electrical Equipment",
+   "viSector": "Điện tử & Thiết bị điện",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 78674838967518.0,
+   "level1Custom": false
+  },
+  {
+   "name": "2710",
+   "enSector": "Aerospace & Defense",
+   "viSector": "Hàng không & Quốc phòng",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 0.0,
+   "level1Custom": false
+  },
+  {
+   "name": "2750",
+   "enSector": "Industrial Engineering",
+   "viSector": "Công nghiệp nặng",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 56260195797733.0,
+   "level1Custom": false
+  },
+  {
+   "name": "3300",
+   "enSector": "Automobiles & Parts",
+   "viSector": "Ô tô và phụ tùng",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 31542938205894.0,
+   "level1Custom": false
+  },
+  {
+   "name": "3350",
+   "enSector": "Automobiles & Parts",
+   "viSector": "Ô tô và phụ tùng",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 31542938205894.0,
+   "level1Custom": false
+  },
+  {
+   "name": "2770",
+   "enSector": "Industrial Transportation",
+   "viSector": "Vận tải",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 380997273655282.0,
+   "level1Custom": false
+  },
+  {
+   "name": "3570",
+   "enSector": "Food Producers",
+   "viSector": "Sản xuất thực phẩm",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 621920820660182.0,
+   "level1Custom": false
+  },
+  {
+   "name": "0001",
+   "enSector": "Oil & Gas",
+   "viSector": "Dầu khí",
+   "icbLevel": 1,
+   "isLevel1Custom": true,
+   "marketCap": 229639567233943.0,
+   "level1Custom": true
+  },
+  {
+   "name": "1300",
+   "enSector": "Chemicals",
+   "viSector": "Hóa chất",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 213547194259428.0,
+   "level1Custom": false
+  },
+  {
+   "name": "1700",
+   "enSector": "Basic Resources",
+   "viSector": "Tài nguyên Cơ bản",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 358402984990414.0,
+   "level1Custom": false
+  },
+  {
+   "name": "1350",
+   "enSector": "Chemicals",
+   "viSector": "Hóa chất",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 213547194259428.0,
+   "level1Custom": false
+  },
+  {
+   "name": "1750",
+   "enSector": "Industrial Metals & Mining",
+   "viSector": "Kim loại",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 217315310007052.0,
+   "level1Custom": false
+  },
+  {
+   "name": "2790",
+   "enSector": "Support Services",
+   "viSector": "Tư vấn & Hỗ trợ Kinh doanh",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 12751689257702.0,
+   "level1Custom": false
+  },
+  {
+   "name": "6570",
+   "enSector": "Mobile Telecommunications",
+   "viSector": "Viễn thông di động",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 225495842114315.0,
+   "level1Custom": false
+  },
+  {
+   "name": "2720",
+   "enSector": "General Industrials",
+   "viSector": "Hàng công nghiệp",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 10081492628900.0,
+   "level1Custom": false
+  },
+  {
+   "name": "5370",
+   "enSector": "General Retailers",
+   "viSector": "Bán lẻ",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 258533249347890.0,
+   "level1Custom": false
+  },
+  {
+   "name": "5550",
+   "enSector": "Media",
+   "viSector": "Truyền thông",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 29860127183898.0,
+   "level1Custom": false
+  },
+  {
+   "name": "6000",
+   "enSector": "Telecommunications",
+   "viSector": "Viễn thông",
+   "icbLevel": 1,
+   "isLevel1Custom": true,
+   "marketCap": 265603563299435.0,
+   "level1Custom": true
+  },
+  {
+   "name": "5700",
+   "enSector": "Travel & Leisure",
+   "viSector": "Du lịch và Giải trí",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 353424722975655.0,
+   "level1Custom": false
+  },
+  {
+   "name": "7570",
+   "enSector": "Gas, Water & Multi-utilities",
+   "viSector": "Nước & Khí đốt",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 245013920112776.0,
+   "level1Custom": false
+  },
+  {
+   "name": "4500",
+   "enSector": "Health Care",
+   "viSector": "Y tế",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 59704870353540.0,
+   "level1Custom": false
+  },
+  {
+   "name": "3720",
+   "enSector": "Household Goods & Home Construction",
+   "viSector": "Hàng gia dụng",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 8621660618200.0,
+   "level1Custom": false
+  },
+  {
+   "name": "4000",
+   "enSector": "Health Care",
+   "viSector": "Dược phẩm và Y tế",
+   "icbLevel": 1,
+   "isLevel1Custom": true,
+   "marketCap": 59704870353540.0,
+   "level1Custom": true
+  },
+  {
+   "name": "5330",
+   "enSector": "Food & Drug Retailers",
+   "viSector": "Phân phối thực phẩm & dược phẩm",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 2020006644672.0,
+   "level1Custom": false
+  },
+  {
+   "name": "5500",
+   "enSector": "Media",
+   "viSector": "Truyền thông",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 29860127183898.0,
+   "level1Custom": false
+  },
+  {
+   "name": "3740",
+   "enSector": "Leisure Goods",
+   "viSector": "Hàng hóa giải trí",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 569165806600.0,
+   "level1Custom": false
+  },
+  {
+   "name": "4570",
+   "enSector": "Pharmaceuticals & Biotechnology",
+   "viSector": "Dược phẩm",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 55100252256943.0,
+   "level1Custom": false
+  },
+  {
+   "name": "7000",
+   "enSector": "Utilities",
+   "viSector": "Tiện ích Cộng đồng",
+   "icbLevel": 1,
+   "isLevel1Custom": true,
+   "marketCap": 460628012437834.0,
+   "level1Custom": true
+  },
+  {
+   "name": "3700",
+   "enSector": "Personal & Household Goods",
+   "viSector": "Hàng cá nhân & Gia dụng",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 52891687574949.0,
+   "level1Custom": false
+  },
+  {
+   "name": "7500",
+   "enSector": "Utilities",
+   "viSector": "Điện, nước & xăng dầu khí đốt",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 460628012437834.0,
+   "level1Custom": false
+  },
+  {
+   "name": "5750",
+   "enSector": "Travel & Leisure",
+   "viSector": "Du lịch & Giải trí",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 353424722975655.0,
+   "level1Custom": false
+  },
+  {
+   "name": "5000",
+   "enSector": "Consumer Services",
+   "viSector": "Dịch vụ Tiêu dùng",
+   "icbLevel": 1,
+   "isLevel1Custom": true,
+   "marketCap": 643838106152115.0,
+   "level1Custom": true
+  },
+  {
+   "name": "3780",
+   "enSector": "Tobacco",
+   "viSector": "Thuốc lá",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 1643030320200.0,
+   "level1Custom": false
+  },
+  {
+   "name": "7530",
+   "enSector": "Electricity",
+   "viSector": "Sản xuất & Phân phối Điện",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 215614092325058.0,
+   "level1Custom": false
+  },
+  {
+   "name": "3760",
+   "enSector": "Personal Goods",
+   "viSector": "Hàng cá nhân",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 42057830829949.0,
+   "level1Custom": false
+  },
+  {
+   "name": "6530",
+   "enSector": "Fixed Line Telecommunications",
+   "viSector": "Viễn thông cố định",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 40107721185120.0,
+   "level1Custom": false
+  },
+  {
+   "name": "6500",
+   "enSector": "Telecommunications",
+   "viSector": "Viễn thông",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 265603563299435.0,
+   "level1Custom": false
+  },
+  {
+   "name": "4530",
+   "enSector": "Health Care Equipment & Services",
+   "viSector": "Thiết bị và Dịch vụ Y tế",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 4604618096597.0,
+   "level1Custom": false
+  },
+  {
+   "name": "5300",
+   "enSector": "Retail",
+   "viSector": "Bán lẻ",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 260553255992562.0,
+   "level1Custom": false
+  },
+  {
+   "name": "8600",
+   "enSector": "Real Estate",
+   "viSector": "Bất động sản",
+   "icbLevel": 2,
+   "isLevel1Custom": true,
+   "marketCap": 2900367375947842.0,
+   "level1Custom": true
+  },
+  {
+   "name": "0530",
+   "enSector": "Oil & Gas Producers",
+   "viSector": "Sản xuất Dầu khí",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 187836793735850.0,
+   "level1Custom": false
+  },
+  {
+   "name": "8301",
+   "enSector": "Banks",
+   "viSector": "Ngân hàng",
+   "icbLevel": 1,
+   "isLevel1Custom": true,
+   "marketCap": 2591196781086144.0,
+   "level1Custom": true
+  },
+  {
+   "name": "8530",
+   "enSector": "Nonlife Insurance",
+   "viSector": "Bảo hiểm phi nhân thọ",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 40002204777266.0,
+   "level1Custom": false
+  },
+  {
+   "name": "9000",
+   "enSector": "Technology",
+   "viSector": "Công nghệ Thông tin",
+   "icbLevel": 1,
+   "isLevel1Custom": true,
+   "marketCap": 109226859632200.0,
+   "level1Custom": true
+  },
+  {
+   "name": "8500",
+   "enSector": "Insurance",
+   "viSector": "Bảo hiểm",
+   "icbLevel": 2,
+   "isLevel1Custom": true,
+   "marketCap": 87139700291266.0,
+   "level1Custom": true
+  },
+  {
+   "name": "8700",
+   "enSector": "Financial Services",
+   "viSector": "Dịch vụ tài chính",
+   "icbLevel": 2,
+   "isLevel1Custom": true,
+   "marketCap": 575146294588396.0,
+   "level1Custom": true
+  },
+  {
+   "name": "8570",
+   "enSector": "Life Insurance",
+   "viSector": "Bảo hiểm nhân thọ",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 47137495514000.0,
+   "level1Custom": false
+  },
+  {
+   "name": "8300",
+   "enSector": "Banks",
+   "viSector": "Ngân hàng",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 2591196781086144.0,
+   "level1Custom": false
+  },
+  {
+   "name": "9500",
+   "enSector": "Technology",
+   "viSector": "Công nghệ Thông tin",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 109226859632200.0,
+   "level1Custom": false
+  },
+  {
+   "name": "0570",
+   "enSector": "Oil Equipment, Services & Distribution",
+   "viSector": "Thiết bị, Dịch vụ và Phân phối Dầu khí",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 41802773498093.0,
+   "level1Custom": false
+  },
+  {
+   "name": "8000",
+   "enSector": "Financials",
+   "viSector": "Tài chính",
+   "icbLevel": 1,
+   "isLevel1Custom": false,
+   "marketCap": 3562653370827504.0,
+   "level1Custom": false
+  },
+  {
+   "name": "8350",
+   "enSector": "Banks",
+   "viSector": "Ngân hàng",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 2591196781086144.0,
+   "level1Custom": false
+  },
+  {
+   "name": "0500",
+   "enSector": "Oil & Gas",
+   "viSector": "Dầu khí",
+   "icbLevel": 2,
+   "isLevel1Custom": false,
+   "marketCap": 229639567233943.0,
+   "level1Custom": false
+  },
+  {
+   "name": "9530",
+   "enSector": "Software & Computer Services",
+   "viSector": "Phần mềm & Dịch vụ Máy tính",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 103308082033800.0,
+   "level1Custom": false
+  },
+  {
+   "name": "0580",
+   "enSector": "Alternative Fuels",
+   "viSector": "Năng lượng thay thế",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 0.0,
+   "level1Custom": false
+  },
+  {
+   "name": "8670",
+   "enSector": "Real Estate Investment Trusts",
+   "viSector": "Quỹ ủy thác BĐS",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 0.0,
+   "level1Custom": false
+  },
+  {
+   "name": "8980",
+   "enSector": "Equity Investment Instruments",
+   "viSector": "Quỹ đầu tư",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 22559011000000.0,
+   "level1Custom": false
+  },
+  {
+   "name": "8630",
+   "enSector": "Real Estate Investment & Services",
+   "viSector": "Bất động sản",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 2900367375947842.0,
+   "level1Custom": false
+  },
+  {
+   "name": "9570",
+   "enSector": "Technology Hardware & Equipment",
+   "viSector": "Thiết bị và Phần cứng",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 5918777598400.0,
+   "level1Custom": false
+  },
+  {
+   "name": "8770",
+   "enSector": "Financial Services",
+   "viSector": "Dịch vụ tài chính",
+   "icbLevel": 3,
+   "isLevel1Custom": false,
+   "marketCap": 552587283588396.0,
+   "level1Custom": false
+  }
+ ]
+}

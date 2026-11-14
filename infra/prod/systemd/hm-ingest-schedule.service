@@ -1,0 +1,16 @@
+[Unit]
+Description=Horsemoon ingest scheduler
+After=network-online.target docker.service tailscaled.service
+Wants=network-online.target
+
+[Service]
+User=horsemoon
+EnvironmentFile=/opt/horsemoon/.env
+WorkingDirectory=/opt/horsemoon/app
+Environment=UV_PROJECT_ENVIRONMENT=/opt/horsemoon/app/.venv
+ExecStart=/opt/horsemoon/app/.venv/bin/hm-ingest schedule
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

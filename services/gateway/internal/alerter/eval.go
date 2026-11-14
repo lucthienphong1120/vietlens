@@ -1,0 +1,139 @@
+// Package alerter evaluates user alert rules against market facts and delivers hits.
+package alerter
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// vn is Vietnam time; it has no DST so a fixed zone avoids needing tzdata.
+var vn = time.FixedZone("Asia/Ho_Chi_Minh", 7*3600)
+
+type Rule struct {
+	ID, OwnerID, Kind, Target string
+	Value                     *float64
+	Channels                  []string
+	Once, Fired               bool
+	FiredAt                   *time.Time
+	CreatedAt                 time.Time
+}
+
+type NewsItem struct {
+	Title       string
+	PublishedAt time.Time
+	Impact      int
+}
+
+// Facts are the latest market numbers for one rule; nil/empty means "no data".
+// Price is in nghìn đồng.
+type Facts struct {
+	Price, VolRatio, Convergence *float64
+	Phase, PrevPhase             string
+	PhaseDate                    time.Time // date of the latest sector_waves row
+	News                         []NewsItem
+}
+
+type Hit struct{ Title, Body string }
+
+type Prefs struct{ QuietFrom, QuietTo string }
+
+func num(v float64) string { return strconv.FormatFloat(v, 'f', 2, 64) }
+
+// Evaluate reports whether the rule fires for the given facts.
+func Evaluate(r Rule, f Facts, now time.Time) (Hit, bool) {
+	switch r.Kind {
+	case "above", "below":
+		if r.Value == nil || f.Price == nil {
+			return Hit{}, false
+		}
+		if r.Kind == "above" && *f.Price >= *r.Value {
+			return Hit{r.Target + " vượt " + num(*r.Value),
+				fmt.Sprintf("Giá %s ≥ ngưỡng %s (nghìn ₫).", num(*f.Price), num(*r.Value))}, true
+		}
+		if r.Kind == "below" && *f.Price <= *r.Value {
+			return Hit{r.Target + " thủng " + num(*r.Value),
+				fmt.Sprintf("Giá %s ≤ ngưỡng %s (nghìn ₫).", num(*f.Price), num(*r.Value))}, true
+		}
+	case "vol":
+		if r.Value != nil && f.VolRatio != nil && *f.VolRatio >= *r.Value {
+			return Hit{r.Target + " khối lượng đột biến",
+				fmt.Sprintf("Khối lượng gấp %s lần TB20 (ngưỡng %s lần).", num(*f.VolRatio), num(*r.Value))}, true
+		}
+	case "score":
+		if r.Value != nil && f.Convergence != nil && *f.Convergence >= *r.Value {
+			return Hit{r.Target + " điểm hội tụ " + num(*f.Convergence),
+				fmt.Sprintf("Điểm hội tụ %s ≥ ngưỡng %s.", num(*f.Convergence), num(*r.Value))}, true
+		}
+	case "phase":
+		since := r.CreatedAt
+		if r.FiredAt != nil && r.FiredAt.After(since) {
+			since = *r.FiredAt
+		}
+		if f.Phase != "" && f.PrevPhase != "" && f.Phase != f.PrevPhase && dayKey(f.PhaseDate, time.UTC) > dayKey(since, vn) {
+			return Hit{r.Target + " đổi pha",
+				fmt.Sprintf("Ngành %s chuyển pha %s → %s.", r.Target, f.PrevPhase, f.Phase)}, true
+		}
+	case "news":
+		since := r.CreatedAt
+		if r.FiredAt != nil && r.FiredAt.After(since) {
+			since = *r.FiredAt
+		}
+		for _, n := range f.News {
+			if n.Impact >= 2 && n.PublishedAt.After(since) {
+				return Hit{r.Target + " có tin mới", n.Title}, true
+			}
+		}
+	}
+	return Hit{}, false
+}
+
+// Due reports whether the rule may fire now: a once-rule fires a single time,
+// a repeating rule at most once per Vietnam calendar day (a re-armed once-rule is due again).
+func Due(r Rule, now time.Time) bool {
+	if r.Once && r.Fired {
+		return false
+	}
+	if !r.Once && r.FiredAt != nil && sameDay(*r.FiredAt, now) {
+		return false
+	}
+	return true
+}
+
+// dayKey is the calendar date of t in loc as yyyymmdd, for comparing dates.
+func dayKey(t time.Time, loc *time.Location) int {
+	y, m, d := t.In(loc).Date()
+	return y*10000 + int(m)*100 + d
+}
+
+func sameDay(a, b time.Time) bool {
+	ay, am, ad := a.In(vn).Date()
+	by, bm, bd := b.In(vn).Date()
+	return ay == by && am == bm && ad == bd
+}
+
+func minutes(hhmm string) (int, bool) {
+	h, m, ok := strings.Cut(hhmm, ":")
+	hi, err1 := strconv.Atoi(h)
+	mi, err2 := strconv.Atoi(m)
+	if !ok || err1 != nil || err2 != nil {
+		return 0, false
+	}
+	return hi*60 + mi, true
+}
+
+// InQuiet reports whether now falls in the user's quiet window [from, to), which may wrap midnight.
+func InQuiet(p Prefs, now time.Time) bool {
+	from, ok1 := minutes(p.QuietFrom)
+	to, ok2 := minutes(p.QuietTo)
+	if !ok1 || !ok2 || from == to {
+		return false
+	}
+	t := now.In(vn)
+	m := t.Hour()*60 + t.Minute()
+	if from < to {
+		return m >= from && m < to
+	}
+	return m >= from || m < to
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@horsemoon/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Canonical JSON Schemas, internal gateway OpenAPI and plan entitlements shared by web, Go and Python",
+  "files": [
+    "canonical",
+    "bff.openapi.yaml",
+    "entitlements.yaml",
+    "gen"
+  ],
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "gen": "node scripts/gen-ts.mjs",
+    "test": "node scripts/gen-ts.mjs --check"
+  },
+  "exports": {
+    "./gateway": "./gen/ts/gateway.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3"
+  }
+}

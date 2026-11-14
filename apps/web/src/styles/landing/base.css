@@ -1,0 +1,145 @@
+/* ==========================================================================
+   Landing page motion · base ("Trăng kéo sóng")
+   The scroll engine (features/landing/motion/useScrub.ts) writes --p on an
+   element; scenes pass a local 0…1 progress down as --q; the .tl-* helpers
+   turn a window [--a, --b] of --q into opacity, transforms and line drawing.
+   Under prefers-reduced-motion and with scripting off every value rests at 1
+   (the settled frame); start states that wait for JS sit behind
+   @media (scripting: enabled).
+   ========================================================================== */
+@property --q {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@layer components {
+  .lp {
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --moon-lit: var(--lime);
+    --moon-shade: rgba(var(--hl), 0.07);
+    --moon-line: rgba(var(--hl), 0.34);
+    --p: 1;
+  }
+  .lp ::selection {
+    background: rgba(var(--lime-rgb), 0.32);
+    color: var(--foreground);
+  }
+  .lp .hm-reveal {
+    transition-timing-function: var(--ease-out);
+  }
+  /* display type on this page: tight, but with room for stacked Vietnamese diacritics */
+  .lp-h1 {
+    letter-spacing: -0.05em;
+  }
+  .lp-h2 {
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  @media (max-width: 359px) {
+    .lp header .hm-wordmark {
+      display: none;
+    }
+  }
+
+  /* ---- timeline helpers: local progress --t over the window [--a, --b] of --q ---- */
+  .tl {
+    --t: clamp(0, calc((var(--q) - var(--a, 0)) / (var(--b, 1) - var(--a, 0))), 1);
+  }
+  .tl-fade {
+    opacity: var(--t);
+  }
+  .tl-rise {
+    opacity: var(--t);
+    transform: translateY(calc((1 - var(--t)) * var(--dy, 14px)));
+  }
+  .tl-pop {
+    opacity: var(--t);
+    transform: scale(calc(0.88 + 0.12 * var(--t)));
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  /* needs pathLength="1" on the shape */
+  .tl-draw {
+    stroke-dasharray: 1px;
+    stroke-dashoffset: calc((1 - var(--t)) * 1px);
+  }
+  /* reveal left → right */
+  .tl-wipe {
+    clip-path: inset(-4% calc((1 - var(--t)) * 100%) -4% -4%);
+  }
+
+  /* ---- moon ---- */
+  .moon-shade {
+    fill: var(--moon-shade);
+    stroke: var(--moon-line);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+  .moon-lit {
+    fill: var(--moon-lit);
+  }
+
+  /* ---- kinetic lines: each line rises out of its own mask ---- */
+  .kl-line {
+    display: block;
+    overflow: hidden;
+    /* room for Vietnamese stacked diacritics and descenders inside the mask */
+    padding: 0.2em 0.06em 0.14em;
+    margin: -0.2em -0.06em -0.14em;
+  }
+  .kl-in {
+    display: block;
+    animation: lpLineRise 0.95s var(--ease-out) both;
+    animation-delay: calc(var(--kl-d, 0ms) + var(--i, 0) * 95ms);
+  }
+
+  /* ---- scroll-lit words (--from / --span come from Kinetic.tsx) ---- */
+  .sw-w {
+    --w: calc((var(--p) - var(--from)) / var(--span) * (var(--n) + 2) - var(--i));
+    /* the unlit state stays readable as large text (≥ 3:1) */
+    opacity: clamp(0.42, var(--w), 1);
+  }
+  .sw-num {
+    color: var(--lime);
+  }
+  /* a count-up keeps the sentence's typeface; a hidden copy of the final value holds its width */
+  .countup {
+    display: inline-grid;
+    font-variant-numeric: tabular-nums;
+  }
+  .countup > .cu-ghost,
+  .countup > .cu-live {
+    grid-area: 1 / 1;
+    text-align: right;
+  }
+  .cu-ghost {
+    visibility: hidden;
+  }
+}
+
+@media (scripting: enabled) {
+  @layer components {
+    .kl-wait .kl-in {
+      animation-play-state: paused;
+    }
+  }
+}
+
+@keyframes lpLineRise {
+  from {
+    transform: translateY(112%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp {
+    --q: 1;
+  }
+  .kl-in {
+    animation: none;
+  }
+}

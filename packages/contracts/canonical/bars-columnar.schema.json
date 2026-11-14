@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.horsemoon.vn/canonical/bars-columnar.schema.json",
+  "title": "Bars (columnar)",
+  "description": "Adjusted prices, đồng. Chart payload as parallel arrays (compact for Redis and the wire). All arrays have equal length.",
+  "type": "object",
+  "required": [
+    "symbol",
+    "tf",
+    "t",
+    "o",
+    "h",
+    "l",
+    "c",
+    "v"
+  ],
+  "properties": {
+    "symbol": {
+      "$ref": "symbol.schema.json#/$defs/code"
+    },
+    "tf": {
+      "type": "string",
+      "enum": [
+        "1D",
+        "1H",
+        "1m"
+      ]
+    },
+    "t": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "o": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "h": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "l": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "c": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "v": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  }
+}

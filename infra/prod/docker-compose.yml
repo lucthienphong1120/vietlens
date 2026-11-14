@@ -1,0 +1,74 @@
+# Production data services on the VPS (Contabo, 4 vCPU / 8 GB).
+# Host networking on purpose: Docker-published ports bypass ufw, host-network
+# listeners do not. ufw only lets these ports in on tailscale0 (see setup.sh).
+#   docker compose -f /opt/horsemoon/infra/prod/docker-compose.yml --env-file /opt/horsemoon/.env up -d --wait
+name: horsemoon
+
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      TZ: UTC
+      TS_TUNE_MEMORY: 4GB
+      TS_TUNE_NUM_CPUS: 3
+    command:
+      - postgres
+      - -c
+      - listen_addresses=*
+      - -c
+      - shared_buffers=2GB
+      - -c
+      - effective_cache_size=5GB
+      - -c
+      - work_mem=32MB
+      - -c
+      - maintenance_work_mem=512MB
+      - -c
+      - max_connections=100
+      - -c
+      - shared_preload_libraries=timescaledb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    shm_size: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    network_mode: host
+    command: ["redis-server", "--bind", "127.0.0.1", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # SMTP sink for the alerter and the web's sign-up/reset mail until a real SMTP_URL is set;
+  # SMTP :1025 and UI :8025 are reachable over Tailscale only.
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_SMTP_BIND_ADDR: 0.0.0.0:1025 # ufw: tailscale0 only (the web on the Mac sends through it)
+      MP_UI_BIND_ADDR: 0.0.0.0:8025
+    volumes:
+      - mailpitdata:/data
+
+volumes:
+  pgdata:
+  redisdata:
+  mailpitdata:

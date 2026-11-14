@@ -1,0 +1,9 @@
+[Unit]
+Description=Horsemoon re-validate due factors
+
+[Service]
+Type=oneshot
+User=horsemoon
+EnvironmentFile=/opt/horsemoon/.env
+WorkingDirectory=/opt/horsemoon/app
+ExecStart=/opt/horsemoon/app/.venv/bin/hm-analytics factors maintain

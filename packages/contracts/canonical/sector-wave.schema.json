@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.horsemoon.vn/canonical/sector-wave.schema.json",
+  "title": "Sector wave",
+  "description": "One sector on the RRG. phase is the label; phaseKey the canonical key. Fixture: apps/web/src/data/sectors.json.",
+  "type": "object",
+  "required": [
+    "name",
+    "phase",
+    "relativeStrength",
+    "momentum",
+    "score"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string",
+      "description": "ICB code"
+    },
+    "name": {
+      "type": "string"
+    },
+    "short": {
+      "type": "string"
+    },
+    "phase": {
+      "$ref": "labels.schema.json#/$defs/sectorPhaseLabel"
+    },
+    "phaseKey": {
+      "$ref": "labels.schema.json#/$defs/sectorPhase"
+    },
+    "relativeStrength": {
+      "type": "number",
+      "description": "RS-Ratio, centred on 100"
+    },
+    "momentum": {
+      "type": "number",
+      "description": "RS-Momentum, centred on 100"
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "tail": {
+      "type": "array",
+      "maxItems": 12,
+      "description": "Weekly trail oldest → newest (Free none, Pro 4, Max 12)",
+      "items": {
+        "type": "object",
+        "required": [
+          "d",
+          "relativeStrength",
+          "momentum"
+        ],
+        "properties": {
+          "d": {
+            "type": "string",
+            "format": "date"
+          },
+          "relativeStrength": {
+            "type": "number"
+          },
+          "momentum": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "delta": {
+      "type": "number"
+    },
+    "share": {
+      "type": "number",
+      "description": "% of market traded value"
+    },
+    "index": {
+      "type": "number"
+    },
+    "indexChange": {
+      "type": "number"
+    },
+    "foreignNet": {
+      "type": "number",
+      "description": "tỷ đồng"
+    },
+    "propNet": {
+      "type": "number",
+      "description": "tỷ đồng"
+    }
+  }
+}

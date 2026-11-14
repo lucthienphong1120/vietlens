@@ -1,0 +1,8 @@
+{"action":"welcome","message":"Please authenticate within 30 seconds","session_id":"conn_1794149230519969261","timestamp":1794149230}
+{"action":"auth_success","capabilities":{"batch_delivery":false},"rate_limit":{"messages_per_second":100,"subscriptions_max":100},"user_id":"<KEY>"}
+{"action":"ping","timestamp":1794149230558}
+{"action":"subscribed","channel":"market_index.VNINDEX.msgpack","status":"active","symbols":null}
+{"action":"subscribed","channel":"tick.G1.msgpack","status":"active","symbols":["HPG"]}
+{"action":"subscribed","channel":"top_price.G1.msgpack","status":"active","symbols":["HPG","SHS"]}
+{"action":"error","code":"SUBSCRIBE_FAILED","message":"MAX_CHANNELS_EXCEEDED: max 200 channels for tier normalUser"}
+{"action":"connection_expired","code":"MAX_DURATION_EXCEEDED","message":"Connection expired after 8 hours. Please reconnect."}

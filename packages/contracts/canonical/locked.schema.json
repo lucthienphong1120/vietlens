@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.horsemoon.vn/canonical/locked.schema.json",
+  "title": "Locked value",
+  "description": "Replaces data the caller's tier may not see. Real values are never sent (docs/01-product-spec.md §4.3).",
+  "type": "object",
+  "required": [
+    "locked"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "locked": {
+      "const": true
+    },
+    "upgrade": {
+      "$ref": "labels.schema.json#/$defs/tier"
+    }
+  }
+}

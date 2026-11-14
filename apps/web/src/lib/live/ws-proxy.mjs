@@ -1,0 +1,88 @@
+// Same-origin WebSocket proxy: browser → web `/ws` → gateway `/ws` (docs/13 D2).
+// Plain .mjs so server.mjs (production, srvx) can import it without a build step;
+// dev uses Vite's own `server.proxy['/ws']`.
+//
+// It forwards the upgrade request byte-for-byte after the headers, so the gateway
+// does the WebSocket handshake. It drops cookies and credentials (the hub
+// authenticates in-band with a 60 s token) and refuses cross-origin upgrades.
+import { connect } from 'node:net'
+
+const DROP = new Set(['host', 'cookie', 'authorization', 'proxy-authorization', 'x-forwarded-for'])
+
+function reply(socket, status, text) {
+  socket.end(`HTTP/1.1 ${status} ${text}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`)
+}
+
+/**
+ * @param {import('node:http').Server} server
+ * @param {{ target: string, path?: string }} opts target = gateway base URL (http://host:port)
+ */
+export function attachWsProxy(server, { target, path = '/ws' }) {
+  const t = new URL(target)
+  const port = Number(t.port || 80)
+  server.on('upgrade', (req, socket, head) => {
+    let url
+    try {
+      url = new URL(req.url ?? '', 'http://local')
+    } catch {
+      return reply(socket, 400, 'Bad Request')
+    }
+    if (url.pathname !== path || url.search) {
+      // Leave other upgrade handlers (e.g. Vite HMR) alone; with none, close cleanly.
+      if (server.listenerCount('upgrade') <= 1) reply(socket, 404, 'Not Found')
+      return
+    }
+    const origin = req.headers.origin
+    if (origin) {
+      let host
+      try {
+        host = new URL(origin).host
+      } catch {
+        host = ''
+      }
+      if (host !== req.headers.host) return reply(socket, 403, 'Forbidden')
+    }
+
+    const upstream = connect(port, t.hostname)
+    let open = false
+    upstream.once('connect', () => {
+      open = true
+      const lines = [`GET ${path} HTTP/1.1`, `Host: ${t.host}`]
+      for (const [k, v] of Object.entries(req.headers)) {
+        if (DROP.has(k) || k.startsWith('x-hm-') || v === undefined) continue
+        for (const one of Array.isArray(v) ? v : [v]) lines.push(`${k}: ${one}`)
+      }
+      lines.push(`x-forwarded-for: ${socket.remoteAddress ?? ''}`)
+      upstream.write(lines.join('\r\n') + '\r\n\r\n')
+      // Tunnel only after the gateway accepted the upgrade. Any other answer is relayed
+      // and both sides close, so nothing pipelined after a refused upgrade reaches the gateway.
+      let buf = Buffer.alloc(0)
+      const onHead = (chunk) => {
+        buf = Buffer.concat([buf, chunk])
+        const end = buf.indexOf('\r\n\r\n')
+        if (end < 0) {
+          if (buf.length > 16 << 10) upstream.destroy()
+          return
+        }
+        upstream.off('data', onHead)
+        if (!/^HTTP\/1\.[01] 101 /.test(buf.toString('latin1', 0, 16))) {
+          socket.end(buf)
+          upstream.destroy()
+          return
+        }
+        socket.write(buf)
+        if (head?.length) upstream.write(head)
+        socket.pipe(upstream).pipe(socket)
+      }
+      upstream.on('data', onHead)
+    })
+    upstream.on('error', (err) => {
+      console.error('ws proxy: gateway', err.code ?? err.message)
+      if (!open) reply(socket, 502, 'Bad Gateway')
+      else socket.destroy()
+    })
+    socket.on('error', () => upstream.destroy())
+    socket.on('close', () => upstream.destroy())
+    upstream.on('close', () => open && socket.destroy())
+  })
+}

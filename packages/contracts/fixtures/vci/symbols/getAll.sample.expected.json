@@ -1,0 +1,32 @@
+[
+  {
+    "symbol": "HPG",
+    "name": "Hòa Phát",
+    "exchange": "HOSE",
+    "icb_l2": "1700"
+  },
+  {
+    "symbol": "FPT",
+    "name": "FPT Corp",
+    "exchange": "HOSE",
+    "icb_l2": "9500"
+  },
+  {
+    "symbol": "SSI",
+    "name": "Chứng khoán SSI",
+    "exchange": "HOSE",
+    "icb_l2": "8700"
+  },
+  {
+    "symbol": "SHS",
+    "name": "Chứng khoán SG - HN",
+    "exchange": "HNX",
+    "icb_l2": "8700"
+  },
+  {
+    "symbol": "ACV",
+    "name": "Cảng Hàng không VN",
+    "exchange": "UPCOM",
+    "icb_l2": "2700"
+  }
+]

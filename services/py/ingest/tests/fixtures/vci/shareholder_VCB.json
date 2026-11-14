@@ -1,0 +1,59 @@
+{
+ "serverDateTime": "2026-11-08T14:54:37.482009960",
+ "traceId": "95a8e11eb4c5d6647ddb6e80b417c2f0",
+ "status": 200,
+ "code": 0,
+ "msg": "Successful",
+ "exception": null,
+ "successful": true,
+ "data": [
+  {
+   "ownerName": "Ngân Hàng Nhà Nước Việt Nam",
+   "ownerNameEn": "The State Bank Of Vietnam",
+   "ownerCode": "SBVN",
+   "positionName": null,
+   "positionNameEn": null,
+   "quantity": 6250338579,
+   "percentage": 0.748,
+   "ownerType": "CORPORATE",
+   "updateDate": "2026-07-31T09:20:04.99",
+   "publicDate": "2026-06-30"
+  },
+  {
+   "ownerName": "Mizuho Bank Limited",
+   "ownerNameEn": "Mizuho Bank, Ltd.",
+   "ownerCode": "MIZUKO",
+   "positionName": null,
+   "positionNameEn": null,
+   "quantity": 1253366534,
+   "percentage": 0.15,
+   "ownerType": "CORPORATE",
+   "updateDate": "2026-07-31T09:20:06.02",
+   "publicDate": "2026-06-30"
+  },
+  {
+   "ownerName": "Quỹ Đầu tư Chính phủ Singapore (GIC)",
+   "ownerNameEn": "Gic Private Limited",
+   "ownerCode": "GICP",
+   "positionName": null,
+   "positionNameEn": null,
+   "quantity": 84503639,
+   "percentage": 0.0101,
+   "ownerType": "CORPORATE",
+   "updateDate": "2025-10-05T12:54:27.52",
+   "publicDate": "2025-07-23"
+  },
+  {
+   "ownerName": "T. Rowe Price Associates, Inc",
+   "ownerNameEn": "T. Rowe Price Associates, Inc",
+   "ownerCode": "2635823",
+   "positionName": null,
+   "positionNameEn": null,
+   "quantity": 12522661,
+   "percentage": 0.0015,
+   "ownerType": "CORPORATE",
+   "updateDate": "2025-10-05T12:54:27.52",
+   "publicDate": "2025-09-04"
+  }
+ ]
+}

@@ -1,0 +1,390 @@
+/* Landing · hero and market tape. */
+@layer components {
+  [data-hero] {
+    --p: 0; /* the page default is 1; the scroll engine drives it while the hero leaves */
+  }
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: min(860px, calc(100svh - 102px)); /* header 60 + tape 42 */
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 48px;
+    /* on a phone the band under the copy belongs to the tides */
+    padding-bottom: 168px;
+  }
+  .hero [data-cta='how'] {
+    background: var(--background);
+  }
+  @media (min-width: 1024px) {
+    .hero-inner {
+      padding-top: 96px;
+      padding-bottom: 96px;
+    }
+  }
+  .hero-copy {
+    position: relative;
+    max-width: 840px;
+    transform: translateY(calc(var(--p) * -36px));
+    opacity: calc(1 - var(--p) * 1.3);
+  }
+
+  /* ---- sky: fades toward the headline side and the top ---- */
+  .hero-sky {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, rgb(0 0 0 / 0.18) 35%, #000 80%);
+    mask-image: linear-gradient(180deg, transparent 0, rgb(0 0 0 / 0.18) 35%, #000 80%);
+  }
+  .hero-sky canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  @media (min-width: 1024px) {
+    .hero-sky {
+      -webkit-mask-image:
+        linear-gradient(90deg, rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.2) 42%, #000 68%),
+        linear-gradient(180deg, transparent 0, #000 24%);
+      mask-image:
+        linear-gradient(90deg, rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.2) 42%, #000 68%),
+        linear-gradient(180deg, transparent 0, #000 24%);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+  }
+
+  /* ---- moon ---- */
+  .hero-moon {
+    --mx: 0px;
+    position: absolute;
+    z-index: 0;
+    top: -34px;
+    right: -44px;
+    width: clamp(170px, 33vw, 500px);
+    aspect-ratio: 1;
+    opacity: 0.9;
+    pointer-events: none;
+    transform: translate(var(--mx), calc(var(--p) * 110px)) scale(calc(1 - var(--p) * 0.12));
+  }
+  @media (min-width: 1024px) {
+    .hero-moon {
+      top: 8%;
+      right: 3%;
+      opacity: 1;
+    }
+  }
+  .hero-moon-in {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    animation: heroMoonIn 0.9s var(--ease-out) 0.15s both;
+  }
+  .hero-disc {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* ---- the moon as a glass orb: canvas inside, crescent on it, highlights over both ---- */
+  .hero-orb {
+    position: absolute;
+    inset: 0;
+  }
+  .hero-orb canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* the canvas draws the body of the glass, so the crescent brings no disc of its own */
+  .hero-disc .moon-shade {
+    fill: none;
+  }
+  /* lit glass: solid at the limb, thinning toward the terminator so the coins show through */
+  .hero-moon {
+    --lit-min: 0.58;
+  }
+  [data-theme='light'] .hero-moon {
+    --lit-min: 0.32;
+  }
+  .hero-moon .hero-disc {
+    -webkit-mask-image: radial-gradient(circle, rgb(0 0 0 / var(--lit-min)) 36%, #000 88%);
+    mask-image: radial-gradient(circle, rgb(0 0 0 / var(--lit-min)) 36%, #000 88%);
+  }
+  .hero-glass {
+    position: absolute;
+    inset: 1.5625%; /* the disc is r 31 in a 64 box */
+    background:
+      radial-gradient(52% 40% at 30% 18%, rgb(255 255 255 / 0.15), transparent 64%),
+      radial-gradient(30% 14% at 62% 91%, rgba(var(--lime-rgb), 0.18), transparent 70%),
+      radial-gradient(50% 50% at 50% 50%, transparent 86%, rgba(var(--hl), 0.12) 100%);
+    box-shadow:
+      inset -14px -22px 54px rgb(0 0 0 / 0.3),
+      inset 6px 8px 22px rgb(255 255 255 / 0.05);
+  }
+  /* the glint: a small bright streak following the curve of the glass */
+  .hero-glass::before {
+    content: '';
+    position: absolute;
+    left: 15%;
+    top: 10%;
+    width: 30%;
+    height: 9%;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.8), transparent);
+    transform: rotate(-36deg);
+  }
+  .hero-halo {
+    position: absolute;
+    inset: -45%;
+    background: radial-gradient(closest-side, rgba(var(--lime-rgb), 0.16), transparent);
+  }
+  .hero-orbits {
+    position: absolute;
+    inset: -22%;
+    width: 144%;
+    height: 144%;
+    overflow: visible;
+    fill: rgba(var(--hl), 0.4);
+  }
+  .hero-orbits ellipse {
+    fill: none;
+    stroke: rgba(var(--hl), 0.16);
+    stroke-width: 0.35;
+  }
+  .hero-orbit {
+    transform-origin: 50% 50%;
+    transform-box: view-box;
+    animation: heroSpin 90s linear infinite paused;
+  }
+  .hero-orbit.b {
+    animation-duration: 140s;
+    animation-direction: reverse;
+  }
+  [data-hero][data-live] .hero-orbit {
+    animation-play-state: running;
+  }
+
+  /* ---- figures surfacing on the tides: a chip whose lower corner rides its line ---- */
+  .hero-blips {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .blip {
+    --c: var(--lime);
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0 0 26px 13px;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .blip::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 1px;
+    height: calc(100% - 6px);
+    background: linear-gradient(to top, var(--c), transparent);
+  }
+  .blip-dot,
+  .blip-ring {
+    position: absolute;
+    left: -3.5px;
+    bottom: -3.5px;
+    width: 7px;
+    height: 7px;
+  }
+  .blip-dot {
+    background: var(--c);
+  }
+  .blip-ring {
+    border: 1px solid var(--c);
+    animation: blipPing 1.9s var(--ease-out) infinite;
+  }
+  .blip-card {
+    display: grid;
+    gap: 3px;
+    padding: 8px 11px 9px;
+    white-space: nowrap;
+    background: color-mix(in srgb, var(--panel) 78%, transparent);
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--c);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .blip-name {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .blip-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .blip-value {
+    font-size: 15px;
+    line-height: 1.1;
+    color: var(--muted-foreground);
+  }
+  .blip-value[data-tone='up'] {
+    color: var(--lime);
+  }
+  .blip-value[data-tone='down'] {
+    color: var(--coral);
+  }
+  .blip-spark {
+    width: 46px;
+    height: 14px;
+    overflow: visible;
+  }
+  .blip-spark path {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .blip[data-flip] {
+    padding: 0 13px 26px 0;
+  }
+  .blip[data-flip]::before {
+    left: auto;
+    right: 0;
+  }
+  .blip[data-flip] .blip-dot,
+  .blip[data-flip] .blip-ring {
+    left: auto;
+    right: -3.5px;
+  }
+  .blip[data-flip] .blip-card {
+    border-left: 1px solid var(--line);
+    border-right: 2px solid var(--c);
+  }
+  .blip[data-below] {
+    padding-top: 26px;
+    padding-bottom: 0;
+  }
+  .blip[data-below]::before {
+    top: 0;
+    bottom: auto;
+    background: linear-gradient(to bottom, var(--c), transparent);
+  }
+  .blip[data-below] .blip-dot,
+  .blip[data-below] .blip-ring {
+    top: -3.5px;
+    bottom: auto;
+  }
+
+  /* ---- copy fade-in after the headline ---- */
+  .hero-in {
+    animation: heroIn 0.7s var(--ease-out) calc(500ms + var(--i, 0) * 90ms) both;
+  }
+
+  .hero-session {
+    position: absolute;
+    z-index: 1;
+    left: 20px;
+    right: 20px;
+    bottom: 16px;
+    text-align: left;
+    /* gone before the calming tides reach it */
+    opacity: calc(1 - var(--p) * 5);
+  }
+  @media (min-width: 768px) {
+    .hero-session {
+      left: auto;
+      right: 32px;
+      text-align: right;
+    }
+  }
+  .hero-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+  }
+
+  @keyframes heroIn {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes heroMoonIn {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+  @keyframes heroSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes blipPing {
+    from {
+      transform: scale(1);
+      opacity: 0.75;
+    }
+    to {
+      transform: scale(3.6);
+      opacity: 0;
+    }
+  }
+
+  /* ---- market tape: leans with scroll velocity; can be paused ---- */
+  .tape-lean {
+    transform: skewX(calc(var(--lean, 0) * 1deg));
+  }
+  .tape[data-paused='true'] .marquee {
+    animation-play-state: paused;
+  }
+  .tape-pause {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    color: var(--muted-foreground);
+    background: var(--sidebar);
+    border-left: 1px solid var(--line);
+  }
+  .tape-pause:hover {
+    color: var(--lime);
+  }
+}
+
+/* settled frame: no spinning orbits, no waiting, and the tape scrolls by hand */
+@media (prefers-reduced-motion: reduce) {
+  .hero-orbit,
+  .hero-moon-in,
+  .hero-in,
+  .blip-ring {
+    animation: none;
+  }
+  .tape {
+    overflow-x: auto;
+  }
+  .tape-pause {
+    display: none;
+  }
+}

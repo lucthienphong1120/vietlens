@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.horsemoon.vn/canonical/labels.schema.json",
+  "title": "Canonical label enums",
+  "description": "Keys and Vietnamese labels from docs/10-analytics-methodology.md §1. Code uses keys; UI shows labels. x-labels is the source for codegen.",
+  "$defs": {
+    "sectorPhase": {
+      "type": "string",
+      "enum": [
+        "improving",
+        "leading",
+        "weakening",
+        "lagging"
+      ],
+      "x-labels": {
+        "improving": "Khởi sóng",
+        "leading": "Sóng mạnh",
+        "weakening": "Cuối sóng",
+        "lagging": "Ngoài sóng"
+      },
+      "x-tones": {
+        "improving": "gold",
+        "leading": "lime",
+        "weakening": "sky",
+        "lagging": "coral"
+      }
+    },
+    "sectorPhaseLabel": {
+      "type": "string",
+      "enum": [
+        "Khởi sóng",
+        "Sóng mạnh",
+        "Cuối sóng",
+        "Ngoài sóng"
+      ],
+      "description": "UI label of sectorPhase"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "early",
+        "entry",
+        "pullback",
+        "watch",
+        "out"
+      ],
+      "x-labels": {
+        "early": "Mua sớm",
+        "entry": "Chờ điểm mua",
+        "pullback": "Chờ nhịp chỉnh",
+        "watch": "Quan sát",
+        "out": "Đứng ngoài"
+      },
+      "x-tones": {
+        "early": "lime",
+        "entry": "mint",
+        "pullback": "gold",
+        "watch": "sky",
+        "out": "coral"
+      },
+      "x-ranks": {
+        "early": 5,
+        "entry": 4,
+        "pullback": 3,
+        "watch": 2,
+        "out": 1
+      }
+    },
+    "verdictLabel": {
+      "type": "string",
+      "enum": [
+        "Mua sớm",
+        "Chờ điểm mua",
+        "Chờ nhịp chỉnh",
+        "Quan sát",
+        "Đứng ngoài"
+      ],
+      "description": "UI label of verdict"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "base_early",
+        "near_pivot",
+        "breakout",
+        "extended",
+        "sideways",
+        "weakening",
+        "downtrend"
+      ],
+      "x-labels": {
+        "base_early": "Khởi sóng sớm",
+        "near_pivot": "Sát điểm mua",
+        "breakout": "Vừa breakout",
+        "extended": "Đã chạy xa",
+        "sideways": "Đi ngang",
+        "weakening": "Suy yếu",
+        "downtrend": "Xu hướng giảm"
+      },
+      "x-tones": {
+        "base_early": "gold",
+        "near_pivot": "mint",
+        "breakout": "lime",
+        "extended": "sky",
+        "sideways": "muted",
+        "weakening": "coral",
+        "downtrend": "coral"
+      }
+    },
+    "stageLabel": {
+      "type": "string",
+      "enum": [
+        "Khởi sóng sớm",
+        "Sát điểm mua",
+        "Vừa breakout",
+        "Đã chạy xa",
+        "Đi ngang",
+        "Suy yếu",
+        "Xu hướng giảm"
+      ],
+      "description": "UI label of stage"
+    },
+    "regime": {
+      "type": "string",
+      "enum": [
+        "confirmed_uptrend",
+        "uptrend_pressure",
+        "correction",
+        "downtrend"
+      ],
+      "x-labels": {
+        "confirmed_uptrend": "Uptrend xác nhận",
+        "uptrend_pressure": "Uptrend chịu áp lực",
+        "correction": "Điều chỉnh",
+        "downtrend": "Downtrend"
+      }
+    },
+    "regimeLabel": {
+      "type": "string",
+      "enum": [
+        "Uptrend xác nhận",
+        "Uptrend chịu áp lực",
+        "Điều chỉnh",
+        "Downtrend"
+      ],
+      "description": "UI label of regime"
+    },
+    "analyst": {
+      "type": "string",
+      "enum": [
+        "tech",
+        "fund",
+        "flow",
+        "macro",
+        "news",
+        "risk"
+      ],
+      "x-labels": {
+        "tech": "Kỹ thuật",
+        "fund": "Cơ bản & Định giá",
+        "flow": "Dòng tiền",
+        "macro": "Vĩ mô & Ngành",
+        "news": "Tin tức",
+        "risk": "Rủi ro"
+      }
+    },
+    "analystLabel": {
+      "type": "string",
+      "enum": [
+        "Kỹ thuật",
+        "Cơ bản & Định giá",
+        "Dòng tiền",
+        "Vĩ mô & Ngành",
+        "Tin tức",
+        "Rủi ro"
+      ],
+      "description": "UI label of analyst"
+    },
+    "flag": {
+      "type": "string",
+      "enum": [
+        "illiquid",
+        "restricted",
+        "failed_breakout",
+        "unconfirmed_breakout",
+        "short_history",
+        "partial_analysts"
+      ]
+    },
+    "exchange": {
+      "type": "string",
+      "enum": [
+        "HOSE",
+        "HNX",
+        "UPCOM"
+      ]
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "free",
+        "pro",
+        "max",
+        "team"
+      ]
+    }
+  }
+}

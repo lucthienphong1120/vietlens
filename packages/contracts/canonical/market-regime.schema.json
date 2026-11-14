@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.horsemoon.vn/canonical/market-regime.schema.json",
+  "title": "Market regime",
+  "description": "Output of the regime state machine (docs/10-analytics-methodology.md §8).",
+  "type": "object",
+  "required": [
+    "state",
+    "label",
+    "exposurePct",
+    "distributionDays",
+    "breadth"
+  ],
+  "properties": {
+    "state": {
+      "$ref": "labels.schema.json#/$defs/regime"
+    },
+    "label": {
+      "$ref": "labels.schema.json#/$defs/regimeLabel"
+    },
+    "exposurePct": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "multipleOf": 5
+    },
+    "distributionDays": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "breadth": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Share of liquid universe above MA50"
+    },
+    "rationale": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

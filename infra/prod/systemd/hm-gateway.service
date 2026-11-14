@@ -1,0 +1,16 @@
+[Unit]
+Description=Horsemoon Gateway API (:8081)
+After=network-online.target docker.service tailscaled.service
+Wants=network-online.target
+
+[Service]
+User=horsemoon
+EnvironmentFile=/opt/horsemoon/.env
+WorkingDirectory=/opt/horsemoon/app
+Environment=UV_PROJECT_ENVIRONMENT=/opt/horsemoon/app/.venv
+ExecStart=/bin/sh -c 'DATABASE_URL="$GATEWAY_DATABASE_URL" exec /opt/horsemoon/bin/api'
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

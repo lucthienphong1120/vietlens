@@ -1,0 +1,19 @@
+{
+  "name": "horsemoon-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.10.0",
+  "engines": {
+    "node": ">=22.13.0",
+    "pnpm": ">=11.10.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @horsemoon/web dev",
+    "build": "pnpm --filter @horsemoon/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @horsemoon/web test:e2e",
+    "verify": "pnpm --filter @horsemoon/web verify",
+    "contracts:check": "pnpm --filter @horsemoon/contracts check"
+  }
+}

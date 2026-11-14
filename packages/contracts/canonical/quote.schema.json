@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.horsemoon.vn/canonical/quote.schema.json",
+  "title": "Quote",
+  "description": "Canonical price-board snapshot. Prices in đồng, volume in shares, ts UTC (docs/03-data-gateway.md §1.1).",
+  "type": "object",
+  "required": [
+    "symbol",
+    "exchange",
+    "ts",
+    "last",
+    "ref",
+    "ceil",
+    "floor",
+    "volume"
+  ],
+  "$defs": {
+    "level": {
+      "type": "object",
+      "required": [
+        "price",
+        "volume"
+      ],
+      "properties": {
+        "price": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "đồng (VND), not thousands"
+        },
+        "volume": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "properties": {
+    "symbol": {
+      "$ref": "symbol.schema.json#/$defs/code"
+    },
+    "exchange": {
+      "$ref": "labels.schema.json#/$defs/exchange"
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "đồng (VND), not thousands"
+    },
+    "ref": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "đồng (VND), not thousands"
+    },
+    "ceil": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "đồng (VND), not thousands"
+    },
+    "floor": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "đồng (VND), not thousands"
+    },
+    "volume": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Cumulative session volume, shares"
+    },
+    "bids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/level"
+      },
+      "maxItems": 10
+    },
+    "asks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/level"
+      },
+      "maxItems": 10
+    },
+    "foreignBuy": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "foreignSell": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

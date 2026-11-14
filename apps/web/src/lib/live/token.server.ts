@@ -1,0 +1,34 @@
+import { createHmac } from 'node:crypto'
+import type { Tier } from '../domain'
+
+const MIN_SECRET_LEN = 32
+const b64 = (s: string | Buffer) => Buffer.from(s).toString('base64url')
+
+/**
+ * Short-lived token for the gateway WS hub: same HS256 scheme as the internal
+ * token (server/tier.server.ts) but `aud: hm-ws`, 60 s, and no user — the hub
+ * needs only the tier. The gateway rejects it on /internal/* and vice versa.
+ */
+export function mintLiveToken(
+  p: { tier: Tier },
+  nowMs = Date.now(),
+  secret = process.env.HM_INTERNAL_SECRET ?? '',
+  ttlSeconds = 60,
+): string {
+  if (Buffer.byteLength(secret) < MIN_SECRET_LEN)
+    throw new Error(`HM_INTERNAL_SECRET must be at least ${MIN_SECRET_LEN} bytes`)
+  const iat = Math.floor(nowMs / 1000)
+  const header = b64('{"alg":"HS256","typ":"JWT"}')
+  const payload = b64(
+    JSON.stringify({
+      iss: 'hm-web',
+      aud: 'hm-ws',
+      sub: '',
+      tier: p.tier,
+      iat,
+      exp: iat + ttlSeconds,
+    }),
+  )
+  const sig = createHmac('sha256', secret).update(`${header}.${payload}`).digest()
+  return `${header}.${payload}.${b64(sig)}`
+}

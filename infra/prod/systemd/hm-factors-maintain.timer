@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly factor maintenance (Sunday 09:00 Asia/Ho_Chi_Minh)
+
+[Timer]
+OnCalendar=Sun *-*-* 09:00:00 Asia/Ho_Chi_Minh
+Persistent=true
+
+[Install]
+WantedBy=timers.target

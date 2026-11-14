@@ -1,0 +1,227 @@
+package alerter
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+// PGStore reads rules and market facts and writes deliveries as the hm_alerter role.
+type PGStore struct{ pool *pgxpool.Pool }
+
+func NewPGStore(ctx context.Context, url string) (*PGStore, error) {
+	pool, err := pgxpool.New(ctx, url)
+	if err != nil {
+		return nil, fmt.Errorf("alerter: connect: %w", err)
+	}
+	if err := pool.Ping(ctx); err != nil {
+		pool.Close()
+		return nil, fmt.Errorf("alerter: ping: %w", err)
+	}
+	return &PGStore{pool: pool}, nil
+}
+
+func (s *PGStore) Close() { s.pool.Close() }
+
+func (s *PGStore) DueRules(ctx context.Context) ([]RuleCtx, error) {
+	rows, err := s.pool.Query(ctx, `
+SELECT r.id, r.owner_id, r.kind, r.target, r.value::float8, r.channels, r.once, r.fired, r.fired_at, r.created_at,
+       u.email, u.name, COALESCE(p.quiet_from, ''), COALESCE(p.quiet_to, '')
+FROM app.alert_rules r
+JOIN app.users u ON u.id = r.owner_id
+LEFT JOIN app.notify_prefs p ON p.owner_id = r.owner_id
+WHERE r.enabled AND (NOT r.fired OR NOT r.once)`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []RuleCtx
+	for rows.Next() {
+		var rc RuleCtx
+		if err := rows.Scan(&rc.ID, &rc.OwnerID, &rc.Kind, &rc.Target, &rc.Value, &rc.Channels, &rc.Once, &rc.Fired,
+			&rc.FiredAt, &rc.CreatedAt, &rc.Email, &rc.Name, &rc.Prefs.QuietFrom, &rc.Prefs.QuietTo); err != nil {
+			return nil, err
+		}
+		out = append(out, rc)
+	}
+	return out, rows.Err()
+}
+
+func (s *PGStore) Facts(ctx context.Context, r Rule) (Facts, error) {
+	switch r.Kind {
+	case "above", "below":
+		return s.priceFacts(ctx, r.Target)
+	case "vol":
+		return s.volFacts(ctx, r.Target)
+	case "score":
+		var f Facts
+		err := s.pool.QueryRow(ctx, `SELECT convergence::float8 FROM mkt.scores_daily
+			WHERE symbol=$1 AND convergence IS NOT NULL ORDER BY d DESC LIMIT 1`, r.Target).Scan(&f.Convergence)
+		return f, noRows(err)
+	case "phase":
+		return s.phaseFacts(ctx, r.Target)
+	case "news":
+		return s.newsFacts(ctx, r.Target)
+	}
+	return Facts{}, nil
+}
+
+func noRows(err error) error {
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	return err
+}
+
+// lastDaily returns the newest daily close (nghìn đồng) and its date, if any.
+func (s *PGStore) lastDaily(ctx context.Context, symbol string) (c float64, d time.Time, ok bool, err error) {
+	err = s.pool.QueryRow(ctx, `SELECT c::float8/1000, d FROM mkt.ohlcv_daily WHERE symbol=$1 ORDER BY d DESC LIMIT 1`, symbol).Scan(&c, &d)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, d, false, nil
+	}
+	return c, d, err == nil, err
+}
+
+func (s *PGStore) priceFacts(ctx context.Context, symbol string) (Facts, error) {
+	var f Facts
+	close, day, hasDaily, err := s.lastDaily(ctx, symbol)
+	if err != nil {
+		return f, err
+	}
+	var last float64
+	var ts time.Time
+	err = s.pool.QueryRow(ctx, `SELECT last::float8/1000, ts FROM mkt.quotes_snapshot WHERE symbol=$1`, symbol).Scan(&last, &ts)
+	hasSnap := err == nil
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return f, err
+	}
+	// ts is compared by its Vietnam calendar date against the bar's DATE.
+	y, m, d := ts.In(vn).Date()
+	snapDay := time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+	switch {
+	case hasSnap && (!hasDaily || snapDay.After(day)):
+		f.Price = &last
+	case hasDaily:
+		f.Price = &close
+	}
+	return f, nil
+}
+
+func (s *PGStore) volFacts(ctx context.Context, symbol string) (Facts, error) {
+	var f Facts
+	var ratio *float64
+	err := s.pool.QueryRow(ctx, `
+SELECT q.total_v::float8 / NULLIF(a.avg_v, 0)
+FROM mkt.quotes_snapshot q,
+     LATERAL (SELECT avg(v)::float8 AS avg_v FROM (
+         SELECT v FROM mkt.ohlcv_daily WHERE symbol=$1 ORDER BY d DESC LIMIT 20) x) a
+WHERE q.symbol=$1 AND (q.ts AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date`, symbol).Scan(&ratio)
+	if err := noRows(err); err != nil {
+		return f, err
+	}
+	if ratio == nil {
+		err = s.pool.QueryRow(ctx, `SELECT vol_x::float8 FROM mkt.scores_daily
+			WHERE symbol=$1 AND vol_x IS NOT NULL ORDER BY d DESC LIMIT 1`, symbol).Scan(&ratio)
+		if err := noRows(err); err != nil {
+			return f, err
+		}
+	}
+	f.VolRatio = ratio
+	return f, nil
+}
+
+func (s *PGStore) phaseFacts(ctx context.Context, slug string) (Facts, error) {
+	var f Facts
+	rows, err := s.pool.Query(ctx, `SELECT w.phase, w.d FROM mkt.sector_waves w
+		JOIN mkt.sectors s ON s.code = w.sector_code WHERE s.slug=$1 ORDER BY w.d DESC LIMIT 2`, slug)
+	if err != nil {
+		return f, err
+	}
+	defer rows.Close()
+	var phases []string
+	for rows.Next() {
+		var p string
+		var d time.Time
+		if err := rows.Scan(&p, &d); err != nil {
+			return f, err
+		}
+		if len(phases) == 0 {
+			f.PhaseDate = d
+		}
+		phases = append(phases, p)
+	}
+	if len(phases) > 0 {
+		f.Phase = phases[0]
+	}
+	if len(phases) > 1 {
+		f.PrevPhase = phases[1]
+	}
+	return f, rows.Err()
+}
+
+func (s *PGStore) newsFacts(ctx context.Context, symbol string) (Facts, error) {
+	var f Facts
+	rows, err := s.pool.Query(ctx, `SELECT n.title, n.published_at, COALESCE(n.impact, 0)
+		FROM mkt.news n JOIN mkt.news_symbols ns ON ns.news_id = n.id
+		WHERE ns.symbol=$1 AND n.published_at > now() - interval '7 days'
+		ORDER BY n.published_at DESC`, symbol)
+	if err != nil {
+		return f, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var n NewsItem
+		if err := rows.Scan(&n.Title, &n.PublishedAt, &n.Impact); err != nil {
+			return f, err
+		}
+		f.News = append(f.News, n)
+	}
+	return f, rows.Err()
+}
+
+func (s *PGStore) InsertDelivery(ctx context.Context, d Delivery) (int64, error) {
+	var id int64
+	err := s.pool.QueryRow(ctx, `INSERT INTO app.alert_deliveries (rule_id, owner_id, channel, status, title, body, error)
+		VALUES ($1, $2, $3, $4, $5, $6, NULLIF($7, '')) RETURNING id`,
+		d.RuleID, d.OwnerID, d.Channel, d.Status, d.Title, d.Body, d.Error).Scan(&id)
+	return id, err
+}
+
+// MarkFired records the fire time; only once-rules are flagged fired (repeating rules re-arm daily).
+func (s *PGStore) MarkFired(ctx context.Context, ruleID string, at time.Time) error {
+	_, err := s.pool.Exec(ctx, `UPDATE app.alert_rules SET fired = once, fired_at = $2, updated_at = now() WHERE id = $1`, ruleID, at)
+	return err
+}
+
+func (s *PGStore) QueuedEmails(ctx context.Context) ([]Queued, error) {
+	rows, err := s.pool.Query(ctx, `
+SELECT d.id, COALESCE(d.rule_id, ''), d.owner_id, d.channel, d.status, d.title, d.body, COALESCE(d.error, ''),
+       u.email, COALESCE(p.quiet_from, ''), COALESCE(p.quiet_to, '')
+FROM app.alert_deliveries d
+JOIN app.users u ON u.id = d.owner_id
+LEFT JOIN app.notify_prefs p ON p.owner_id = d.owner_id
+WHERE d.status = 'queued' AND d.channel = 'email' ORDER BY d.id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Queued
+	for rows.Next() {
+		var q Queued
+		if err := rows.Scan(&q.ID, &q.RuleID, &q.OwnerID, &q.Channel, &q.Status, &q.Title, &q.Body, &q.Error,
+			&q.Email, &q.Prefs.QuietFrom, &q.Prefs.QuietTo); err != nil {
+			return nil, err
+		}
+		out = append(out, q)
+	}
+	return out, rows.Err()
+}
+
+func (s *PGStore) SetStatus(ctx context.Context, id int64, status, errText string) error {
+	_, err := s.pool.Exec(ctx, `UPDATE app.alert_deliveries SET status=$2, error=NULLIF($3, '') WHERE id=$1`, id, status, errText)
+	return err
+}

@@ -1,0 +1,514 @@
+/* Landing · manifesto stat wall, features, personas, finale, footer. */
+@property --lift {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer components {
+  /* ---- manifesto stat wall: a flat grid on small screens, a concave arc from 1024px ---- */
+  .arc {
+    margin-top: 56px;
+    transition: --q 1.7s var(--ease-out);
+  }
+  .arc-ring {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .arc-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 16px 16px 18px;
+    transition:
+      border-color 0.35s var(--ease-out),
+      --lift 0.45s var(--ease-out);
+  }
+  .arc-card:hover {
+    --lift: 34px;
+    border-color: rgba(var(--lime-rgb), 0.4);
+  }
+  .arc-fig {
+    aspect-ratio: 240 / 116;
+  }
+  .arc-svg,
+  .arc-dots {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .arc-axis {
+    fill: none;
+    stroke: rgba(var(--hl), 0.14);
+    stroke-width: 1;
+  }
+  .arc-axis-miss {
+    stroke-dasharray: 2 3;
+  }
+  .arc-line {
+    fill: none;
+    stroke: var(--lime);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .arc-zero {
+    stroke-width: 2.2;
+  }
+  .arc-blob {
+    fill: rgba(var(--lime-rgb), 0.16);
+    stroke: var(--lime);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .arc-node {
+    fill: var(--lime);
+  }
+  .arc-num {
+    margin-top: 16px;
+    font-size: clamp(38px, 10vw, 64px);
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+    color: var(--lime);
+  }
+  .arc-label {
+    margin-top: 10px;
+    max-width: 24ch;
+    font-size: 14.5px;
+    line-height: 1.35;
+  }
+  .arc-note {
+    margin-top: auto;
+    padding-top: 12px;
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+  @media (min-width: 1024px) {
+    .arc {
+      --w: min(296px, calc((100vw - 150px) / 4.25));
+      --gap: 18px;
+      --step: 17deg;
+      /* cards one step apart on a cylinder: radius = arc length / angle (17deg = 0.2967 rad) */
+      --R: calc((var(--w) + var(--gap)) / 0.2967);
+      /* the wall fans open while it enters the viewport */
+      --open: clamp(0, calc((var(--p) - 0.08) / 0.24), 1);
+      height: clamp(330px, 30vw, 404px);
+      margin-top: 84px;
+      perspective: 1500px;
+      perspective-origin: 50% 34%;
+    }
+    .arc-ring {
+      display: block;
+      position: relative;
+      height: 100%;
+      transform-style: preserve-3d;
+      transform: rotateX(calc(var(--ty, 0) * -3deg))
+        rotateY(calc(var(--tx, 0) * 5deg + (0.5 - var(--p)) * 12deg));
+    }
+    .arc-card {
+      --ang: calc((var(--k) - (var(--n) - 1) / 2) * var(--step) * var(--open));
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: var(--w);
+      height: 100%;
+      margin-left: calc(var(--w) / -2);
+      padding: 22px 22px 24px;
+      box-shadow: 0 34px 60px -38px rgb(0 0 0 / 0.45);
+      /* on the cylinder whose axis stands R in front of the wall: outer cards come forward */
+      transform: translateZ(var(--R)) rotateY(calc(var(--ang) * -1))
+        translateZ(calc(var(--lift) - var(--R)));
+      backface-visibility: hidden;
+    }
+    .arc-num {
+      font-size: clamp(56px, 6.2vw, 92px);
+    }
+  }
+
+  /* ---- features: tiles with a light that follows the pointer ---- */
+  .spot {
+    transition: border-color 0.35s var(--ease-out);
+  }
+  .spot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 0%),
+      rgba(var(--lime-rgb), 0.1),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.35s var(--ease-out);
+  }
+  .spot:hover {
+    border-color: rgba(var(--lime-rgb), 0.35);
+  }
+  .spot:hover::after {
+    opacity: 1;
+  }
+  .spot.in .casc {
+    transition:
+      opacity 0.5s var(--ease-out),
+      transform 0.5s var(--ease-out);
+    transition-delay: calc(var(--i) * 70ms + 120ms);
+  }
+  .spot .ft-meter {
+    transform-origin: left;
+  }
+  .spot.in .ft-meter {
+    transition: transform 0.9s var(--ease-out);
+  }
+  .spot.in .alr {
+    transition:
+      opacity 0.6s var(--ease-out),
+      transform 0.6s var(--ease-out);
+    transition-delay: calc(var(--i) * 140ms + 150ms);
+  }
+
+  /* ---- 3D lean of a panel toward a fine pointer (--tx / --ty from useTilt). After the base
+     .spot rule: both set `transition`, and the later one wins. ---- */
+  @media (hover: hover) and (pointer: fine) {
+    .spot {
+      transition:
+        border-color 0.35s var(--ease-out),
+        transform 0.6s var(--ease-out);
+    }
+    .spot:hover {
+      transition: border-color 0.35s var(--ease-out);
+      transform: perspective(1500px) rotateX(calc(var(--ty, 0) * -2.2deg))
+        rotateY(calc(var(--tx, 0) * 2.2deg));
+    }
+    /* the regime tile keeps depth: its dial and index figure stand off the panel while it leans */
+    .spot,
+    .spot > div,
+    .rg {
+      transform-style: preserve-3d;
+    }
+    .rg-dial,
+    .rg-index {
+      transition: transform 0.6s var(--ease-out);
+    }
+    .spot:hover .rg-dial {
+      transform: translateZ(44px);
+    }
+    .spot:hover .rg-index {
+      transform: translateZ(24px);
+    }
+  }
+
+  /* ---- regime strip: dial, index figure ---- */
+  .dial {
+    width: min(100%, 300px);
+  }
+  .dial svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .dial-tick {
+    stroke: rgba(var(--hl), 0.22);
+    stroke-width: 1;
+  }
+  .dial-zone {
+    fill: none;
+    stroke-width: 9;
+    opacity: 0.22;
+  }
+  .dial-zone[data-on] {
+    stroke-width: 13;
+    opacity: 1;
+  }
+  .dial-needle {
+    fill: var(--foreground);
+    transform-box: view-box;
+    transform-origin: 120px 118px;
+    transform: rotate(var(--ang));
+  }
+  .dial-needle circle:not(.dial-pin) {
+    fill: currentColor;
+  }
+  .dial-pin {
+    fill: var(--panel);
+  }
+  /* the needle swings in from the left stop with a little overshoot */
+  .spot.in .dial-needle {
+    transition: transform 1.5s cubic-bezier(0.3, 1.45, 0.5, 1) 0.25s;
+  }
+  .rg-value {
+    font-size: clamp(44px, 5.4vw, 76px);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- personas: a tab bar and three cards in a coverflow ---- */
+  .ps-bar {
+    transform: translateX(calc(var(--sel) * 100%));
+    transition: transform 0.45s var(--ease-out);
+  }
+  .ps-stage {
+    margin-top: 12px;
+  }
+  .ps-card {
+    outline-offset: 4px;
+  }
+  .ps-card:not([data-pos='0']) {
+    display: none;
+  }
+  .ps-card-in {
+    display: grid;
+    gap: 28px;
+    height: 100%;
+    padding: 24px;
+  }
+  .ps-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ps-stat {
+    font-size: clamp(64px, 9vw, 128px);
+    line-height: 0.86;
+    letter-spacing: -0.06em;
+    color: var(--lime);
+    white-space: nowrap;
+  }
+  /* a range needs more room than a single number */
+  .ps-stat[data-long] {
+    font-size: clamp(44px, 5.6vw, 80px);
+    letter-spacing: -0.05em;
+  }
+  .ps-unit {
+    max-width: 22ch;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--muted-foreground);
+  }
+  @media (min-width: 640px) {
+    .ps-card-in {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: end;
+      gap: 40px;
+      padding: 40px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .ps-stage {
+      --cw: min(700px, 58%);
+      position: relative;
+      height: 380px;
+      margin-top: 36px;
+      perspective: 1700px;
+      perspective-origin: 50% 40%;
+    }
+    .ps-card,
+    .ps-card:not([data-pos='0']) {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: var(--cw);
+      height: 100%;
+      margin-left: calc(var(--cw) / -2);
+      z-index: calc(2 - var(--abs));
+      /* the side cards stand back, turned toward the centre */
+      transform: translateX(calc(var(--pos) * 66%)) translateZ(calc(var(--abs) * -300px))
+        rotateY(calc(var(--pos) * -38deg));
+      transition:
+        transform 0.85s cubic-bezier(0.2, 0.9, 0.2, 1),
+        opacity 0.5s var(--ease-out);
+    }
+    .ps-card:not([data-pos='0']) {
+      opacity: 0.58;
+      cursor: pointer;
+    }
+    .ps-card:not([data-pos='0']):hover {
+      opacity: 0.85;
+    }
+    /* the front card leans to the pointer over the stage */
+    .ps-card[data-pos='0'] .ps-card-in {
+      transform: rotateX(calc(var(--ty, 0) * -2.5deg)) rotateY(calc(var(--tx, 0) * 4deg));
+    }
+    .ps-card-in {
+      padding: 44px;
+      box-shadow: 0 40px 70px -44px rgb(0 0 0 / 0.5);
+    }
+  }
+
+  /* ---- finale: always an ink stage, so brand values instead of theme tokens ---- */
+  .finale {
+    --paper: 239, 245, 233;
+    /* --lime-fill is a neutral that turns near-black in the light theme; the mark needs brand lime */
+    --brand-lime: #d4f45a;
+    --moon-lit: var(--brand-lime);
+    /* the CTA button: lime with ink text in both themes */
+    --primary: var(--brand-lime);
+    --primary-foreground: #07110d;
+    --moon-shade: rgba(var(--paper), 0.07);
+    --moon-line: rgba(var(--paper), 0.34);
+    position: relative;
+    overflow: hidden;
+    min-height: min(720px, 88vh);
+    padding: 2rem;
+    display: flex;
+    align-items: flex-end;
+    background: #0a0a0a;
+    color: rgb(var(--paper));
+    border: 1px solid rgba(var(--paper), 0.14);
+  }
+  @media (min-width: 640px) {
+    .finale {
+      padding: 3.5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .finale {
+      padding: 5rem;
+    }
+  }
+  .finale :focus-visible {
+    outline-color: var(--brand-lime);
+  }
+  .finale ::selection {
+    background: rgba(212, 244, 90, 0.35);
+    color: rgb(var(--paper));
+  }
+  .finale-body {
+    position: relative;
+    z-index: 1;
+    max-width: 620px;
+    padding-top: clamp(170px, 38vw, 300px);
+  }
+  @media (min-width: 1024px) {
+    .finale-body {
+      padding-top: 0;
+    }
+  }
+  .finale-sub {
+    color: rgba(var(--paper), 0.82);
+  }
+  .finale-note {
+    color: rgba(var(--paper), 0.7);
+  }
+  /* the line the hero's tides settled into, returning along the stage floor */
+  .finale-tide {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--brand-lime);
+    transform: scaleX(var(--p));
+    transform-origin: left;
+  }
+  .finale-moon-pos {
+    position: absolute;
+    top: -36px;
+    right: -40px;
+    width: clamp(220px, 36vw, 520px);
+    aspect-ratio: 1;
+  }
+  @media (min-width: 1024px) {
+    .finale-moon-pos {
+      top: 50%;
+      right: 6%;
+      margin-top: calc(clamp(220px, 36vw, 520px) / -2);
+    }
+  }
+  .finale-moon {
+    position: absolute;
+    inset: 0;
+    transform: translateY(calc((1 - var(--p)) * 14%));
+  }
+  .finale-ring {
+    position: absolute;
+    border: 1px solid rgba(var(--paper), 0.14);
+    transform: scale(calc(0.94 + 0.06 * var(--p)));
+  }
+
+  /* ---- footer ---- */
+  .ft-mark {
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: clamp(56px, 16.4vw, 236px);
+    height: 0.7em;
+    padding-top: 0.04em;
+    margin-left: -0.04em;
+  }
+  .ft-mark-in {
+    line-height: 0.8;
+    letter-spacing: -0.07em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(var(--hl), 0.22);
+    transform: translateX(calc((0.5 - var(--p)) * 4%));
+  }
+  .ft-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-size: 13px;
+    color: var(--muted-foreground);
+    transition: color 0.15s;
+  }
+  a.ft-link:hover {
+    color: var(--lime);
+  }
+}
+
+/* start states that wait for the tile to scroll into view; without JS everything is just there */
+@media (scripting: enabled) {
+  @layer components {
+    .spot:not(.in) .casc {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .spot:not(.in) .ft-meter {
+      transform: scaleX(0);
+    }
+    .spot:not(.in) .alr {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+    .spot:not(.in) .dial-needle {
+      transform: rotate(-90deg);
+    }
+    /* the figures of the stat wall draw themselves once it is in view */
+    .arc:not(.in) {
+      --q: 0;
+    }
+  }
+}
+
+/* settled frames: nothing may stay hidden */
+@media (prefers-reduced-motion: reduce) {
+  .spot .casc,
+  .spot .alr {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .spot .ft-meter {
+    transform: none !important;
+  }
+  .spot .dial-needle {
+    transform: rotate(var(--ang)) !important;
+    transition: none !important;
+  }
+  .arc {
+    --q: 1 !important;
+    transition: none;
+  }
+  .arc-ring,
+  .ps-card-in {
+    transform: none !important;
+  }
+  .arc-card {
+    --open: 1;
+  }
+  .ps-card {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,697 @@
+{
+ "asOf": "2026-11-05T08:00:00Z",
+ "source": "snapshot",
+ "stocks": [
+  {
+   "symbol": "SSI",
+   "name": "Chứng khoán SSI",
+   "exchange": "HOSE",
+   "sector": "Chứng khoán",
+   "phase": "Sóng mạnh",
+   "price": 34.85,
+   "change": 4.18,
+   "scores": [
+    88,
+    75,
+    100,
+    80,
+    100,
+    95
+   ],
+   "stage": "Vừa breakout",
+   "convergence": 90,
+   "verdict": "Mua sớm",
+   "vn30": true,
+   "earlyScore": 91,
+   "pivot": 5,
+   "relativeVolume": 1.81,
+   "rs": [
+    81,
+    73
+   ],
+   "lead": {
+    "title": "Mua sớm: tín hiệu hội tụ và điểm vào đang mở.",
+    "points": [
+     "6 chuyên viên tích cực, 0 trung lập, 0 tiêu cực. Điểm hội tụ 90/100.",
+     "Luận điểm mạnh nhất đến từ dòng tiền: Dòng tiền lớn đang gom hàng.",
+     "Công ty chứng khoán đầu ngành vượt nền 3 tháng với khối lượng tăng mạnh, khối ngoại mua ròng nhiều nhất nhóm.",
+     "Mua trong vùng tối đa 5% trên đỉnh nền. Bỏ qua nếu giá đóng cửa quay lại dưới pivot.",
+     "Luận điểm sai nếu giá đóng cửa dưới 32.20 với khối lượng lớn."
+    ],
+    "conflict": ""
+   },
+   "plan": [
+    {
+     "label": "Vùng mua",
+     "value": "33.20 – 34.85"
+    },
+    {
+     "label": "Dừng lỗ",
+     "value": "32.20-7.6%"
+    },
+    {
+     "label": "Mục tiêu 1",
+     "value": "41.45+18.9%"
+    },
+    {
+     "label": "Mục tiêu 2",
+     "value": "45.45+30.4%"
+    },
+    {
+     "label": "Tỷ lệ R:R",
+     "value": "1 : 2.49"
+    },
+    {
+     "label": "Tỷ trọng gợi ý",
+     "value": "13% vốn"
+    }
+   ],
+   "guidance": "Mua trong vùng tối đa 5% trên đỉnh nền. Bỏ qua nếu giá đóng cửa quay lại dưới pivot.",
+   "analysts": [
+    {
+     "title": "Chuyên viên Phân tích Kỹ thuật Định lượng",
+     "role": "Quantitative Technical Investment Analyst",
+     "score": 88,
+     "summary": "Vượt đỉnh nền +5.0% với khối lượng 1.81 lần trung bình.",
+     "points": [
+      "Giá 34.85 nằm trên MA20 (32.86) và trên MA50 (32.38); MA50 trên MA200.",
+      "RSI14 83.6: vùng quá mua, dễ rung lắc ngắn hạn.",
+      "MACD nằm trên đường tín hiệu, histogram đang mở rộng.",
+      "Khối lượng phiên gần nhất gấp 1.81 lần trung bình 20 phiên, xác nhận lực cầu.",
+      "Nền giá sâu 5.3% với đỉnh nền (pivot) tại 33.20."
+     ]
+    },
+    {
+     "title": "Chuyên viên Phân tích Cơ bản và Định giá",
+     "role": "Fundamental and Valuation Analyst",
+     "score": 75,
+     "summary": "Tăng trưởng mạnh với mức định giá còn hợp lý.",
+     "points": [
+      "EPS tăng 31.5% so với cùng kỳ, doanh thu tăng 24.2%.",
+      "ROE 12.3%: hiệu quả vốn trung bình.",
+      "P/E 18.6 so với trung vị ngành 18.6: chiết khấu 0%.",
+      "PEG 0.59: tăng trưởng chưa được định giá đầy đủ."
+     ]
+    },
+    {
+     "title": "Chuyên viên Phân tích Dòng tiền",
+     "role": "Money Flow Analyst",
+     "score": 100,
+     "summary": "Dòng tiền lớn đang gom hàng.",
+     "points": [
+      "Khối ngoại mua ròng 312 tỷ đồng trong 5 phiên, tương đương 8.4% giá trị giao dịch.",
+      "Tự doanh mua ròng 64 tỷ đồng trong 5 phiên.",
+      "Tỷ lệ khối lượng phiên tăng trên phiên giảm (20 phiên) đạt 2.58: dấu chân gom hàng.",
+      "Phiên gần nhất tăng 4.18% với khối lượng 1.81 lần trung bình."
+     ]
+    },
+    {
+     "title": "Chiến lược gia Vĩ mô và Ngành",
+     "role": "Macro and Sector Strategist",
+     "score": 80,
+     "summary": "Ngành đang dẫn dắt dòng tiền, bối cảnh thị trường ủng hộ.",
+     "points": [
+      "Ngành đang ở pha Sóng mạnh (Dẫn dắt) với sức mạnh sóng 94/100.",
+      "RS 81 so với trung bình ngành 85: yếu hơn 4 điểm.",
+      "Bối cảnh thị trường Risk-on: Bối cảnh ủng hộ mở vị thế mới.",
+      "Thanh khoản trên 18,000 tỷ đồng mỗi phiên và dòng vốn ngoại quay lại."
+     ]
+    },
+    {
+     "title": "Chuyên viên Tin tức và Tâm lý",
+     "role": "News and Sentiment Analyst",
+     "score": 100,
+     "summary": "Dòng tin tích cực, câu chuyện quanh cổ phiếu đang nóng lên.",
+     "points": [
+      "3 tin tích cực, 0 tin tiêu cực nhắc trực tiếp tới mã trong 10 ngày gần nhất của dòng tin.",
+      "Khối ngoại mua ròng phiên thứ ba liên tiếp, tập trung vào chứng khoán và công nghệ",
+      "Nhóm chứng khoán vượt nền với thanh khoản gần gấp đôi bình quân"
+     ]
+    },
+    {
+     "title": "Chuyên viên Quản trị Rủi ro",
+     "role": "Risk Manager",
+     "score": 95,
+     "summary": "Rủi ro kiểm soát được, tỷ lệ lợi nhuận trên rủi ro hấp dẫn.",
+     "points": [
+      "Vùng mua 33.20 – 34.85, dừng lỗ 32.20 (-7.6%).",
+      "Mục tiêu 1 tại 41.45 (+18.9%), mục tiêu 2 tại 45.45. Tỷ lệ R:R 1 : 2.49.",
+      "ATR14 bằng 1.1% giá: biến động thấp.",
+      "Giá trị giao dịch bình quân 742 tỷ đồng mỗi phiên, dễ ra vào vị thế.",
+      "Rủi ro 1% vốn mỗi lệnh: tỷ trọng tối đa gợi ý 13% danh mục."
+     ]
+    }
+   ],
+   "details": [
+    {
+     "title": "Xu hướng tăng",
+     "eyebrow": "Market structure",
+     "metrics": [
+      {
+       "label": "MA20",
+       "value": "32.86+6.1%"
+      },
+      {
+       "label": "MA50",
+       "value": "32.38+7.6%"
+      },
+      {
+       "label": "MA200",
+       "value": "28.89+20.6%"
+      }
+     ],
+     "paragraphs": [],
+     "points": []
+    },
+    {
+     "title": "Thoái lui 2.3%",
+     "eyebrow": "Fibonacci 120 phiên",
+     "metrics": [],
+     "paragraphs": [
+      "Đo từ đáy lên đỉnh gần nhất. Đỉnh 34.98, đáy 29.35."
+     ],
+     "points": [
+      "23.6%33.65",
+      "38.2%32.83",
+      "50.0%32.17",
+      "61.8%31.50",
+      "78.6%30.55"
+     ]
+    },
+    {
+     "title": "Định giá và tăng trưởng",
+     "eyebrow": "Cơ bản",
+     "metrics": [
+      {
+       "label": "P/ETrung vị ngành 18.6",
+       "value": "18.6"
+      },
+      {
+       "label": "P/B",
+       "value": "2.2"
+      },
+      {
+       "label": "ROE",
+       "value": "12.3%"
+      },
+      {
+       "label": "EPS so với cùng kỳ",
+       "value": "+31.5%"
+      },
+      {
+       "label": "Doanh thu so với cùng kỳ",
+       "value": "+24.2%"
+      },
+      {
+       "label": "Tỷ suất cổ tức",
+       "value": "2.9%"
+      },
+      {
+       "label": "Vốn hóa",
+       "value": "68,600 tỷ"
+      },
+      {
+       "label": "Giá trị giao dịch TB",
+       "value": "742 tỷ / phiên"
+      }
+     ],
+     "paragraphs": [],
+     "points": []
+    },
+    {
+     "title": "Động lực và rủi ro",
+     "eyebrow": "Câu chuyện đầu tư",
+     "metrics": [],
+     "paragraphs": [
+      "Thanh khoản thị trường tăng và dòng vốn ngoại quay lại.",
+      "Thanh khoản giảm nhanh khi thị trường điều chỉnh.",
+      "Hưởng lợi trực tiếp khi thanh khoản thị trường mở rộng; nhiều mã vừa vượt nền giá 3 tháng."
+     ],
+     "points": []
+    }
+   ],
+   "volume": "38.5M"
+  },
+  {
+   "symbol": "HPG",
+   "name": "Hòa Phát",
+   "exchange": "HOSE",
+   "sector": "Thép và Vật liệu",
+   "phase": "Khởi sóng",
+   "price": 27.35,
+   "change": 2.82,
+   "scores": [
+    82,
+    75,
+    88,
+    85,
+    100,
+    95
+   ],
+   "stage": "Khởi sóng sớm",
+   "convergence": 86,
+   "verdict": "Mua sớm",
+   "vn30": true,
+   "earlyScore": 87,
+   "pivot": 2.4,
+   "relativeVolume": 1.39,
+   "rs": [
+    29,
+    81
+   ],
+   "lead": {
+    "title": "Mua sớm: tín hiệu hội tụ và điểm vào đang mở.",
+    "points": [
+     "6 chuyên viên tích cực, 0 trung lập, 0 tiêu cực. Điểm hội tụ 86/100.",
+     "Luận điểm mạnh nhất đến từ tin tức và tâm lý: Dòng tin tích cực, câu chuyện quanh cổ phiếu đang nóng lên.",
+     "Giá thép phục hồi và công suất mới đi vào vận hành; cổ phiếu lấy lại MA50 với khối lượng tăng, tín hiệu khởi sóng sớm.",
+     "Mua thăm dò khoảng 30% vị thế, gia tăng khi giá giữ vững MA50 sau nhịp chỉnh đầu tiên.",
+     "Luận điểm sai nếu giá đóng cửa dưới 24.90 với khối lượng lớn."
+    ],
+    "conflict": ""
+   },
+   "plan": [
+    {
+     "label": "Vùng mua",
+     "value": "26.20 – 27.50"
+    },
+    {
+     "label": "Dừng lỗ",
+     "value": "24.90-9.0%"
+    },
+    {
+     "label": "Mục tiêu 1",
+     "value": "34.70+26.9%"
+    },
+    {
+     "label": "Mục tiêu 2",
+     "value": "38.35+40.2%"
+    },
+    {
+     "label": "Tỷ lệ R:R",
+     "value": "1 : 3.00"
+    },
+    {
+     "label": "Tỷ trọng gợi ý",
+     "value": "11% vốn"
+    }
+   ],
+   "guidance": "Mua thăm dò khoảng 30% vị thế, gia tăng khi giá giữ vững MA50 sau nhịp chỉnh đầu tiên.",
+   "analysts": [
+    {
+     "title": "Chuyên viên Phân tích Kỹ thuật Định lượng",
+     "role": "Quantitative Technical Investment Analyst",
+     "score": 82,
+     "summary": "Lấy lại MA50 sau xu hướng giảm, đáy sau cao hơn đáy trước.",
+     "points": [
+      "Giá 27.35 nằm trên MA20 (26.09) và trên MA50 (24.67); MA50 dưới MA200.",
+      "RSI14 66.9: động lượng tích cực, chưa quá mua.",
+      "MACD nằm trên đường tín hiệu, histogram đang mở rộng.",
+      "Khối lượng ở mức 1.39 lần trung bình, chưa có tín hiệu đặc biệt.",
+      "Giá đã bật 24.1% từ đáy 60 phiên và đứng trên MA50."
+     ]
+    },
+    {
+     "title": "Chuyên viên Phân tích Cơ bản và Định giá",
+     "role": "Fundamental and Valuation Analyst",
+     "score": 75,
+     "summary": "Tăng trưởng mạnh với mức định giá còn hợp lý.",
+     "points": [
+      "EPS tăng 32.0% so với cùng kỳ, doanh thu tăng 18.4%.",
+      "ROE 12.4%: hiệu quả vốn trung bình.",
+      "P/E 12.6 so với trung vị ngành 12.6: chiết khấu 0%.",
+      "PEG 0.39: tăng trưởng chưa được định giá đầy đủ."
+     ]
+    },
+    {
+     "title": "Chuyên viên Phân tích Dòng tiền",
+     "role": "Money Flow Analyst",
+     "score": 88,
+     "summary": "Dòng tiền lớn đang gom hàng.",
+     "points": [
+      "Khối ngoại mua ròng 146 tỷ đồng trong 5 phiên, tương đương 4.7% giá trị giao dịch.",
+      "Tự doanh mua ròng 28 tỷ đồng trong 5 phiên.",
+      "Tỷ lệ khối lượng phiên tăng trên phiên giảm (20 phiên) đạt 1.84: dấu chân gom hàng.",
+      "Phiên gần nhất tăng 2.82% với khối lượng 1.39 lần trung bình."
+     ]
+    },
+    {
+     "title": "Chiến lược gia Vĩ mô và Ngành",
+     "role": "Macro and Sector Strategist",
+     "score": 85,
+     "summary": "Ngành vừa khởi sóng trong bối cảnh thị trường thuận lợi: thời điểm đón sóng sớm.",
+     "points": [
+      "Ngành đang ở pha Khởi sóng (Cải thiện) với sức mạnh sóng 73/100.",
+      "RS 29 so với trung bình ngành 35: yếu hơn 6 điểm.",
+      "Bối cảnh thị trường Risk-on: Bối cảnh ủng hộ mở vị thế mới.",
+      "Đầu tư công tăng tốc và biện pháp phòng vệ thương mại."
+     ]
+    },
+    {
+     "title": "Chuyên viên Tin tức và Tâm lý",
+     "role": "News and Sentiment Analyst",
+     "score": 100,
+     "summary": "Dòng tin tích cực, câu chuyện quanh cổ phiếu đang nóng lên.",
+     "points": [
+      "3 tin tích cực, 0 tin tiêu cực nhắc trực tiếp tới mã trong 10 ngày gần nhất của dòng tin.",
+      "Khối ngoại mua ròng phiên thứ ba liên tiếp, tập trung vào chứng khoán và công nghệ",
+      "Giá thép cuộn cán nóng phục hồi tuần thứ tư, biên lợi nhuận ngành được dự báo cải thiện",
+      "1 tin về ngành với sắc thái tích cực."
+     ]
+    },
+    {
+     "title": "Chuyên viên Quản trị Rủi ro",
+     "role": "Risk Manager",
+     "score": 95,
+     "summary": "Rủi ro kiểm soát được, tỷ lệ lợi nhuận trên rủi ro hấp dẫn.",
+     "points": [
+      "Vùng mua 26.20 – 27.50, dừng lỗ 24.90 (-9.0%).",
+      "Mục tiêu 1 tại 34.70 (+26.9%), mục tiêu 2 tại 38.35. Tỷ lệ R:R 1 : 3.00.",
+      "ATR14 bằng 2.2% giá: biến động thấp.",
+      "Giá trị giao dịch bình quân 615 tỷ đồng mỗi phiên, dễ ra vào vị thế.",
+      "Rủi ro 1% vốn mỗi lệnh: tỷ trọng tối đa gợi ý 11% danh mục."
+     ]
+    }
+   ],
+   "details": [
+    {
+     "title": "Xu hướng giảm",
+     "eyebrow": "Market structure",
+     "metrics": [
+      {
+       "label": "MA20",
+       "value": "26.09+4.8%"
+      },
+      {
+       "label": "MA50",
+       "value": "24.67+10.9%"
+      },
+      {
+       "label": "MA200",
+       "value": "29.00-5.7%"
+      }
+     ],
+     "paragraphs": [],
+     "points": []
+    },
+    {
+     "title": "Thoái lui 57.2%",
+     "eyebrow": "Fibonacci 120 phiên",
+     "metrics": [],
+     "paragraphs": [
+      "Đo từ đỉnh xuống đáy gần nhất. Đỉnh 31.33, đáy 22.03."
+     ],
+     "points": [
+      "23.6%24.22",
+      "38.2%25.58",
+      "50.0%26.68",
+      "61.8%27.78",
+      "78.6%29.34"
+     ]
+    },
+    {
+     "title": "Định giá và tăng trưởng",
+     "eyebrow": "Cơ bản",
+     "metrics": [
+      {
+       "label": "P/ETrung vị ngành 12.6",
+       "value": "12.6"
+      },
+      {
+       "label": "P/B",
+       "value": "1.5"
+      },
+      {
+       "label": "ROE",
+       "value": "12.4%"
+      },
+      {
+       "label": "EPS so với cùng kỳ",
+       "value": "+32.0%"
+      },
+      {
+       "label": "Doanh thu so với cùng kỳ",
+       "value": "+18.4%"
+      },
+      {
+       "label": "Tỷ suất cổ tức",
+       "value": "0.0%"
+      },
+      {
+       "label": "Vốn hóa",
+       "value": "174,900 tỷ"
+      },
+      {
+       "label": "Giá trị giao dịch TB",
+       "value": "615 tỷ / phiên"
+      }
+     ],
+     "paragraphs": [],
+     "points": []
+    },
+    {
+     "title": "Động lực và rủi ro",
+     "eyebrow": "Câu chuyện đầu tư",
+     "metrics": [],
+     "paragraphs": [
+      "Đầu tư công và phòng vệ thương mại.",
+      "Giá thép Trung Quốc giảm.",
+      "Giá thép phục hồi bốn tuần liên tiếp, cổ phiếu đầu ngành bắt đầu lấy lại MA50."
+     ],
+     "points": []
+    }
+   ],
+   "volume": "31.2M"
+  },
+  {
+   "symbol": "FPT",
+   "name": "FPT Corporation",
+   "exchange": "HOSE",
+   "sector": "Công nghệ và Viễn thông",
+   "phase": "Sóng mạnh",
+   "price": 142.8,
+   "change": 3.18,
+   "scores": [
+    88,
+    78,
+    100,
+    80,
+    100,
+    95
+   ],
+   "stage": "Vừa breakout",
+   "convergence": 90,
+   "verdict": "Mua sớm",
+   "vn30": true,
+   "earlyScore": 91,
+   "pivot": 4.6,
+   "relativeVolume": 2.14,
+   "rs": [
+    78,
+    89
+   ],
+   "lead": {
+    "title": "Mua sớm: tín hiệu hội tụ và điểm vào đang mở.",
+    "points": [
+     "6 chuyên viên tích cực, 0 trung lập, 0 tiêu cực. Điểm hội tụ 90/100.",
+     "Luận điểm mạnh nhất đến từ dòng tiền: Dòng tiền lớn đang gom hàng.",
+     "Doanh thu chuyển đổi số vẫn tăng tốc, backlog ký mới duy trì mức cao. Giá vượt vùng tích lũy với thanh khoản xác nhận.",
+     "Mua trong vùng tối đa 5% trên đỉnh nền. Bỏ qua nếu giá đóng cửa quay lại dưới pivot.",
+     "Luận điểm sai nếu giá đóng cửa dưới 132.40 với khối lượng lớn."
+    ],
+    "conflict": ""
+   },
+   "plan": [
+    {
+     "label": "Vùng mua",
+     "value": "136.60 – 143.30"
+    },
+    {
+     "label": "Dừng lỗ",
+     "value": "132.40-7.3%"
+    },
+    {
+     "label": "Mục tiêu 1",
+     "value": "168.80+18.2%"
+    },
+    {
+     "label": "Mục tiêu 2",
+     "value": "184.40+29.1%"
+    },
+    {
+     "label": "Tỷ lệ R:R",
+     "value": "1 : 2.50"
+    },
+    {
+     "label": "Tỷ trọng gợi ý",
+     "value": "14% vốn"
+    }
+   ],
+   "guidance": "Mua trong vùng tối đa 5% trên đỉnh nền. Bỏ qua nếu giá đóng cửa quay lại dưới pivot.",
+   "analysts": [
+    {
+     "title": "Chuyên viên Phân tích Kỹ thuật Định lượng",
+     "role": "Quantitative Technical Investment Analyst",
+     "score": 88,
+     "summary": "Vượt đỉnh nền +4.6% với khối lượng 2.14 lần trung bình.",
+     "points": [
+      "Giá 142.80 nằm trên MA20 (134.53) và trên MA50 (133.17); MA50 trên MA200.",
+      "RSI14 81.1: vùng quá mua, dễ rung lắc ngắn hạn.",
+      "MACD nằm trên đường tín hiệu, histogram đang mở rộng.",
+      "Khối lượng phiên gần nhất gấp 2.14 lần trung bình 20 phiên, xác nhận lực cầu.",
+      "Nền giá sâu 6.9% với đỉnh nền (pivot) tại 136.60."
+     ]
+    },
+    {
+     "title": "Chuyên viên Phân tích Cơ bản và Định giá",
+     "role": "Fundamental and Valuation Analyst",
+     "score": 78,
+     "summary": "Tăng trưởng mạnh với mức định giá còn hợp lý.",
+     "points": [
+      "EPS tăng 21.4% so với cùng kỳ, doanh thu tăng 19.6%.",
+      "ROE 28.4%: thuộc nhóm hiệu quả vốn tốt nhất.",
+      "P/E 21.6 so với trung vị ngành 24.8: chiết khấu 13%.",
+      "PEG 1.01: định giá tương xứng với tăng trưởng."
+     ]
+    },
+    {
+     "title": "Chuyên viên Phân tích Dòng tiền",
+     "role": "Money Flow Analyst",
+     "score": 100,
+     "summary": "Dòng tiền lớn đang gom hàng.",
+     "points": [
+      "Khối ngoại mua ròng 186 tỷ đồng trong 5 phiên, tương đương 8.1% giá trị giao dịch.",
+      "Tự doanh mua ròng 42 tỷ đồng trong 5 phiên.",
+      "Tỷ lệ khối lượng phiên tăng trên phiên giảm (20 phiên) đạt 3.64: dấu chân gom hàng.",
+      "Phiên gần nhất tăng 3.18% với khối lượng 2.14 lần trung bình."
+     ]
+    },
+    {
+     "title": "Chiến lược gia Vĩ mô và Ngành",
+     "role": "Macro and Sector Strategist",
+     "score": 80,
+     "summary": "Ngành đang dẫn dắt dòng tiền, bối cảnh thị trường ủng hộ.",
+     "points": [
+      "Ngành đang ở pha Sóng mạnh (Dẫn dắt) với sức mạnh sóng 90/100.",
+      "RS 78 so với trung bình ngành 81: yếu hơn 3 điểm.",
+      "Bối cảnh thị trường Risk-on: Bối cảnh ủng hộ mở vị thế mới.",
+      "Hợp đồng chuyển đổi số ở nước ngoài và mảng bán dẫn."
+     ]
+    },
+    {
+     "title": "Chuyên viên Tin tức và Tâm lý",
+     "role": "News and Sentiment Analyst",
+     "score": 100,
+     "summary": "Dòng tin tích cực, câu chuyện quanh cổ phiếu đang nóng lên.",
+     "points": [
+      "3 tin tích cực, 0 tin tiêu cực nhắc trực tiếp tới mã trong 10 ngày gần nhất của dòng tin.",
+      "Khối ngoại mua ròng phiên thứ ba liên tiếp, tập trung vào chứng khoán và công nghệ",
+      "Fed giữ nguyên lãi suất, áp lực tỷ giá USD/VND hạ nhiệt"
+     ]
+    },
+    {
+     "title": "Chuyên viên Quản trị Rủi ro",
+     "role": "Risk Manager",
+     "score": 95,
+     "summary": "Rủi ro kiểm soát được, tỷ lệ lợi nhuận trên rủi ro hấp dẫn.",
+     "points": [
+      "Vùng mua 136.60 – 143.30, dừng lỗ 132.40 (-7.3%).",
+      "Mục tiêu 1 tại 168.80 (+18.2%), mục tiêu 2 tại 184.40. Tỷ lệ R:R 1 : 2.50.",
+      "ATR14 bằng 1.2% giá: biến động thấp.",
+      "Giá trị giao dịch bình quân 457 tỷ đồng mỗi phiên, dễ ra vào vị thế.",
+      "Rủi ro 1% vốn mỗi lệnh: tỷ trọng tối đa gợi ý 14% danh mục."
+     ]
+    }
+   ],
+   "details": [
+    {
+     "title": "Đang chuyển giao",
+     "eyebrow": "Market structure",
+     "metrics": [
+      {
+       "label": "MA20",
+       "value": "134.53+6.1%"
+      },
+      {
+       "label": "MA50",
+       "value": "133.17+7.2%"
+      },
+      {
+       "label": "MA200",
+       "value": "120.06+18.9%"
+      }
+     ],
+     "paragraphs": [],
+     "points": []
+    },
+    {
+     "title": "Thoái lui 2.1%",
+     "eyebrow": "Fibonacci 120 phiên",
+     "metrics": [],
+     "paragraphs": [
+      "Đo từ đáy lên đỉnh gần nhất. Đỉnh 143.27, đáy 120.96."
+     ],
+     "points": [
+      "23.6%138.00",
+      "38.2%134.75",
+      "50.0%132.12",
+      "61.8%129.48",
+      "78.6%125.73"
+     ]
+    },
+    {
+     "title": "Định giá và tăng trưởng",
+     "eyebrow": "Cơ bản",
+     "metrics": [
+      {
+       "label": "P/ETrung vị ngành 24.8",
+       "value": "21.6"
+      },
+      {
+       "label": "P/B",
+       "value": "5.6"
+      },
+      {
+       "label": "ROE",
+       "value": "28.4%"
+      },
+      {
+       "label": "EPS so với cùng kỳ",
+       "value": "+21.4%"
+      },
+      {
+       "label": "Doanh thu so với cùng kỳ",
+       "value": "+19.6%"
+      },
+      {
+       "label": "Tỷ suất cổ tức",
+       "value": "1.4%"
+      },
+      {
+       "label": "Vốn hóa",
+       "value": "210,400 tỷ"
+      },
+      {
+       "label": "Giá trị giao dịch TB",
+       "value": "457 tỷ / phiên"
+      }
+     ],
+     "paragraphs": [],
+     "points": []
+    },
+    {
+     "title": "Động lực và rủi ro",
+     "eyebrow": "Câu chuyện đầu tư",
+     "metrics": [],
+     "paragraphs": [
+      "Hợp đồng công nghệ mới tại Nhật Bản và châu Âu.",
+      "Định giá cao hơn mặt bằng thị trường.",
+      "Tăng trưởng lợi nhuận bền vững nhất thị trường, dòng tiền tổ chức nắm giữ dài hạn."
+     ],
+     "points": []
+    }
+   ],
+   "volume": "6.8M"
+  }
+ ]
+}

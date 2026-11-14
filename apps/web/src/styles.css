@@ -1,0 +1,341 @@
+/* theme.css is a precompiled Tailwind dump of the pre-port UI; it must come BEFORE
+   tailwindcss so live utilities (incl. responsive variants) win inside @layer utilities. */
+@import './theme.css';
+@import 'tailwindcss';
+@import './styles/hm.css';
+@import './styles/landing.css';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Dark is the default theme; light is opted into with <html data-theme="light">. */
+@custom-variant dark (&:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *));
+
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+dialog::backdrop {
+  background: #000b;
+  backdrop-filter: blur(3px);
+}
+.data-table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+.data-table th {
+  padding: 12px;
+  color: var(--muted-foreground);
+  font: var(--text-micro) var(--font-app-mono, monospace);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.data-table td {
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.data-table tbody tr:hover {
+  background: rgba(var(--lime-rgb), 0.035);
+}
+button,
+summary,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(:disabled),
+summary {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.market-scene-stage {
+  height: 360px;
+}
+
+/* Three trading sculptures share the same graphite stage and restrained lime lighting. */
+.trading-benefits-grid {
+  display: grid;
+  gap: 16px;
+}
+.trading-benefit {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #8eae9228;
+  background:
+    radial-gradient(ellipse at 60% 35%, #29403055, transparent 65%),
+    linear-gradient(145deg, #111e19, #0a120f);
+}
+.trading-benefit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, #bad6b008, transparent 35%);
+  border-top: 1px solid #e3f3d617;
+}
+.trading-benefit-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 28px 0;
+  font: 9px var(--font-app-mono, monospace);
+  letter-spacing: 0.15em;
+  color: #9fb195;
+}
+.trading-benefit-top svg {
+  color: var(--lime);
+  opacity: 0.7;
+}
+.trading-hero-caption {
+  position: relative;
+  z-index: 2;
+  padding: 32px 28px 0;
+  pointer-events: none;
+}
+.trading-kicker {
+  font: 9px var(--font-app-mono, monospace);
+  letter-spacing: 0.2em;
+  color: #b5d282;
+}
+.trading-hero-caption p {
+  margin-top: 12px;
+  font: 500 clamp(2.4rem, 4vw, 4rem)/1.02 var(--font-heading, sans-serif);
+  letter-spacing: -0.065em;
+}
+.trading-hero-caption p span {
+  color: #aabea5;
+}
+.trading-scene {
+  position: relative;
+  width: 100%;
+  height: 255px;
+  touch-action: pan-y;
+}
+.trading-scene-momentum {
+  height: 360px;
+}
+.trading-benefit-copy {
+  position: relative;
+  z-index: 2;
+  padding: 20px 28px 28px;
+}
+.trading-benefit-copy h3 {
+  font: 500 25px/1.14 var(--font-heading, sans-serif);
+  letter-spacing: -0.04em;
+}
+.trading-benefit-copy > p {
+  margin-top: 12px;
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #93a69a;
+}
+.trading-signal {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 22px;
+  font: 8px var(--font-app-mono, monospace);
+  letter-spacing: 0.08em;
+  color: #c3d4b6;
+}
+.trading-signal > span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 12px #d4f45a70;
+}
+.trading-layer-select,
+.trading-checkpoints {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 0 28px;
+}
+.trading-layer-select button {
+  border: 1px solid #a6c29326;
+  border-radius: 2px;
+  padding: 7px 11px;
+  font: 9px var(--font-app-mono, monospace);
+  color: #9fae9a;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+.trading-layer-select button[aria-pressed='true'],
+.trading-layer-select button:hover {
+  border-color: #d4f45a80;
+  background: #d4f45a10;
+  color: var(--lime);
+}
+.trading-checkpoints {
+  gap: 10px;
+  height: 28px;
+  font: 9px var(--font-app-mono, monospace);
+  color: #9fae9a;
+}
+.trading-checkpoints i {
+  width: 20px;
+  height: 1px;
+  background: #8da28145;
+}
+@media (min-width: 768px) {
+  .trading-benefits-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .trading-benefit-hero {
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+  }
+  .trading-scene-momentum {
+    flex: 1;
+    min-height: 480px;
+  }
+  .trading-hero-caption {
+    padding: 42px 32px 0;
+  }
+  .trading-benefit-hero .trading-benefit-copy {
+    padding: 28px 32px 36px;
+  }
+  .trading-scene-layers,
+  .trading-scene-discipline {
+    height: 260px;
+  }
+}
+@media (min-width: 1200px) {
+  .trading-scene-layers,
+  .trading-scene-discipline {
+    height: 285px;
+  }
+  .trading-benefit-copy {
+    padding: 22px 32px 32px;
+  }
+}
+@media (min-width: 640px) {
+  .market-scene-stage {
+    height: 520px;
+  }
+}
+@media (min-width: 1024px) {
+  .market-scene-stage {
+    height: 620px;
+  }
+}
+
+/* Landing trading sculptures: light theme gets a paper stage instead of the graphite one. */
+[data-theme='light'] .trading-benefit {
+  border-color: var(--line);
+  background:
+    radial-gradient(ellipse at 60% 35%, #f5f5f599, transparent 65%),
+    linear-gradient(145deg, #ffffff, #f5f5f5);
+}
+[data-theme='light'] .trading-benefit::before {
+  border-top-color: #0a0a0a0d;
+}
+[data-theme='light'] .trading-benefit-top,
+[data-theme='light'] .trading-layer-select button,
+[data-theme='light'] .trading-checkpoints,
+[data-theme='light'] .trading-benefit-copy > p,
+[data-theme='light'] .trading-hero-caption p span {
+  color: var(--muted-foreground);
+}
+[data-theme='light'] .trading-kicker,
+[data-theme='light'] .trading-signal {
+  color: var(--lime-soft);
+}
+[data-theme='light'] .trading-layer-select button {
+  border-color: var(--line);
+}
+[data-theme='light'] .trading-checkpoints i {
+  background: var(--line);
+}
+
+/* shadcn/ui (components.json, style base-luma). Its colour variables are NOT redefined
+   here: they are the Horsemoon tokens, declared in theme.css (:root, dark) and
+   styles/hm.css ([data-theme='light']). Only the Tailwind mapping lives below. */
+@theme inline {
+  --font-mono: var(--font-app-mono), ui-monospace, monospace;
+  --font-heading: var(--font-app-heading), sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-mono;
+  }
+}

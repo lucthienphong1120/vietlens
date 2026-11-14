@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.horsemoon.vn/canonical/stock-row.schema.json",
+  "title": "Stock row",
+  "description": "One analysis-desk row, UI-shaped: prices in thousand đồng as displayed (34.85), Vietnamese labels. Fixture: apps/web/src/data/stocks.json.",
+  "type": "object",
+  "required": [
+    "symbol",
+    "name",
+    "exchange",
+    "sector",
+    "phase",
+    "price",
+    "change",
+    "scores",
+    "stage",
+    "convergence",
+    "verdict",
+    "vn30",
+    "earlyScore",
+    "pivot",
+    "relativeVolume",
+    "rs",
+    "volume"
+  ],
+  "properties": {
+    "symbol": {
+      "$ref": "symbol.schema.json#/$defs/code"
+    },
+    "name": {
+      "type": "string"
+    },
+    "exchange": {
+      "$ref": "labels.schema.json#/$defs/exchange"
+    },
+    "sector": {
+      "type": "string"
+    },
+    "phase": {
+      "$ref": "labels.schema.json#/$defs/sectorPhaseLabel"
+    },
+    "price": {
+      "type": "number",
+      "minimum": 0
+    },
+    "change": {
+      "type": "number",
+      "description": "% change vs reference"
+    },
+    "scores": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "minItems": 6,
+      "maxItems": 6,
+      "description": "tech, fund, flow, macro, news, risk"
+    },
+    "stage": {
+      "$ref": "labels.schema.json#/$defs/stageLabel"
+    },
+    "convergence": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "verdict": {
+      "$ref": "labels.schema.json#/$defs/verdictLabel"
+    },
+    "vn30": {
+      "type": "boolean"
+    },
+    "earlyScore": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "pivot": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "pivot_dist in %: positive = above pivot (doc 10 §0)"
+    },
+    "relativeVolume": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Volume / SMA20(volume); null when unavailable"
+    },
+    "rs": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[rs_rating, rs_mom]"
+    },
+    "volume": {
+      "type": "string",
+      "description": "Display string, e.g. 38.5M"
+    },
+    "sectorId": {
+      "type": "string",
+      "description": "Sector id (mkt.sectors.slug); absent in snapshot fixtures"
+    },
+    "pivotPrice": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Pivot price in thousand đồng (indicators_daily.pivot)"
+    },
+    "missingScores": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5
+      },
+      "description": "Indexes into scores whose analyst had no data; their 0 is a placeholder"
+    }
+  }
+}

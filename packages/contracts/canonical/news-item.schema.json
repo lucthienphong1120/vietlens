@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.horsemoon.vn/canonical/news-item.schema.json",
+  "title": "News item",
+  "description": "Title, short summary and link only — no full-text republication (docs/04-data-sources.md §3). Fixture: apps/web/src/data/news.json.",
+  "type": "object",
+  "required": [
+    "slug",
+    "title",
+    "summary",
+    "sentiment",
+    "category",
+    "impact",
+    "time",
+    "source",
+    "symbols",
+    "paragraphs"
+  ],
+  "properties": {
+    "slug": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "sentiment": {
+      "type": "string",
+      "enum": [
+        "Tích cực",
+        "Trung tính",
+        "Tiêu cực"
+      ]
+    },
+    "category": {
+      "type": "string"
+    },
+    "impact": {
+      "type": "string",
+      "enum": [
+        "Tác động cao",
+        "Tác động trung bình",
+        "Tác động thấp"
+      ]
+    },
+    "time": {
+      "type": "string",
+      "description": "Relative display time"
+    },
+    "publishedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "$ref": "symbol.schema.json#/$defs/code"
+      }
+    },
+    "paragraphs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

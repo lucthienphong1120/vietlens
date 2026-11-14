@@ -1,0 +1,11 @@
+{
+  "description": "Golden internal token shared by apps/web (TS) and services/gateway (Go). Header and payload are the exact JSON strings below (key order matters); segments are base64url without padding; signature is HMAC-SHA256 over header.payload.",
+  "secret": "golden-secret-golden-secret-0123456789",
+  "user": "u_42",
+  "tier": "pro",
+  "now": 1793000000,
+  "ttlSeconds": 60,
+  "header": "{\"alg\":\"HS256\",\"typ\":\"JWT\"}",
+  "payload": "{\"iss\":\"hm-web\",\"aud\":\"hm-gateway\",\"sub\":\"u_42\",\"tier\":\"pro\",\"iat\":1793000000,\"exp\":1793000060}",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJobS13ZWIiLCJhdWQiOiJobS1nYXRld2F5Iiwic3ViIjoidV80MiIsInRpZXIiOiJwcm8iLCJpYXQiOjE3OTMwMDAwMDAsImV4cCI6MTc5MzAwMDA2MH0.UEIWImi9zg-1wdVLHUuCuh322WFrQEFagOeUi3XoISc"
+}

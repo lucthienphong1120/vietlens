@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.horsemoon.vn/canonical/meta.schema.json",
+  "title": "Response meta",
+  "description": "Attached to every gateway response (docs/03-data-gateway.md §4.4). Drives the Freshness badge and per-section skeletons.",
+  "type": "object",
+  "required": [
+    "freshness",
+    "asOf",
+    "source",
+    "missing"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "freshness": {
+      "type": "string",
+      "enum": [
+        "realtime",
+        "delayed",
+        "delayed15",
+        "closed",
+        "down"
+      ],
+      "description": "realtime ● · delayed ◐ (N minutes) · delayed15 (Free tier) · closed ○ (EOD) · down (all providers failed, stale data)"
+    },
+    "asOf": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the data became valid (UTC)."
+    },
+    "source": {
+      "type": "string",
+      "description": "Provider or tier that served the data: dnse | ssi | vci | kbs | vendor | cache | db | snapshot."
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "description": "Optional sections that failed; UI shows a retry skeleton."
+    }
+  }
+}

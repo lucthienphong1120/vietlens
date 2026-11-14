@@ -1,0 +1,90 @@
+{
+  "SSI": {
+    "financials": {
+      "quarters": ["Q4/24", "Q1/25", "Q2/25", "Q3/25", "Q4/25", "Q1/26", "Q2/26", "Q3/26"],
+      "revenue": [1842, 1910, 2105, 2240, 2310, 2385, 2560, 2795],
+      "profit": [541, 573, 612, 658, 702, 731, 798, 862],
+      "ratios": [
+        {
+          "k": "P/E",
+          "v": "18.6",
+          "note": "Ngành 18.6"
+        },
+        {
+          "k": "P/B",
+          "v": "2.1",
+          "note": "TB 5 năm 1.8"
+        },
+        {
+          "k": "ROE",
+          "v": "12.3%",
+          "note": "+0.8 điểm %"
+        },
+        {
+          "k": "Tăng trưởng EPS",
+          "v": "+31.5%",
+          "note": "so với cùng kỳ",
+          "tone": 1
+        }
+      ]
+    },
+    "holders": [
+      {
+        "name": "Daiwa Securities Group Inc.",
+        "type": "Tổ chức nước ngoài",
+        "pct": 14.3,
+        "chg": 0
+      },
+      {
+        "name": "CTCP Đầu tư NDH",
+        "type": "Tổ chức trong nước",
+        "pct": 8.1,
+        "chg": 0
+      },
+      {
+        "name": "Quỹ ngoại khác (tổng hợp)",
+        "type": "Nhóm quỹ",
+        "pct": 22.6,
+        "chg": 1.4
+      },
+      {
+        "name": "Ban lãnh đạo & người liên quan",
+        "type": "Nội bộ",
+        "pct": 3.4,
+        "chg": -0.1
+      },
+      {
+        "name": "Cổ đông khác",
+        "type": "Đại chúng",
+        "pct": 51.6,
+        "chg": -1.3
+      }
+    ],
+    "actions": [
+      {
+        "date": "18/12/2026",
+        "type": "Cổ tức tiền mặt",
+        "detail": "1.000 ₫ / cổ phiếu",
+        "status": "Sắp tới"
+      },
+      {
+        "date": "05/11/2026",
+        "type": "Phát hành trái phiếu",
+        "detail": "1.000 tỷ, kỳ hạn 3 năm",
+        "status": "Hoàn tất"
+      },
+      {
+        "date": "22/08/2026",
+        "type": "ESOP",
+        "detail": "10 triệu cổ phiếu, giá 10.000 ₫",
+        "status": "Hoàn tất"
+      },
+      {
+        "date": "Q1/2027",
+        "type": "Chào bán cổ phiếu",
+        "detail": "Tỷ lệ 10:1, giá dự kiến 15.000 ₫",
+        "status": "Đã thông qua"
+      }
+    ]
+  }
+}

@@ -1,0 +1,330 @@
+{
+  "watchlist": [
+    {
+      "symbol": "FPT",
+      "target": 140,
+      "note": "Chờ retest vùng 140 để gia tăng vị thế."
+    },
+    {
+      "symbol": "VCB",
+      "target": 92,
+      "note": "Chờ nhịp chỉnh về MA20."
+    },
+    {
+      "symbol": "MWG",
+      "target": 64,
+      "note": "Theo dõi vùng hỗ trợ 64."
+    },
+    {
+      "symbol": "HPG",
+      "target": null,
+      "note": "Khởi sóng sớm, mua thăm dò."
+    },
+    {
+      "symbol": "SSI",
+      "target": null,
+      "note": ""
+    },
+    {
+      "symbol": "DGC",
+      "target": 105,
+      "note": ""
+    },
+    {
+      "symbol": "KBC",
+      "target": null,
+      "note": "Theo dõi phản ứng tại MA50."
+    }
+  ],
+  "trades": [
+    {
+      "id": "seed-trade-6",
+      "date": "2026-06-10",
+      "side": "buy",
+      "symbol": "VCB",
+      "quantity": 1000,
+      "price": 88.4,
+      "fees": 132600,
+      "note": ""
+    },
+    {
+      "id": "seed-trade-5",
+      "date": "2026-07-14",
+      "side": "buy",
+      "symbol": "FPT",
+      "quantity": 1000,
+      "price": 118.5,
+      "fees": 177750,
+      "note": "Mua lần đầu khi vượt nền tháng 7."
+    },
+    {
+      "id": "seed-trade-4",
+      "date": "2026-08-22",
+      "side": "buy",
+      "symbol": "FPT",
+      "quantity": 500,
+      "price": 126.2,
+      "fees": 94650,
+      "note": "Gia tăng sau khi giữ được MA20."
+    },
+    {
+      "id": "seed-trade-3",
+      "date": "2026-09-05",
+      "side": "buy",
+      "symbol": "MWG",
+      "quantity": 1000,
+      "price": 66.8,
+      "fees": 100200,
+      "note": ""
+    },
+    {
+      "id": "seed-trade-2",
+      "date": "2026-09-18",
+      "side": "buy",
+      "symbol": "HPG",
+      "quantity": 3000,
+      "price": 24.3,
+      "fees": 109350,
+      "note": "Mua thăm dò khi giá thép tạo đáy."
+    },
+    {
+      "id": "seed-trade-1",
+      "date": "2026-10-09",
+      "side": "buy",
+      "symbol": "SSI",
+      "quantity": 2000,
+      "price": 30.1,
+      "fees": 90300,
+      "note": ""
+    },
+    {
+      "id": "seed-trade-0",
+      "date": "2026-10-21",
+      "side": "sell",
+      "symbol": "HPG",
+      "quantity": 1000,
+      "price": 26.9,
+      "fees": 67250,
+      "note": "Chốt một phần tại kháng cự."
+    }
+  ],
+  "journal": [
+    {
+      "id": "seed-note-0",
+      "title": "Thép / Khởi sóng sớm",
+      "body": "HPG lấy lại MA50 với khối lượng tăng, giá thép HRC phục hồi bốn tuần. Ngành thép đang ở pha khởi sóng trên bản đồ luân chuyển.\n\nKế hoạch\n- Giữ 2,000 cổ phiếu còn lại.\n- Gia tăng khi giá vượt đỉnh gần nhất với khối lượng xác nhận.",
+      "symbol": "HPG",
+      "status": "Đang theo dõi",
+      "tags": ["Khởi sóng ngành", "Vĩ mô"],
+      "updatedAt": "2026-11-04T08:00:00.000Z",
+      "outcome": null,
+      "result": null,
+      "lesson": "",
+      "invalid": "Đóng cửa dưới 22.90 hoặc ngành Thép rời pha Khởi sóng.",
+      "entry": 24.3,
+      "stop": 22.9,
+      "target": 30.5,
+      "events": [
+        {
+          "date": "2026-09-18",
+          "text": "Mua thăm dò 3.000 cp @ 24.30"
+        },
+        {
+          "date": "2026-10-21",
+          "text": "Chốt 1.000 cp @ 26.90 tại kháng cự"
+        },
+        {
+          "date": "2026-11-04",
+          "text": "Thép chuyển pha Khởi sóng trên bản đồ sóng ngành"
+        }
+      ]
+    },
+    {
+      "id": "seed-note-1",
+      "title": "MWG / Chờ xác nhận",
+      "body": "Chưa lấy lại MA20. Không vội thêm vị thế trước khi sức mạnh tương đối cải thiện.\n\nĐiểm cắt lỗ: đóng cửa dưới 62.5.",
+      "symbol": "MWG",
+      "status": "Đang theo dõi",
+      "tags": ["Bắt đáy"],
+      "updatedAt": "2026-11-04T08:00:00.000Z",
+      "outcome": null,
+      "result": null,
+      "lesson": "",
+      "invalid": "Đóng cửa dưới 62.50.",
+      "entry": 66.8,
+      "stop": 62.5,
+      "target": 76,
+      "events": [
+        {
+          "date": "2026-09-05",
+          "text": "Mua 1.000 cp @ 66.80"
+        },
+        {
+          "date": "2026-10-28",
+          "text": "Ngành Bán lẻ vẫn Ngoài sóng nên không gia tăng"
+        }
+      ]
+    },
+    {
+      "id": "seed-note-2",
+      "title": "VCB / Dòng tiền tổ chức",
+      "body": "Khối ngoại đã quay lại mua ròng sau 5 phiên đứng ngoài. Giá đã cách xa nền nên không gia tăng thêm, chỉ nắm giữ.\n\nKế hoạch\n- Gia tăng nếu giá chỉnh về MA20 với khối lượng thấp.\n- Chốt một phần nếu xuất hiện phiên phân phối.",
+      "symbol": "VCB",
+      "status": "Đã vào lệnh",
+      "tags": ["Dòng tiền tổ chức"],
+      "updatedAt": "2026-11-04T08:00:00.000Z",
+      "outcome": null,
+      "result": null,
+      "lesson": "",
+      "invalid": "Khối ngoại bán ròng trở lại 5 phiên hoặc đóng cửa dưới 85.50.",
+      "entry": 88.4,
+      "stop": 85.5,
+      "target": 104,
+      "events": [
+        {
+          "date": "2026-06-10",
+          "text": "Mua 1.000 cp @ 88.40"
+        },
+        {
+          "date": "2026-10-30",
+          "text": "Khối ngoại mua ròng trở lại sau 5 phiên"
+        }
+      ]
+    },
+    {
+      "id": "seed-note-3",
+      "title": "FPT / Giữ luận điểm tăng trưởng",
+      "body": "Doanh thu chuyển đổi số vẫn tăng tốc. Theo dõi vùng 138 đến 140 nếu điều chỉnh.\n\nLuận điểm chính\n- Backlog ký mới duy trì mức cao.\n- Biên lợi nhuận cải thiện trong nửa cuối năm.\n- Dòng tiền xác nhận khi giá vượt 140.\n\nĐiều làm luận điểm sai\nThanh khoản suy yếu và giá đóng cửa dưới MA50.",
+      "symbol": "FPT",
+      "status": "Đã vào lệnh",
+      "tags": ["Tăng trưởng LN", "Breakout"],
+      "updatedAt": "2026-11-04T08:00:00.000Z",
+      "outcome": null,
+      "result": null,
+      "lesson": "",
+      "invalid": "Thanh khoản suy yếu và giá đóng cửa dưới MA50 (khoảng 132.40).",
+      "entry": 121,
+      "stop": 132.4,
+      "target": 165,
+      "events": [
+        {
+          "date": "2026-07-14",
+          "text": "Mua 1.000 cp @ 118.50 khi vượt nền tháng 7"
+        },
+        {
+          "date": "2026-08-22",
+          "text": "Gia tăng 500 cp @ 126.20 sau khi giữ MA20"
+        },
+        {
+          "date": "2026-10-30",
+          "text": "Dời dừng lỗ lên 132.40, vị thế không còn rủi ro vốn"
+        }
+      ]
+    },
+    {
+      "id": "seed-note-4",
+      "title": "VCI / Breakout cùng nhóm Chứng khoán",
+      "symbol": "VCI",
+      "body": "Breakout nền 5 tuần cùng nhóm Chứng khoán dẫn sóng, khối lượng 1.5× trung bình.",
+      "status": "Đã đóng",
+      "updatedAt": "2026-10-31T08:00:00.000Z",
+      "tags": ["Breakout", "Ngành dẫn sóng"],
+      "invalid": "Đóng cửa dưới 34.00.",
+      "entry": 36.6,
+      "stop": 34,
+      "target": 41.1,
+      "outcome": "right",
+      "result": 12.4,
+      "lesson": "Chốt toàn bộ ở mục tiêu 1 đúng kế hoạch. Lần sau có thể giữ một nửa với dừng lỗ dời lên giá vốn.",
+      "events": [
+        {
+          "date": "2026-10-13",
+          "text": "Mua @ 36.60"
+        },
+        {
+          "date": "2026-10-31",
+          "text": "Bán @ 41.15 khi chạm mục tiêu 1"
+        }
+      ]
+    },
+    {
+      "id": "seed-note-5",
+      "title": "KDH / Bắt đáy hỗ trợ dài hạn",
+      "symbol": "KDH",
+      "body": "Giá chạm hỗ trợ dài hạn, kỳ vọng hồi kỹ thuật.",
+      "status": "Đã đóng",
+      "updatedAt": "2026-10-15T08:00:00.000Z",
+      "tags": ["Bắt đáy"],
+      "invalid": "Đóng cửa dưới 30.20.",
+      "entry": 32.4,
+      "stop": 30.2,
+      "target": 37,
+      "outcome": "wrong",
+      "result": -6.8,
+      "lesson": "Mua khi ngành Bất động sản đang Ngoài sóng là vi phạm quy tắc chỉ mua ngành Sóng mạnh/Khởi sóng. Dừng lỗ đúng kỷ luật.",
+      "events": [
+        {
+          "date": "2026-10-04",
+          "text": "Mua @ 32.40"
+        },
+        {
+          "date": "2026-10-15",
+          "text": "Bán @ 30.20 theo dừng lỗ"
+        }
+      ]
+    },
+    {
+      "id": "seed-note-6",
+      "title": "DGC / Khối ngoại gom liên tục",
+      "symbol": "DGC",
+      "body": "Khối ngoại mua ròng 8 phiên, biên lợi nhuận phốt pho vàng cải thiện.",
+      "status": "Đã đóng",
+      "updatedAt": "2026-10-03T08:00:00.000Z",
+      "tags": ["Tăng trưởng LN", "Dòng tiền tổ chức"],
+      "invalid": "Đóng cửa dưới 88.00.",
+      "entry": 94,
+      "stop": 88,
+      "target": 110,
+      "outcome": "early",
+      "result": 9.1,
+      "lesson": "Đóng khi ngành Hóa chất chuyển Cuối sóng, trước mục tiêu. Quyết định hợp lý: mã giảm thêm 7% sau đó.",
+      "events": [
+        {
+          "date": "2026-09-08",
+          "text": "Mua @ 94.00"
+        },
+        {
+          "date": "2026-10-03",
+          "text": "Bán @ 102.55 khi ngành chuyển pha"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "name": "Khách trải nghiệm",
+    "style": "medium",
+    "capital": 500000000
+  },
+  "screens": [
+    {
+      "id": "s1",
+      "name": "Breakout có khối lượng",
+      "criteria": {
+        "trend": 1,
+        "pivot": 4,
+        "vol": 1.4,
+        "rs": 70
+      },
+      "notify": true,
+      "createdAt": "2026-11-03T02:00:00.000Z"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "c1",
+      "name": "Nhóm Thép",
+      "symbols": ["HPG", "HSG", "NKG"],
+      "createdAt": "2026-11-04T03:00:00.000Z"
+    }
+  ]
+}

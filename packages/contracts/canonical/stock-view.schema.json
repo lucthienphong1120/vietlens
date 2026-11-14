@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.horsemoon.vn/canonical/stock-view.schema.json",
+  "title": "Stock view",
+  "description": "Stock detail screen. Free tier receives plan as locked and analysts without points (docs/03-data-gateway.md §5.3).",
+  "allOf": [
+    {
+      "$ref": "stock-row.schema.json"
+    }
+  ],
+  "type": "object",
+  "required": [
+    "symbol",
+    "name",
+    "exchange",
+    "sector",
+    "phase",
+    "price",
+    "change",
+    "scores",
+    "stage",
+    "convergence",
+    "verdict",
+    "vn30",
+    "earlyScore",
+    "pivot",
+    "relativeVolume",
+    "rs",
+    "volume",
+    "lead",
+    "plan",
+    "guidance",
+    "analysts",
+    "details"
+  ],
+  "$defs": {
+    "planItem": {
+      "type": "object",
+      "required": [
+        "label",
+        "value"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "analyst": {
+      "type": "object",
+      "required": [
+        "title",
+        "score",
+        "summary"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "summary": {
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Absent when locked"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "key": {
+          "type": "string",
+          "enum": [
+            "tech",
+            "fund",
+            "flow",
+            "macro",
+            "news",
+            "risk"
+          ]
+        },
+        "noScore": {
+          "type": "boolean",
+          "description": "Analyst had no data (scores_daily NULL); score is a placeholder"
+        }
+      }
+    },
+    "detail": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "eyebrow": {
+          "type": "string"
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/planItem"
+          }
+        },
+        "paragraphs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "lead": {
+      "type": "object",
+      "required": [
+        "title",
+        "points"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "conflict": {
+          "type": "string"
+        }
+      }
+    },
+    "plan": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/planItem"
+          }
+        },
+        {
+          "$ref": "locked.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "null when the stage has no plan (doc 10 §9)"
+    },
+    "guidance": {
+      "type": "string"
+    },
+    "analysts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/analyst"
+      },
+      "maxItems": 6
+    },
+    "details": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/detail"
+      }
+    },
+    "quotaLocked": {
+      "type": "boolean",
+      "description": "Free viewer's daily non-VN30 views are spent; analysis blocks dropped"
+    }
+  }
+}

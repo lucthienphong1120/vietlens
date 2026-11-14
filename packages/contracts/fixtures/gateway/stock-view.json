@@ -1,0 +1,130 @@
+[
+  {
+    "data": {
+      "symbol": "HPG",
+      "name": "Hòa Phát",
+      "exchange": "HOSE",
+      "sector": "Thép và Vật liệu",
+      "phase": "Khởi sóng",
+      "price": 21.2,
+      "change": 1.68,
+      "scores": [
+        64,
+        58,
+        71,
+        62,
+        55,
+        70
+      ],
+      "stage": "Khởi sóng sớm",
+      "convergence": 63,
+      "verdict": "Mua sớm",
+      "vn30": true,
+      "earlyScore": 71,
+      "pivot": null,
+      "relativeVolume": null,
+      "rs": [
+        50,
+        50
+      ],
+      "volume": "28.4M",
+      "lead": {
+        "title": "",
+        "points": [],
+        "conflict": ""
+      },
+      "plan": [
+        {
+          "label": "Vùng mua",
+          "value": "20.80 – 21.30"
+        },
+        {
+          "label": "Dừng lỗ",
+          "value": "19.90-6.1%"
+        },
+        {
+          "label": "Mục tiêu 1",
+          "value": "24.50+15.6%"
+        },
+        {
+          "label": "Mục tiêu 2",
+          "value": "27.10+27.8%"
+        },
+        {
+          "label": "Tỷ lệ R:R",
+          "value": "1 : 2.60"
+        },
+        {
+          "label": "Tỷ trọng gợi ý",
+          "value": "9% vốn"
+        }
+      ],
+      "guidance": "",
+      "analysts": [],
+      "details": []
+    },
+    "meta": {
+      "freshness": "closed",
+      "asOf": "2026-11-06T00:00:00Z",
+      "source": "db",
+      "missing": [
+        "lead",
+        "analysts",
+        "details"
+      ]
+    }
+  },
+  {
+    "data": {
+      "symbol": "HPG",
+      "name": "Hòa Phát",
+      "exchange": "HOSE",
+      "sector": "Thép và Vật liệu",
+      "phase": "Khởi sóng",
+      "price": 21.2,
+      "change": 1.68,
+      "scores": [
+        64,
+        58,
+        71,
+        62,
+        55,
+        70
+      ],
+      "stage": "Khởi sóng sớm",
+      "convergence": 63,
+      "verdict": "Mua sớm",
+      "vn30": true,
+      "earlyScore": 71,
+      "pivot": null,
+      "relativeVolume": null,
+      "rs": [
+        50,
+        50
+      ],
+      "volume": "28.4M",
+      "lead": {
+        "title": "",
+        "points": [],
+        "conflict": ""
+      },
+      "plan": {
+        "locked": true,
+        "upgrade": "pro"
+      },
+      "guidance": "",
+      "analysts": [],
+      "details": []
+    },
+    "meta": {
+      "freshness": "closed",
+      "asOf": "2026-11-06T00:00:00Z",
+      "source": "db",
+      "missing": [
+        "lead",
+        "analysts",
+        "details"
+      ]
+    }
+  }
+]

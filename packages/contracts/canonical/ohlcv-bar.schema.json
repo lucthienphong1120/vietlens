@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.horsemoon.vn/canonical/ohlcv-bar.schema.json",
+  "title": "OHLCV bar",
+  "description": "đồng; adjusted = raw × adjFactor; sources that deliver adjusted prices store adjFactor=1 (ADR 0004 note)",
+  "type": "object",
+  "required": [
+    "symbol",
+    "t",
+    "o",
+    "h",
+    "l",
+    "c",
+    "v"
+  ],
+  "properties": {
+    "symbol": {
+      "$ref": "symbol.schema.json#/$defs/code"
+    },
+    "t": {
+      "type": "string",
+      "anyOf": [
+        {
+          "format": "date"
+        },
+        {
+          "format": "date-time"
+        }
+      ],
+      "description": "Trading date (Asia/Ho_Chi_Minh) for 1D, UTC timestamp for 1m"
+    },
+    "o": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "đồng (VND), not thousands"
+    },
+    "h": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "đồng (VND), not thousands"
+    },
+    "l": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "đồng (VND), not thousands"
+    },
+    "c": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "đồng (VND), not thousands"
+    },
+    "v": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "value": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Traded value, đồng"
+    },
+    "adjFactor": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "default": 1
+    }
+  }
+}

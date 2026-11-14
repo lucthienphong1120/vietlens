@@ -1,0 +1,83 @@
+{
+ "serverDateTime": "2026-11-08T14:54:36.406302636",
+ "traceId": "e526bcb180e35af99a5153c7bf6f88ec",
+ "status": 200,
+ "code": 0,
+ "msg": "Successful",
+ "exception": null,
+ "successful": true,
+ "data": [
+  {
+   "ownerName": "Trần Đình Long",
+   "ownerNameEn": "Tran Dinh Long",
+   "ownerCode": "658",
+   "positionName": "Chủ tịch Hội đồng Quản trị",
+   "positionNameEn": "Chairman of Management Board",
+   "quantity": 1980000000,
+   "percentage": 0.25796,
+   "ownerType": "INDIVIDUAL",
+   "updateDate": "2026-07-30T09:16:14.78",
+   "publicDate": "2026-06-30"
+  },
+  {
+   "ownerName": "Vũ Thị Hiền",
+   "ownerNameEn": "Vu Thi Hien",
+   "ownerCode": "30399",
+   "positionName": null,
+   "positionNameEn": null,
+   "quantity": 528000000,
+   "percentage": 0.06879,
+   "ownerType": "INDIVIDUAL",
+   "updateDate": "2026-07-30T09:16:15.79",
+   "publicDate": "2026-06-30"
+  },
+  {
+   "ownerName": "Trần Vũ Minh",
+   "ownerNameEn": "Tran Vu Minh",
+   "ownerCode": "813789",
+   "positionName": null,
+   "positionNameEn": null,
+   "quantity": 240652290,
+   "percentage": 0.0285,
+   "ownerType": "INDIVIDUAL",
+   "updateDate": "2026-11-05T17:29:57.8",
+   "publicDate": "2026-11-05"
+  },
+  {
+   "ownerName": "Trần Tuấn Dương",
+   "ownerNameEn": "Tran Tuan Duong",
+   "ownerCode": "659",
+   "positionName": "Phó Chủ tịch Hội đồng Quản trị",
+   "positionNameEn": "Vice Chairman of Management Board",
+   "quantity": 177556764,
+   "percentage": 0.023133,
+   "ownerType": "INDIVIDUAL",
+   "updateDate": "2026-07-30T09:16:10.69",
+   "publicDate": "2026-06-30"
+  },
+  {
+   "ownerName": "Nguyễn Mạnh Tuấn",
+   "ownerNameEn": "Nguyen Manh Tuan",
+   "ownerCode": "661",
+   "positionName": "Phó Chủ tịch Hội đồng Quản trị",
+   "positionNameEn": "Vice Chairman of Management Board",
+   "quantity": 174088076,
+   "percentage": 0.0227,
+   "ownerType": "INDIVIDUAL",
+   "updateDate": "2026-07-30T09:16:12.737",
+   "publicDate": "2026-06-30"
+  },
+  {
+   "ownerName": "Nguyễn Ngọc Quang",
+   "ownerNameEn": "NGUYEN NGOC QUANG",
+   "ownerCode": "663",
+   "positionName": "Thành viên Hội đồng Quản trị",
+   "positionNameEn": "Member of Management Board",
+   "quantity": 131434285,
+   "percentage": 0.0156,
+   "ownerType": "INDIVIDUAL",
+   "updateDate": "2026-07-09T16:58:23.533",
+   "publicDate": "2026-07-09"
+  }
+ ]
+}

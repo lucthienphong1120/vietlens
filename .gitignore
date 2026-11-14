@@ -1,0 +1,36 @@
+# deps & build
+node_modules
+.output
+dist
+.tanstack
+*.log
+.DS_Store
+
+# env & local data
+.env
+.env.*
+!.env.example
+.data
+
+# test output
+playwright-report
+test-results
+
+# go
+services/gateway/bin/
+
+# python
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+
+# prototype preview deps
+prototype/node_modules
+
+# local AI-workflow state and notes (not part of the open-source project)
+.horsemoon/
+.impeccable/
+.claude/settings.local.json
+*.mp4

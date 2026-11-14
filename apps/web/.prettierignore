@@ -1,0 +1,9 @@
+node_modules
+.data
+dist
+.tanstack
+public
+pnpm-lock.yaml
+src/routeTree.gen.ts
+test-results
+playwright-report

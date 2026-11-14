@@ -1,0 +1,160 @@
+# Plans → entitlements (docs/01-product-spec.md §4). Code checks entitlements,
+# never plan names. Prices in VND, before VAT. -1 = unlimited.
+# Consumers: apps/web (decides tier from subscription), services/gateway
+# internal/entitlement (applies it; mirrored by hand until `task gen`).
+version: 1
+currency: VND
+
+plans:
+  free:
+    name: Free
+    price_month: 0
+    price_year: 0
+  pro:
+    name: Pro
+    price_month: 249000
+    price_year: 2390000   # −20%
+    trial_days: 7         # real trial, no auto-charge (VietQR)
+  max:
+    name: Max
+    price_month: 699000
+    price_year: 6710000
+  team:
+    name: Team
+    price_month_from: 2990000
+    seats_included: 5
+    price_year: null      # báo giá (quote on request)
+
+entitlements:
+  free:
+    realtime_quotes: false
+    quote_delay_sec: 900              # F-10: EOD, trễ 15 phút
+    regime.exposure: false            # F-11: state only
+    regime.history: false
+    strategy.capital_calc: false      # F-12: playbook only
+    sectors.max_level: 1              # F-20: ICB level 1, no tail
+    sectors.tail_weeks: 0
+    sector_flows: false               # F-21
+    desk.full_symbols: vn30           # F-30: VN30 + 5 others/day
+    desk.extra_symbols_per_day: 5
+    analysts.full_detail: false       # verdict + summary only
+    weights.presets: 0                # F-31
+    radar.limit: 10                   # F-40
+    radar.refresh_sec: 86400          # EOD
+    screener.saved: 0                 # F-41
+    alerts.max: 3                     # F-42
+    alerts.channels: [email]
+    agents.max: 1                     # F-44 (docs/13 D6)
+    ai.questions_per_day: 10          # Hỏi AI quota, app.usage_counters
+    backtest: none                    # F-43
+    chart.history_years: 1            # F-50
+    chart.indicators: 3
+    chart.intraday_1m: false
+    financials.quarters: 4
+    financials.export: false
+    trade_plan.visible: false         # {locked: true}
+    compare.max: 0                    # F-51
+    price_board.max: 0                # F-52
+    price_board.depth: false
+    news.delay_sec: 3600              # F-60
+    news.impact_filter: false
+    macro.sector_links: false         # F-61
+    watchlist.max_lists: 1            # F-70
+    watchlist.max_symbols: 12
+    portfolio.max: 1                  # F-71/72
+    paper_accounts: 0                 # F-73
+    performance_report: false         # F-74
+    team_workspace: false             # F-80..82
+    export_pdf: false
+    api: false
+  pro:
+    realtime_quotes: true
+    quote_delay_sec: 0
+    regime.exposure: true
+    regime.history: false
+    strategy.capital_calc: true
+    sectors.max_level: 2
+    sectors.tail_weeks: 4
+    sector_flows: true
+    desk.full_symbols: all
+    analysts.full_detail: true
+    weights.presets: 1
+    radar.limit: -1
+    radar.refresh_sec: 900
+    screener.saved: 3
+    alerts.max: 30
+    alerts.channels: [email, telegram, push]
+    agents.max: 5                     # F-44 (docs/13 D6)
+    ai.questions_per_day: -1          # Hỏi AI quota, app.usage_counters
+    backtest: stats
+    chart.history_years: 10
+    chart.indicators: -1
+    chart.intraday_1m: false
+    financials.quarters: 20
+    financials.export: false
+    trade_plan.visible: true
+    compare.max: 2
+    price_board.max: 1
+    price_board.depth: false
+    news.delay_sec: 0
+    news.impact_filter: false
+    macro.sector_links: false
+    watchlist.max_lists: 10
+    watchlist.max_symbols: -1
+    portfolio.max: 5
+    paper_accounts: 1
+    performance_report: true
+    team_workspace: false
+    export_pdf: false
+    api: false
+  max:
+    realtime_quotes: true
+    quote_delay_sec: 0
+    regime.exposure: true
+    regime.history: true
+    strategy.capital_calc: true
+    strategy.scenarios: true
+    sectors.max_level: 3
+    sectors.tail_weeks: 12
+    sector_flows: true
+    sector_flows.foreign: true
+    desk.full_symbols: all
+    analysts.full_detail: true
+    analysts.score_history: true
+    weights.presets: 10
+    radar.limit: -1
+    radar.refresh_sec: 60
+    screener.saved: 30
+    alerts.max: 200
+    alerts.channels: [email, telegram, push, zalo, webhook]
+    agents.max: 20                    # F-44 (docs/13 D6)
+    ai.questions_per_day: -1          # Hỏi AI quota, app.usage_counters
+    backtest: custom
+    chart.history_years: 10
+    chart.indicators: -1
+    chart.intraday_1m: true
+    financials.quarters: 40
+    financials.export: true
+    trade_plan.visible: true
+    compare.max: 4
+    price_board.max: -1
+    price_board.depth: true
+    news.delay_sec: 0
+    news.impact_filter: true
+    macro.sector_links: true
+    watchlist.max_lists: -1
+    watchlist.max_symbols: -1
+    portfolio.max: -1
+    paper_accounts: 5
+    performance_report: true
+    team_workspace: false
+    export_pdf: true
+    api: false
+  team:
+    inherits: max
+    weights.presets: shared
+    watchlist.shared: true
+    portfolio.shared: true
+    team_workspace: true
+    export_pdf: true
+    api: true
