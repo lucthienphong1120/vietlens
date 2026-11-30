@@ -1,6 +1,6 @@
 # VietLens · Bộ tài liệu dự án
 
-> Cập nhật 30/11/2026 · VietLens là bản cá nhân phát triển tiếp từ Horsemoon theo giấy phép MIT. Tình trạng tích hợp dữ liệu, giới hạn xác thực và lựa chọn nhà cung cấp đã được tổng hợp trong tài liệu 16.
+> Cập nhật 30/11/2026 · VietLens là bản cá nhân phát triển tiếp từ Horsemoon theo giấy phép MIT. Rà soát nguồn API, giới hạn vận hành, quyền dữ liệu và tình trạng adapter nằm ở tài liệu 08 và 16.
 
 ## Đọc theo mục đích
 
@@ -25,13 +25,14 @@
 | [05-roadmap.md](05-roadmap.md) | Phase 0–5, rủi ro, Definition of Done | Phase 0 đang làm |
 | [06-upgrade-plan.md](06-upgrade-plan.md) | Kế hoạch nâng cấp trên UI `apps/web/`: phân chia BFF (TanStack ↔ Go), `MarketSource`, nâng cấp từng trang, sprint S1–S4 | S1–S2 phần UI xong; S3 chưa bắt đầu |
 | [07-artifacts-design-prompt.md](07-artifacts-design-prompt.md) | Prompt thiết kế UI/UX cho Artifacts: Main + A–E | Main, A, B, C đã dùng; D, E còn lại |
-| [08-api-providers.md](08-api-providers.md) | Nghiên cứu DNSE V2, SSI FastConnect V3, vnstock → VCI/KBS: endpoint, auth, realtime, rate limit, điều khoản, checklist spike | Bổ sung kết quả rà soát mới ở tài liệu 16 |
+| [08-api-providers.md](08-api-providers.md) | Nghiên cứu DNSE, SSI, TCBS, FHSC, Vnstock/VCI/KBS và FiinGroup: endpoint, auth, rate limit, quyền dữ liệu, tình trạng code và checklist spike | Rà soát 30/11/2026; chưa kiểm thử live bằng credential |
 | [09-ui-ux-handoff.md](09-ui-ux-handoff.md) | Bàn giao UI/UX: trạng thái từng màn, trạng thái toàn app (gói, độ tươi, theme), ánh xạ component, chênh lệch với spec, quyết định D1–D6 | Port xong toàn bộ dashboard |
 | [10-analytics-methodology.md](10-analytics-methodology.md) | Phương pháp phân tích v0.2: nhãn chuẩn, nền/pivot, 6 nhà phân tích, hội tụ, Early Score, regime, trade plan, RRG, backtest | v0.2, snapshot đã khớp |
 | [11-web-as-built.md](11-web-as-built.md) | ⭐ **Hiện trạng `apps/web/`**: bản đồ route, seam `MarketSource`, fixture còn lại, tier/entitlement, workspace, AI engine, test, nợ kỹ thuật | Mới |
 | [12-architecture-exploration.md](12-architecture-exploration.md) | ⭐ **Quyết định đã chốt K1–K11, câu hỏi mở Q1–Q14 kèm khuyến nghị**, dọn dẹp trước khi code, lát cắt dọc đầu tiên, mẫu ADR | Mới, mở để thảo luận |
 | [14-screeners-performance-accumulation-bounce.md](14-screeners-performance-accumulation-bounce.md) | Bộ lọc nhanh: Hiệu suất, Tích lũy, Hồi & Điều chỉnh — công thức, UI/UX, lỗi điều chỉnh giá cần sửa trước | v0.1 đề xuất, có prototype |
-| [16-provider-selection.md](16-provider-selection.md) | So sánh hiện trạng, phí công khai, token, độ bền vận hành và mức phù hợp của TCBS, DNSE, FHSC, SSI, Vnstock và FiinGroup | Rà soát tài liệu; chưa kiểm thử API live |
+| [16-provider-selection.md](16-provider-selection.md) | So sánh hiện trạng, auth/token, giới hạn, coverage, chất lượng cần kiểm tra, quyền sử dụng và mức phù hợp của VCI, DNSE, TCBS, FHSC, SSI, Vnstock và FiinGroup | Rà soát tài liệu/mã ngày 30/11/2026; chưa kiểm thử API live |
+| [17-comparable-repositories.md](17-comparable-repositories.md) | Đối chiếu bốn repo công khai gần VietLens, bài học áp dụng được và rủi ro không nên sao chép | Rà soát README/mã công khai ngày 30/11/2026 |
 | [adr/](adr/README.md) | ADR cho từng câu hỏi ở `12`: 0001 web ↔ Gateway, 0002 Postgres hai schema, 0003 codegen, 0004 adapter đa nguồn | 4 ADR đề xuất, chờ chấp nhận |
 
 Mã nguồn liên quan:
@@ -63,8 +64,8 @@ Danh sách đầy đủ các quyết định đã chốt: [12](12-architecture-e
 - [ ] Chốt số hạn mức gói còn lệch (Bộ lọc, Hỏi AI, Agents) → [12](12-architecture-exploration.md) Q9
 
 **Không phải code (chặn việc public):**
-- [x] Nghiên cứu tài liệu 3 nguồn API → [08](08-api-providers.md)
-- [ ] Gửi văn bản hỏi DNSE và SSI về quyền hiển thị dữ liệu cho người dùng cuối, đồng thời xin báo giá data vendor
+- [x] Rà soát tài liệu nhiều nguồn API và hiện trạng adapter → [08](08-api-providers.md), [16](16-provider-selection.md)
+- [ ] Xác nhận bằng văn bản quyền hiển thị/phân phối và chi phí với DNSE, SSI, TCBS, FHSC; xin báo giá data vendor
 - [ ] Spike kiểm thử thực tế với key thật (checklist ở [08](08-api-providers.md) §5)
 - [ ] Hẹn luật sư: tư vấn đầu tư chứng khoán, bản quyền phân phối dữ liệu giá, và câu chữ của Trợ lý AI
 - [ ] Chốt giá VND cho các gói

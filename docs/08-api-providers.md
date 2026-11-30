@@ -1,30 +1,29 @@
-# 08 · Nghiên cứu 3 nguồn cung cấp API: DNSE · SSI FastConnect · vnstock (VCI/KBS)
+# 08 · Nghiên cứu API: DNSE · SSI · TCBS · FHSC · Vnstock/VCI/KBS · FiinGroup
 
-> Ngày khảo sát: **2026-11-07**. Nguồn thông tin: tài liệu chính thức, đặc tả OpenAPI và mã nguồn SDK/thư viện.
-> **Chưa gọi thử endpoint thật nào, cũng chưa dùng credential.** Phần nào cần kiểm thử thực tế được ghi ở §5.
-> Ký hiệu: **[XN]** đã xác nhận từ tài liệu hoặc mã nguồn chính thức · **[SL]** suy luận · **[3RD]** nguồn cộng đồng.
+> Khảo sát kỹ thuật ban đầu: **2026-11-07**. Rà soát và đính chính: **2026-11-30**. Dùng tài liệu API/điều khoản công khai và mã VietLens; không dùng credential hay gọi dữ liệu trực tiếp trong lần rà soát mới. So sánh và quyết định cập nhật: [16-provider-selection.md](16-provider-selection.md).
+> **Chưa kiểm chứng quyền truy cập thực tế, độ ổn định, chất lượng dữ liệu hoặc SLA bằng tài khoản nhà cung cấp.** Ký hiệu: **[XN]** xác nhận từ nguồn chính thức/mã hiện có · **[SL]** suy luận cần kiểm tra.
 
 ---
 
 ## 0. Tóm tắt điều hành
 
-| | **DNSE LightSpeed API V2** | **SSI FastConnect V3** | **vnstock 4.x → VCI/KBS** |
+| | **DNSE LightSpeed** | **SSI FastConnect V3** | **Vnstock / VCI / KBS** |
 |---|---|---|---|
-| Loại | Chính thức, theo tài khoản CK | Chính thức, theo tài khoản CK | Thư viện Python bọc API nội bộ web (không chính thức) |
-| Realtime | ✅ WebSocket riêng (JSON/msgpack) | ✅ WebSocket thuần (V3) / SignalR (V2) | ❌ chỉ polling |
-| Lịch sử OHLC | `/price/ohlc` (1m→1W) | `ohlc` daily từ khi niêm yết, intraday 1 năm | VCI `gap-chart`, KBS `data_day` |
-| BCTC / company | ❌ | ❌ (chỉ corporate actions) | ✅ (đây là điểm mạnh duy nhất) |
-| Chi phí | Miễn phí cho khách DNSE | Miễn phí "hiện tại" | Community miễn phí, có gói sponsor |
-| **Phân phối cho user bên thứ ba** | ❌ **Cấm** nếu chưa có văn bản chấp thuận | ❌ **Cấm** (chỉ phục vụ giao dịch của chính chủ) | ❌ License vnstock yêu cầu thoả thuận riêng; VCI/KBS không cho phép |
-| Rủi ro vận hành | Thấp | Thấp. **V2 khai tử 30/06/2027** | **Cao**: endpoint đổi không báo, chặn IP cloud, PyPI quarantine |
+| Loại | API chính thức theo tài khoản | API chính thức theo đăng ký/key | Vnstock là phần mềm kết nối (kho cũ không còn hiện hành); VCI/KBS là nguồn riêng |
+| Realtime | WebSocket market data | WebSocket V3 | Phụ thuộc nguồn; Vnstock không phải máy chủ dữ liệu |
+| Lịch sử OHLC | REST 1m→1W theo tài liệu | Daily từ khi niêm yết; intraday 1 năm theo tài liệu | VCI `gap-chart`; KBS endpoint cần kiểm chứng |
+| Fundamentals | Không phải thế mạnh theo catalog đã rà soát | Chưa thấy bộ financial statements trong data API đã xem | VCI/KBS endpoints trong survey; VCI đang được VietLens gọi |
+| Chi phí | Không có biểu phí market-data hiện hành được xác nhận trong trang đã rà soát | Chưa xác nhận giá hiện hành | VCI/KBS endpoint không chính thức, không có giá/SLA được rà soát |
+| **Quyền bên thứ ba** | Điều khoản yêu cầu chấp thuận bằng văn bản và thủ tục liên quan trước khi phân phối, kể cả dữ liệu đã xử lý | Điều khoản FastConnect API Trading hạn chế chia sẻ; phạm vi key market-data-only cần SSI xác nhận | License Vnstock không cấp quyền nguồn dữ liệu; quyền VCI/KBS chưa xác nhận |
+| Rủi ro vận hành | Hạn mức, 8h/connection; giới hạn 100/200 chưa đồng nhất giữa phản hồi và tài liệu | Không có số rate limit công khai trong tài liệu đã xem; cần kiểm tra quyền/key | Endpoint có thể đổi/chặn; không có SLA; không khẳng định mọi IP cloud bị chặn |
 
 ### Năm phát hiện làm thay đổi tài liệu thiết kế hiện tại
 
-1. **Cả 3 nguồn đều không cho hiển thị dữ liệu, kể cả dữ liệu đã xử lý (chỉ báo, tín hiệu), cho người dùng VietLens mà không có thoả thuận riêng.** Việc này đẩy câu hỏi "data vendor license với HOSE/HNX" (đang để ở giai đoạn Thương mại trong `04-data-sources.md`) lên **trước MVP public**. Nếu chưa có thoả thuận, các nguồn này chỉ dùng được cho nội bộ: R&D, backtest, đối soát.
-2. **DNSE V2 không còn dùng MQTT.** Realtime đi qua WebSocket riêng tại `wss://ws-openapi.dnse.com.vn/v1/stream`, ký HMAC. MQTT chỉ còn ở V1, mà V1 bắt server giữ mật khẩu thật của tài khoản CK. Cần sửa `02-architecture.md` và `03-data-gateway.md`, chỗ đang ghi "DNSE MQTT".
-3. **SSI FastConnect V2 (`fc-data.ssi.com.vn`) sắp khai tử.** Bản V2 chỉ được sửa lỗi đến 31/12/2026 và tắt sau 30/06/2027. Nên tích hợp thẳng V3, vì V3 có SDK chính thức cho Go và TypeScript (MIT).
-4. **vnstock đang bị PyPI quarantine (từ 2026-09-24), và có sự cố bảo mật được chính tác giả thừa nhận.** Các bản cũ ghi chỉ dẫn vào `AGENTS.md` và file cấu hình của AI agent; thư viện `vnai` gửi telemetry. Bản 5 đóng mã. → **Không dùng vnstock làm dependency runtime.**
-5. **BCTC lịch sử sâu:** bản community của vnstock chỉ trả 4 kỳ. Chỉ còn cách gọi thẳng VCI/KBS (rủi ro ToS) hoặc mua của data vendor trả phí.
+1. **Rào cản public là quyền dữ liệu, không chỉ là quyền gọi API.** Điều khoản DNSE nêu rõ giới hạn sử dụng và yêu cầu chấp thuận bằng văn bản cho việc cung cấp dữ liệu cho bên thứ ba, kể cả dữ liệu đã xử lý. Điều khoản SSI đã đọc thuộc nhóm FastConnect API Trading; cần xác nhận áp dụng cho scope key chỉ đọc. Không suy rộng điều khoản chưa đọc của TCBS/FHSC/VCI/KBS.
+2. **DNSE market data hiện dùng WebSocket; không nhầm với MQTT V1.** Tài liệu hiện tại công bố 200 streams/connection, nhưng fixture `auth_success` trong repo có `subscriptions_max:100`; pool mặc định cấu hình 200 và nay giảm capacity theo negotiated limit. Xem §1.4 và tài liệu 16.
+3. **Không coi mốc tắt SSI V2 là đã xác nhận trong lần này.** Ngày 30/06/2027 và các mốc V2 trong khảo sát cũ chưa được đối chiếu lại với changelog/điều khoản chính thức hiện hành; không dùng làm deadline triển khai tới khi xác minh.
+4. **Kho Vnstock trên tài khoản cá nhân là lịch sử.** README hiện tại của `thinh-vu/vnstock` hướng tới tài liệu V6 và tổ chức `vnstock-hq`; không cài bản hiện hành từ kho cũ. V6 nhấn mạnh chọn nguồn tường minh, chuẩn hóa dữ liệu cục bộ, lỗi có mã và source context; quyền phần mềm không cấp quyền dữ liệu bên thứ ba.
+5. **Có ứng viên mới đáng đánh giá.** TCBS có đăng ký API key miễn phí theo workflow, token JWT tối đa 8 giờ qua iOTP và API key có vòng đời riêng. FHSC có market data, lịch sử tự doanh tối đa 5 năm/không phân trang và bộ phân tích tài chính theo kỳ. FiinGroup công bố datafeed tích hợp ứng dụng nhưng không nêu giá công khai. Cả ba vẫn cần spike/điều khoản trước khi chọn.
 
 ---
 
@@ -39,14 +38,14 @@
 - **Credential:** gồm `API Key` và `API Secret`. Secret chỉ hiện một lần; tạo lại key thì key cũ mất hiệu lực ngay.
 - **Trading token** (OTP, sống 8 giờ): chỉ cần khi đặt lệnh. **Market data không cần.**
 - **Sandbox** (`sb-openapi.dnse.com.vn`, OTP `666666`): chỉ có order/position, **không có market data**.
-- **Chi phí:** không có bảng giá. Dữ liệu được ghi là "miễn phí cho khách hàng DNSE".
+- **Chi phí:** không tìm thấy biểu phí market-data hiện hành trong các trang đã kiểm tra; hỏi DNSE theo loại tài khoản và mục đích sử dụng. Không ghi “miễn phí lâu dài” nếu chưa có xác nhận bằng văn bản.
 
 ### 1.2 Xác thực REST, base URL `https://openapi.dnse.com.vn` [XN]
 Mỗi request cần các header sau:
 ```
 x-api-key: <API_KEY>
 Date: <RFC1123 UTC>            # lệch tối đa ±1 phút; vài trang ghi X-Aux-Date → cần thử
-version: 2026-07-23            # pin cứng; bản này có breaking change (orderId → string)
+version: 2026-07-23            # giá trị đang pin trong code; đối chiếu changelog trước khi nâng
 X-Signature: Signature keyId="<KEY>",algorithm="hmac-sha256",headers="(request-target) date",signature="<SIG>",nonce="<NONCE>"
 ```
 Cách tính `SIG`:
@@ -80,7 +79,7 @@ Nonce phải mới ở mỗi request. Lỗi xác thực trả `OA-400`.
 ### 1.4 Realtime: WebSocket `wss://ws-openapi.dnse.com.vn/v1/stream?encoding=json|msgpack` [XN]
 1. Server gửi `welcome`. Client phải gửi lệnh auth trong vòng **30 giây**:
    `{"action":"auth","api_key","signature":hex(HMAC(secret,"{key}:{ts}:{nonce}")),"timestamp","nonce"}`
-2. Server trả `auth_success`, kèm `rate_limit {messages_per_second:100, subscriptions_max:100}`.
+2. Server trả `auth_success`, trong đó có `rate_limit`. Tài liệu WebSocket hiện hành ghi 200 streams/connection; fixture `auth_success` trong repo ghi `subscriptions_max:100`. Dùng giới hạn thương lượng từ server và xác nhận theo tài khoản, không giả định 100 hay 200 là thống nhất.
 3. Subscribe: `{"action":"subscribe","channels":[{"name":"tick.G1.json","symbols":["ACB","HPG"]}]}`
 
 | Channel | Nội dung |
@@ -94,8 +93,8 @@ Nonce phải mới ở mỗi request. Lỗi xác thực trả `OA-400`.
 
 - `boardId`: G1 là lô chẵn, G4 lô lẻ, T* là thoả thuận.
 - **Giới hạn kết nối:**
-  - Tối đa 10 kết nối mỗi user.
-  - Số stream mỗi kết nối: tài liệu ghi 200, nhưng `auth_success` trả 100. Hai con số này mâu thuẫn.
+  - Tài liệu công khai ghi tối đa 10 kết nối mỗi user và 200 streams mỗi kết nối.
+  - Fixture đã lưu trong VietLens có `auth_success.subscriptions_max=100` và một thông báo lỗi giới hạn 200 channels. Đây là mẫu trong repo, không phải phép đo mới; cần kiểm tra hành vi thực tế. Pool mặc định cấu hình 200, nay tự giảm theo `subscriptions_max` và phân hoạch lại; cần kiểm chứng live vì fixture/tài liệu khác nhau.
   - Mỗi kết nối sống tối đa 8 giờ, sau đó bị đóng với close code 1008.
 - **Ping/pong:** server ping mỗi 3 phút, client phải trả pong trong 60 giây.
 - **Close code 1013:** client tiêu thụ quá chậm.
@@ -126,7 +125,7 @@ Nguồn: [Điều khoản LightSpeed API](https://hdsd.dnse.com.vn/die-u-khoa-n-
 - **Kích hoạt:** email kích hoạt đến sau 2–4 giờ làm việc. Sau đó ký hợp đồng điện tử, xác nhận OTP, và tạo key trên Developer Portal.
 - **Credential V3:** `client_id`, `apiKey`, `apiSecret`. Có thể tạo key theo scope, ví dụ key chỉ đọc data. Key UAT và Production tách riêng (UAT chưa mở).
 - **V2:** `ConsumerID`, `ConsumerSecret`, `PrivateKey` (key RSA, chỉ dùng cho Trading). **Bắt buộc whitelist IP cố định.** Chưa rõ V3 có yêu cầu này không.
-- **Chi phí:** "hiện chưa thu phí".
+- **Chi phí:** chưa xác nhận biểu phí hiện hành từ nguồn chính thức trong lần rà soát này.
 - **Thời hạn:** key hiệu lực 1 năm. Bị tạm ngưng nếu **90 ngày không kết nối**, nên nếu chỉ dùng làm nguồn dự phòng thì cần job keep-alive.
 
 ### 2.2 Xác thực V3 [XN]
@@ -134,7 +133,7 @@ Nguồn: [Điều khoản LightSpeed API](https://hdsd.dnse.com.vn/die-u-khoa-n-
 - **Response:** `{tokenType:"Bearer", accessToken, expiresAt, refreshToken, refreshExpiresAt}`.
 - **Làm mới token:** `POST /api/v3/auth/refresh`.
 - **Header cho REST:** `Authorization: Bearer <token>`.
-- **Lưu ý:** `expiresAt` trong ví dụ lúc là epoch giây, lúc là mili-giây. Cần kiểm tra.
+- **Lưu ý:** ví dụ response refresh trên tài liệu V3 hiện dùng epoch milliseconds (`expiresAt`, `refreshExpiresAt`). Xác nhận đơn vị trong response thật; không diễn giải nhầm milliseconds thành giây.
 - **V2:** `POST https://fc-data.ssi.com.vn/api/v2/Market/AccessToken` với body `{consumerID, consumerSecret}`. Token là JWT RS256, sống lâu hơn 1 giờ.
 
 ### 2.3 REST data V3: `https://api.ssi.com.vn/api/v3/data/` [XN]
@@ -185,38 +184,35 @@ Nguồn: [Điều khoản LightSpeed API](https://hdsd.dnse.com.vn/die-u-khoa-n-
 ### 2.6 Điều khoản [XN]
 Nguồn: https://developers.ssi.com.vn/term-condition
 
-- **Mục 3:** dữ liệu "chỉ phục vụ cho mục đích giao dịch chứng khoán của Khách hàng". Không được cung cấp cho bên thứ ba, dù là dữ liệu gốc hay đã xử lý.
-- **Mục 4.3:** SSI có thể ngừng dịch vụ mà không báo trước.
-- **Tổng quan V3** có nhắc tới "đối tác fintech". [SL] Có thể có thoả thuận B2B riêng, nhưng không có tài liệu công khai.
+- Điều khoản được mở có tên “Điều khoản và Điều kiện Đăng ký Dịch vụ Fast Connect API”. Mục 3 nêu nghĩa vụ khách hàng của **Fast Connect API Trading**: dữ liệu chỉ phục vụ giao dịch chứng khoán của khách hàng, không cung cấp cho bên thứ ba dù nguyên gốc hay đã xử lý.
+- Mục 4.3 cho phép SSI ngừng dịch vụ theo quyết định của SSI.
+- Không đủ căn cứ từ trang này để kết luận điều khoản áp dụng y hệt cho mọi API key chỉ đọc market data hoặc mọi hợp đồng đối tác. Trước khi chọn SSI cho VietLens public, yêu cầu SSI xác nhận bằng văn bản phạm vi áp dụng cho đúng sản phẩm/scope key.
 
-### 2.7 SDK V3 (MIT, v3.3.2, phát hành 20/10/2026)
+### 2.7 SDK V3
 - Python: `pip install ssi-sdk`.
 - **Go:** `github.com/SSI-Securities-Inc/ssi-sdk-go/v3`. Hợp với gateway Go.
 - **Node/TS:** `@ssi.developer/ssi-sdk`. Hợp với TanStack Start.
 - .NET: `SSIDeveloper.FastConnect.Sdk`.
-- SDK V2 (org `SSI-Securities-Corporation`) gần như ngừng phát triển từ 2024.
+- Tên package/SDK được ghi từ khảo sát trước; trước khi thêm dependency hãy xác nhận version, license và trạng thái hỗ trợ tại repo/portal chính thức. Chưa xác minh lại ngày phát hành hoặc mốc kết thúc hỗ trợ V2 trong lần này.
 
 ---
 
-## 3. vnstock 4.x và các API nội bộ VCI / KBS
+## 3. Vnstock, VCI và KBS
 
-**Nguồn:** repo `thinh-vu/vnstock` @ `71b853f` (2026-10-13), các file `LICENSE.md`, `CHANGELOG.md`, `vnstock/explorer/{vci,kbs}/*.py`.
+### 3.1 Tình trạng và phạm vi giấy phép [XN]
+- README của `thinh-vu/vnstock` ghi đây là kho lịch sử, không còn là nơi phát triển mã hiện hành; tài liệu và phát hành mới hướng tới Vnstock V6 và tổ chức `vnstock-hq`.
+- Vnstock là công cụ kết nối/chuẩn hóa phía người dùng, không phải một “Vnstock data API” độc lập; nguồn và phạm vi phụ thuộc phiên bản hiện hành, tài khoản và điều khoản từng provider.
+- Không suy giấy phép của Vnstock V6 từ repo lịch sử hoặc các bản cũ; kiểm tra license/điều kiện ở kênh phát hành hiện tại. Dù được quyền dùng phần mềm, vẫn cần quyền riêng từ provider dữ liệu.
+- License phần mềm không cấp quyền đối với dữ liệu, API, chỉ số hoặc nội dung nguồn bên thứ ba. VietLens không dùng Vnstock trong runtime ingest hiện tại.
+- **Đính chính:** khảo sát 07/11 nêu PyPI quarantine, ghi file cấu hình AI, telemetry và giới hạn phiên bản như sự kiện hiện hành. Lần rà soát này không có nguồn gốc hiện hành để xác minh các khẳng định đó; không dùng chúng làm kết luận hoặc căn cứ chọn provider. Cũng không mặc định các giới hạn của Vnstock 4.x/community áp dụng cho thư viện và gói hiện hành.
 
-### 3.1 Tình trạng [XN]
-- **Phiên bản:** `4.0.9`. License là "Custom (Personal Use)", proprietary.
-- **PyPI quarantine:** gói `vnstock` và `vnai` bị quarantine từ khoảng 2026-09-24, PyPI hiện trả danh sách phiên bản rỗng. Tác giả chuyển sang kho riêng `--extra-index-url https://vnstocks.com/api/simple`.
-- **Bản 5:** là gói biên dịch sẵn, đóng mã. Repo GitHub chỉ giữ bản 4.x "phục vụ tham khảo lịch sử".
-- **Bảo mật:**
-  - CHANGELOG 4.0.9 thừa nhận các bản cũ, mỗi lần `import`, đã ghi chỉ dẫn vào `AGENTS.md` và file cấu hình global của Claude Code, Codex và Antigravity.
-  - `vnai` bọc mọi hàm. Theo báo cáo cộng đồng [3RD], nó gửi telemetry về `hq.vnstocks.com` mỗi 300 giây.
-- **Rate limit do thư viện tự áp:** Guest 20 request/phút, Community 60, Sponsor 180–600 [XN-thứ cấp]. Có báo cáo thư viện gọi `sys.exit()` khi chạm limit.
+### 3.2 VCI / Vietcap và KBS: ghi chú adapter lịch sử
 
-### 3.2 Kiến trúc và module
-- **Hai kiểu API:** `Quote`, `Listing`, `Company`, `Finance`, `Trading` (adapter qua `ProviderRegistry`), hoặc UI hợp nhất `Market()`, `Reference()`, `Fundamental()`.
-- **Nguồn mặc định:** **KBS**.
-- **Nguồn được hỗ trợ:** VCI, KBS, MSN (FX, crypto, chỉ số thế giới), FMarket (quỹ mở).
-- **TCBS:** đã bị loại.
-- **Screener:** không có trong bản community.
+Các bảng endpoint dưới đây là ghi chú kỹ thuật từ khảo sát mã thư viện 4.x và các phản hồi đã quan sát; **không phải API contract, cam kết của VCI/KBS hoặc quyền sử dụng**. VietLens gọi trực tiếp một số VCI endpoints bằng client riêng; trong mã ingest hiện tại không thấy adapter KBS. Bảng cũ không nên được hiểu là các provider này đang được Vnstock/runtime sử dụng hoặc còn được V6 hỗ trợ.
+
+#### 3.2.1 Snapshot thư viện 4.x được dùng trong khảo sát cũ
+
+Các ghi chú dưới đây mô tả snapshot thư viện 4.x nêu trong khảo sát ban đầu, không phải danh sách tính năng hoặc giá/license của sản phẩm Vnstock hiện hành. “TCBS đã bị loại” chỉ nói về snapshot đó; không dùng khảo sát cũ để khẳng định V6 có hay không hỗ trợ TCBS. Đối chiếu tài liệu V6 và điều kiện license trước khi spike.
 
 | Module | VCI | KBS |
 |---|---|---|
@@ -228,7 +224,7 @@ Nguồn: https://developers.ssi.com.vn/term-condition
 | `Finance`: balance_sheet, income_statement, cash_flow, ratio. Dạng wide, khác schema theo ngành (ngân hàng, chứng khoán, bảo hiểm, thường) | ✓ | ✓ |
 | `Trading.price_board` → giá trần/sàn/tham chiếu, OHLC, 3 mức bid/ask, khối ngoại | ✓ | ✓ |
 
-**Giới hạn:** bản community khoá Finance ở **4 kỳ** (`effective_limit = 4`). Lịch sử sâu nằm trong bản trả phí `vnstock_data`.
+**Giới hạn lịch sử của snapshot:** mã community 4.x được khảo sát có giới hạn Finance 4 kỳ (`effective_limit = 4`). Không suy ra giới hạn này áp dụng cho phiên bản hiện hành hoặc nguồn khác; kiểm tra package/version và quyền cụ thể trước khi dùng.
 
 ### 3.3 Endpoint gốc (REST/JSON, không cần auth) [XN theo mã nguồn, chưa kiểm tra còn sống]
 
@@ -265,77 +261,99 @@ Nguồn: https://developers.ssi.com.vn/term-condition
 - Giá vàng SJC/BTMC.
 - Tỷ giá Vietcombank: `vietcombank.com.vn/api/exchangerates/exportexcel`.
 
-### 3.4 Chặn truy cập và độ ổn định [XN]
-- **VCI chặn IP Google Colab/Kaggle** (issue #186). [SL] Server đặt trên GCP/AWS có thể cũng bị chặn.
-- Endpoint đổi mà không báo trước: GraphQL chuyển sang REST năm 2026. Từng trả 502 khi hệ thống KRX nâng cấp.
-- vnstock có module nhận diện Cloudflare 1015, captcha, Akamai và AWS WAF. [SL] Điều này gợi ý các nguồn có đặt WAF.
-- Không có tài liệu nào về ngưỡng rate limit thật. Cộng đồng tự giới hạn ở khoảng 1 request/giây.
+### 3.4 Chặn truy cập và độ ổn định
+- VCI/KBS endpoints trong survey không có SLA hoặc quota chính thức được xác nhận ở lần rà soát này.
+- Mã VCI client của VietLens đặt giới hạn request theo host, retry có hạn và ngắt gọi host khi gặp 403/418 hoặc nhiều timeout liên tiếp. Comment trong code ghi nhận một lần IQ host timeout rồi trả 418 vào 13/11/2026. Một trường hợp này không chứng minh mọi IP cloud bị chặn.
+- Endpoint hoặc schema có thể đổi; do đó cần canary, lưu phản hồi mẫu và kiểm tra đối soát dữ liệu. Không suy ra quyền truy cập/phân phối từ việc endpoint không yêu cầu API key.
 
-### 3.5 Giấy phép [XN]
-Nguồn: `LICENSE.md` bản license-2026.09.
-
-- **Bản Cộng đồng:** chỉ dành cho cá nhân, học tập và nghiên cứu.
-- **Cần thoả thuận văn bản riêng** với "sản phẩm mà giá trị chính là cấp cho bên thứ ba khả năng truy xuất dữ liệu thị trường". VietLens gần như chắc chắn thuộc diện này.
-- **Vnstock bảo lưu quyền** với "schema, taxonomy, mapping và logic chuẩn hoá". Vì vậy adapter tự viết phải là **clean-room**, không chép mapping của họ.
-- **License không cấp quyền nào với dữ liệu của bên thứ ba** (VCI, KBS…).
+### 3.5 Giấy phép và quyền dữ liệu [XN]
+- Tham chiếu [README kho Vnstock lịch sử](https://github.com/thinh-vu/vnstock), [tổ chức mã nguồn hiện hành](https://github.com/vnstock-hq) và [tài liệu Vnstock V6](https://vnstocks.com/docs/vnstock/v6); kiểm tra license của đúng bản phát hành trước khi tích hợp.
+- Dùng Vnstock trong phần mềm hoặc sản phẩm cung cấp khả năng truy xuất cho bên thứ ba cần đối chiếu chính xác license và phạm vi ngoại lệ. Dùng một thư viện để gọi API không mở rộng quyền nguồn.
+- API VCI/KBS truy cập được không đồng nghĩa được phép lưu, hiển thị hoặc phân phối; cần xem điều khoản của chính nguồn và yêu cầu xác nhận. “Clean-room” là mô tả quy trình kỹ thuật, không phải kết luận pháp lý.
 
 ---
 
 ## 4. Khuyến nghị cập nhật chiến lược nguồn
 
-| Giai đoạn | Cũ (`04-data-sources.md`) | Đề xuất mới |
+| Giai đoạn | Lựa chọn | Điều kiện / trạng thái |
 |---|---|---|
-| Dev / nội bộ | vnstock + DNSE | **DNSE V2 WebSocket** (realtime) + **SSI V3 REST** (EOD, giá điều chỉnh, sự kiện quyền) + **adapter VCI/KBS clean-room** (BCTC, company, news). Bỏ dependency vnstock |
-| MVP public | vnstock + DNSE | ⚠️ **Phải xin trước** văn bản chấp thuận của DNSE và/hoặc thoả thuận B2B với SSI, **hoặc** ký data vendor (FiinGroup, Vietstock, StoxPlus) hay license dữ liệu HOSE/HNX. Chưa có những thứ này thì chỉ chạy private beta hoặc dùng dữ liệu trễ hay demo |
-| Thương mại | Vendor trả phí làm primary | Giữ nguyên. DNSE và SSI chuyển sang vai trò đối soát nội bộ |
+| Dev, EOD | VCI qua client hiện có | Đã có trong Python ingest; endpoint không chính thức, chưa xác nhận quyền sử dụng hoặc SLA. |
+| Dev, realtime | DNSE LightSpeed | `ingest-rt` riêng dùng DNSE; không phải adapter DNSE tổng quát trong Gateway. Cần xác minh giới hạn subscription thực tế; reconnect sau khi đóng không phải xoay chủ động. |
+| Spike provider có tài liệu | TCBS hoặc FHSC | Chưa tích hợp. Đo chất lượng, quota, expiry, điều chỉnh giá, coverage và điều khoản trước khi triển khai adapter. |
+| Nhiều người dùng / thương mại | Datafeed theo hợp đồng | Lấy văn bản cấp quyền cho downstream use, API/app, số người dùng, dữ liệu hiển thị/đã xử lý, lưu trữ, độ trễ, SLA và phí. FiinGroup là ứng viên để xin đề xuất, không phải đã có license. |
 
-**Việc cần sửa trong tài liệu thiết kế:**
-- `02-architecture.md` và `03-data-gateway.md`: thay "DNSE MQTT" bằng "DNSE WebSocket (HMAC, json/msgpack)". `ingest-rt` cần:
-  - xoay kết nối mỗi 8 giờ;
-  - chạy tối đa 10 kết nối, mỗi kết nối 100–200 stream;
-  - ping/pong;
-  - xử lý close code 1013.
-- Adapter SSI: chuyển sang V3 (Go SDK). Thêm job keep-alive để key không bị khoá sau 90 ngày.
-- Tầng ACL cần chuẩn hoá:
-  - giá dạng string (SSI);
-  - đơn vị nghìn đồng (DNSE);
-  - timestamp lúc là `{Seconds,Nanos}`, lúc là chuỗi;
-  - side `BU/SD` (SSI V2) và `B/S` (SSI V3).
-- Kiểm tra lại giả định deploy serverless: SSI V2 bắt whitelist IP, và DNSE có thể yêu cầu IP riêng.
+**Hiện trạng mã cần giữ đúng trong tài liệu:**
+- VCI runtime nằm trong `services/py/ingest/.../providers/vci`; không phải Vnstock dependency. Chưa thấy KBS, TCBS, FHSC hoặc SSI adapters trong runtime.
+- `services/gateway/cmd/ingest-rt` dùng `internal/realtime` cho DNSE stream. `services/gateway/internal/provider/dnse` vẫn trả `ErrNotImplemented` cho quotes/bars/subscribe.
+- Mỗi mã trong pool đăng ký nhiều kênh; tài liệu DNSE ghi 200 streams/connection trong khi fixture `auth_success` của repo ghi 100. Pool nay hạ capacity theo negotiated cap và reconnect sau lỗi subscribe để không âm thầm đánh dấu kênh bị từ chối là đã hoạt động. Vẫn cần kiểm chứng live cách server đếm channel×symbol.
+- Connection reconnect sau khi bị server đóng; code hiện tại không chủ động make-before-break trước thời hạn 8 giờ.
+- Dữ liệu phải chuẩn hóa đơn vị, giá điều chỉnh/chưa điều chỉnh, timestamp, null/missing, nguồn và `received_at`; schema endpoint không đủ để chứng minh chất lượng hay point-in-time.
 
 ---
 
-## 5. Danh sách cần kiểm thử thực tế (spike 1–2 ngày mỗi nguồn)
+## 5. Danh sách cần kiểm thử thực tế
 
-**Pháp lý (ưu tiên 1)**
-1. Gửi văn bản hỏi DNSE (hello@dnse.com.vn) và SSI (qua RM hoặc developer portal): có gói đối tác cho phép hiển thị dữ liệu đã xử lý cho người dùng cuối không, phí bao nhiêu, ràng buộc gì (độ trễ, ghi nguồn, giới hạn số user).
-2. Hỏi luật sư về market data license của HOSE/HNX/VNX, ToS của Vietcap/KBS, và có cần thoả thuận với Vnstock không.
+**Quyền sử dụng và chi phí (ưu tiên 1)**
+1. Hỏi DNSE, SSI, TCBS và FHSC về quyền dùng dữ liệu đã xử lý, hiển thị cho user cuối, lưu cache/lịch sử, số user, độ trễ, attribution và phí; xác định đúng loại key và sản phẩm được đăng ký.
+2. Xin báo giá/hợp đồng FiinGroup Datafeed hoặc vendor khác; yêu cầu điều khoản redistribution trong sản phẩm cụ thể, không chỉ quyền gọi API.
+3. Rà soát điều khoản nguồn VCI/KBS và license phần mềm Vnstock tách biệt; hỏi luật sư về market-data rights HOSE/HNX/VNX nếu xây dịch vụ public.
 
 **DNSE**
-3. Header ngày nào được chấp nhận: `Date` hay `X-Aux-Date`.
-4. Giới hạn WebSocket thực tế: 100 hay 200 stream mỗi kết nối, "stream" tính theo channel hay theo channel × mã, có đủ cho khoảng 1.600 mã × (tick + top_price) không.
-5. Độ sâu lịch sử của `/price/ohlc` theo từng resolution. Kiểm tra phân trang qua `nextTime`.
-6. Đơn vị giá và trường `time`. Quan sát hành vi ngoài giờ giao dịch và giờ nghỉ trưa (sandbox không có market data).
+4. Ghi `auth_success.rate_limit.subscriptions_max`, giới hạn khi subscribe và quy tắc đếm channel×symbol; so sánh với fixture repo và regression test pool. Xác nhận bằng kiểm thử live có kiểm soát.
+5. Kiểm tra version REST hiện hành, header ngày, chiều sâu `/price/ohlc`, phân trang `nextTime`, đơn vị giá/timestamp và dữ liệu ngoài giờ.
 
 **SSI**
-7. Con số rate limit thật, đọc từ header `X-RATELIMIT-*`.
-8. Thời hạn token và đơn vị của `expiresAt`.
-9. `pageSize` tối đa.
-10. `ohlc` của V3 trả giá đã điều chỉnh hay chưa.
-11. V3 có bắt whitelist IP không.
-12. Endpoint tải CSV theo ngày.
+6. Ghi rate limit từ header `X-RATELIMIT-*`, `pageSize` tối đa và retry; xác nhận giá V3 đã điều chỉnh chưa, whitelist IP, corporate actions/market-file và scope dữ liệu của key.
 
-**VCI / KBS**
-13. Endpoint còn sống không, gọi thử từ IP dân dụng và IP cloud (VPS, GCP, Cloudflare).
-14. Header tối thiểu cần gửi.
-15. Độ sâu lịch sử của `gap-chart` và `data_day`.
-16. BCTC qua KBS có phân trang sâu được không. Giá trả về đã điều chỉnh hay chưa.
-17. Ngưỡng rate limit và hành vi khi vượt (429, Cloudflare 1015, bị ban).
+**FHSC / TCBS**
+7. FHSC: kiểm tra phân trang OHLC, dữ liệu tự doanh 5 năm không phân trang, mã metric/ngày công bố, quota theo tier và timestamp.
+8. TCBS: kiểm tra expiry/renewal API key, JWT expiry, rate limit, lịch sử/adjusted bars và reconnect WebSocket.
+
+**VCI / KBS nếu được phép kiểm thử**
+9. Xác nhận endpoint/schema, header, chiều sâu, điều chỉnh lịch sử và rate-limit; không thử né chặn hoặc dùng proxy để vượt biện pháp bảo vệ.
 
 ---
 
-## 6. Cập nhật lựa chọn nhà cung cấp (30/11/2026)
+## 6. Rà soát nguồn và hiện trạng (30/11/2026)
 
-Phần khảo sát ban đầu ở trên không phải xác nhận thử nghiệm thực tế. Bảng giá DNSE/SSI, quyền hiển thị dữ liệu cho bên thứ ba và độ ổn định endpoint VCI/KBS vẫn cần xác nhận với nhà cung cấp. So sánh cập nhật TCBS, DNSE, FHSC, SSI, Vnstock và FiinGroup nằm tại [16-provider-selection.md](16-provider-selection.md).
+Đã mở tài liệu chính thức DNSE authentication/rate limits/WebSocket/terms; SSI V3 OHLC/refresh/terms; TCBS workflow/token/key expiry and extension/long-term bars/WebSocket; FHSC overview/rate limits/OHLC/proprietary history/financial analysis; Vnstock current docs/license; và FiinGroup API Datafeed/schema. Mở được tài liệu không đồng nghĩa đã gọi API thành công.
 
-Trạng thái trong mã VietLens hiện tại: VCI được dùng cho ingest ngày không cần API key cá nhân; DNSE Key/Secret chỉ dùng trong luồng realtime/market data. Chưa có adapter chạy được cho TCBS, FHSC hay SSI. Không hiểu “không cần key VCI” là bảo đảm endpoint miễn phí lâu dài, có SLA, hoặc được phân phối dữ liệu.
+Trong runtime hiện tại, VCI được dùng cho ingest ngày/fundamentals; DNSE dùng cho lịch giao dịch và tiến trình realtime riêng. Không thấy adapter runtime cho KBS, TCBS, FHSC hoặc SSI. DNSE generic provider vẫn là stub. Không suy ra endpoint VCI miễn phí dài hạn, có SLA hoặc được phép phân phối chỉ vì không cần API key.
+
+## 7. Bổ sung nghiên cứu sâu: vòng đời credential, giao thức và schema
+
+Các điểm dưới đây được đối chiếu lại với trang tài liệu chính thức và mã VietLens. Đây vẫn là nghiên cứu tài liệu, không phải kiểm thử với tài khoản nhà cung cấp.
+
+### 7.1 TCBS iFlash: hai vòng đời credential và WebSocket dạng text
+
+- **Tách hai hạn dùng:** Access JWT sống tối đa 8 giờ và được lấy bằng API Key + iOTP. API Key có hạn dùng riêng; endpoint `apikey/info` trả `expireDate` ISO 8601 theo múi giờ `+07:00`. Gia hạn cần iOTP, tính hạn mới từ lúc gia hạn (không cộng dồn), và key đã hết hạn không thể gia hạn—phải tạo key khác trên TCInvest. Vì vậy vận hành phải theo dõi cả JWT lẫn ngày hết hạn API Key; không thể chỉ dùng refresh loop kiểu OAuth server-to-server.
+- **Ràng buộc tương tác:** lấy JWT cần mã iOTP của người dùng. Điều này phù hợp với spike tự host có người vận hành, nhưng chưa chứng minh phù hợp cho ingest unattended lâu dài hoặc dùng một credential cá nhân phục vụ nhiều người.
+- **WebSocket không phải JSON:** tài liệu bảng giá mô tả text frame phân tách bằng `|`; auth là `d|a|||<base64(JWT)>`, cần đợi phản hồi xác thực thành công rồi mới subscribe. Heartbeat cũng là text protocol; tài liệu yêu cầu tắt WebSocket control-frame auto-ping của thư viện và nêu timeout 15 giây. Sau reconnect cần auth lại, khôi phục subscriptions và lấy snapshot để đồng bộ trạng thái.
+- **Dữ liệu nến dài hạn:** endpoint `bars-long-term` dùng `resolution=D|W|M`, `to` là epoch giây và `countBack`; response có `tradingDate` UTC. Tài liệu không xác nhận trường OHLCV là adjusted hay không, cũng không đưa số quota/SLA. Phải đối chiếu qua ngày chia cổ tức/phát hành trước khi dùng làm chuỗi giá cho chỉ báo/backtest.
+
+### 7.2 FHSC: API thị trường đơn giản hơn, schema cơ bản có độ biến thiên
+
+- OpenAPI đang công bố version `0.2.0-preview.3`. GET market-data dùng API key `X-FH-APIKEY`; HMAC được mô tả cho nhóm account/trading. Rate limit khác nhau theo tier Free/Pro/Enterprise; tài liệu nêu HTTP 429 và `X-RateLimit-Reset`, không nêu con số request/phút cụ thể.
+- Endpoint phân tích tài chính trả khoảng 200 mã chỉ tiêu/row, danh sách field thay đổi theo loại hình doanh nghiệp và có nhiều giá trị `null`. Không map toàn bộ vào schema cố định bằng tên cột suy đoán; lưu raw/version schema, lập dictionary metric có kiểm soát, và giữ kỳ/năm công bố cùng ngày dữ liệu thực sự khả dụng.
+- Lịch sử tự doanh hỗ trợ tối đa 5 năm, `1D`, không phân trang; phiên không có giao dịch bị lược khỏi chuỗi. Khi dựng daily time series phải reindex theo lịch giao dịch và phân biệt “không có dòng” với “giá trị 0”.
+
+### 7.3 FiinGroup Datafeed: độ phủ schema hữu ích, nhưng quyền sử dụng vẫn là điều khoản hợp đồng
+
+- Trang sản phẩm mô tả tích hợp API vào hệ thống, website và ứng dụng; schema HOSE Stock V2 công khai các trường giá thô và giá điều chỉnh, dữ liệu khối ngoại khớp lệnh/thỏa thuận, cùng volume/value. Đây là tín hiệu phù hợp để đưa FiinGroup vào vòng xin proposal cho sản phẩm nhiều người dùng, không phải bằng chứng về SLA, lịch sử đầy đủ, phí hoặc quyền redistribution cụ thể của VietLens.
+- Khi hỏi báo giá, yêu cầu xác nhận rõ: nhóm dữ liệu/sàn, lịch sử và độ trễ, giới hạn API, lịch sửa dữ liệu, quyền lưu/cache, hiển thị cho user cuối, tạo chỉ báo/tín hiệu, backtest và xuất báo cáo; yêu cầu mẫu payload có version và quy trình thông báo schema drift.
+
+### 7.4 DNSE: phân biệt luồng runtime với adapter Gateway còn dang dở
+
+- Tiến trình `cmd/ingest-rt` hiện dùng `encoding=json`; package `internal/provider/dnse` còn một hằng URL `encoding=msgpack` cùng TODO cho WebSocket, không phải đường runtime realtime đã xác minh. Tài liệu self-host được chỉnh theo URL JSON của `ingest-rt`.
+- `ingest-rt` mặc định `RT_PER_CONN=200`, tối đa 10 kết nối. Pool đã dùng `auth_success.rate_limit.subscriptions_max` và cap trong lỗi để giảm capacity, phân hoạch lại và reconnect sau subscribe bị từ chối. Mỗi mã hiện gắn nhiều kênh, còn cách DNSE tính quota theo channel hay channel×symbol phải xác nhận bằng thử nghiệm. Do đó không được coi 200 là capacity được đảm bảo.
+- Kết nối hiện reconnect sau khi server đóng; không thấy proactive rotation/make-before-break trước mốc 8 giờ. Chưa đưa ra khuyến nghị deploy tải lớn cho tới khi có kiểm thử negotiated cap, mất tick khi reconnect và resubscribe.
+
+### 7.5 Bộ spike có thể chạy và đầu ra bắt buộc
+
+1. **Trước khi gọi API:** lưu bản điều khoản/version của key và xin xác nhận bằng văn bản về downstream use; không đưa credential cá nhân lên môi trường public.
+2. **EOD — TCBS/FHSC/VCI:** dùng cùng một panel mã HOSE/HNX/UPCOM gồm mã đang giao dịch, mã ngừng/hủy niêm yết và các ngày có corporate action. Lưu raw payload, ngày giao dịch, `received_at`, provider/version; báo cáo coverage, bản ghi trùng/thiếu, đơn vị giá/volume và sai khác adjusted/unadjusted. Không gộp “không có dữ liệu” thành số 0.
+3. **Fundamentals — FHSC/VCI:** so sánh tối thiểu một doanh nghiệp ngân hàng, một công ty chứng khoán và một doanh nghiệp phi tài chính; lập mapping theo metric code, kỳ, ngày công bố và nullability. Từ chối dùng dữ liệu cho backtest nếu không xác định được thời điểm dữ liệu trở nên khả dụng.
+4. **Realtime — DNSE/TCBS:** ghi thời gian client nhận, sequence/timestamp nguồn nếu có, số lần reconnect, thời gian hồi phục, khoảng mất tick và độ đầy đủ snapshot. Với DNSE thử ngưỡng server trả về và lỗi cap; với TCBS thử auth text, heartbeat, snapshot sau reconnect và hết JWT.
+5. **Quyết định:** chỉ chọn provider sau khi có artifact gồm payload mẫu đã khử bí mật, kết quả chất lượng, giới hạn đo được theo key, chi phí/quyền bằng văn bản và danh sách lỗi chưa giải quyết. Tài liệu API trả HTTP 200 không được tính là kiểm chứng SLA.
+
+Nguồn đã đối chiếu bổ sung: [TCBS workflow](https://developers.tcbs.com.vn/docs/v1.0.0/workflow/), [TCBS hạn dùng API Key](https://developers.tcbs.com.vn/docs/v1.0.0/auth/apikey-info/), [gia hạn API Key](https://developers.tcbs.com.vn/docs/v1.0.0/auth/apikey-extend/), [TCBS OHLCV dài hạn](https://developers.tcbs.com.vn/docs/v1.0.0/stock/bars-long-term/), [TCBS WebSocket bảng giá](https://developers.tcbs.com.vn/docs/v1.0.0/stock/ws-price-board/), [FHSC rate limits](https://developers.fhsc.com.vn/rate-limits.md), [FHSC lịch sử tự doanh](https://developers.fhsc.com.vn/api-reference/bang-gia-thi-truong/lich-su-giao-dich-tu-doanh.md), [FHSC phân tích tài chính theo kỳ](https://developers.fhsc.com.vn/api-reference/phan-tich-co-ban/phan-tich-tai-chinh-doanh-nghiep-theo-ky), [FiinGroup Datafeed](https://fiingroup.vn/vi/giai-phap-du-lieu-chung-khoan-api-datafeed-microsite.html) và [FiinGroup HOSE Stock V2 schema](https://datafeed.fiingroup.vn/api-giao-dich/co-phieu/co-phieu/hose-stock-v2.md).

@@ -46,15 +46,8 @@ export function Footer({ sections }: { sections: boolean }) {
           <AnchorLink id="faq">{t('Hỏi đáp')}</AnchorLink>
         </FooterCol>
         <FooterCol title={t('Pháp lý')}>
-          {/* TODO: legal pages (01 §8) not published yet. */}
           <span className="c-subtle flex min-h-[32px] items-center text-[13px]">
-            {t('Điều khoản sử dụng')}
-          </span>
-          <span className="c-subtle flex min-h-[32px] items-center text-[13px]">
-            {t('Chính sách bảo mật')}
-          </span>
-          <span className="c-subtle flex min-h-[32px] items-center text-[13px]">
-            {t('Miễn trừ trách nhiệm')}
+            {t('Tài liệu pháp lý sẽ được công bố sau khi rà soát.')}
           </span>
         </FooterCol>
       </div>

@@ -2,17 +2,20 @@
  * "Báo cho tôi khi…" (prototype `AlertDialog`). Channels and quota follow
  * TIERS[tier] (01 §4.2).
  *
- * TODO(alerts): submit is a client-side stub. Persist through the alerts backend
- * behind /dashboard/alerts (count real alerts for the quota, deliver per channel).
+ * Rules are persisted by the alerts backend. Channels not yet delivered in the MVP
+ * are still recorded, but the dialog must not imply that they will send.
  */
 import { useEffect, useState } from 'react'
+import { useRouter } from '@tanstack/react-router'
 import { Lock } from 'lucide-react'
 import { ALL_CHANNELS, TIERS } from '../../lib/domain'
 import { cx, fmtP } from '../../lib/format'
-import { useApp } from '../../lib/AppProvider'
+import { message, useApp } from '../../lib/AppProvider'
 import { useHm } from '../../lib/hm-state'
 import { useI18n } from '../../lib/i18n'
 import { Button, Dialog, Field, Input, Select } from '../../components/ui'
+import { createAlert } from '../alerts/api'
+import { CH_DELIVERED, type AlertRuleInput, type Channel } from '../alerts/meta'
 
 type Cond = 'above' | 'below' | 'vol'
 const CONDS: { v: Cond; l: string; verb: string }[] = [
@@ -41,6 +44,7 @@ export function AlertDialog({
   refPrice: number
 }) {
   const { t, lang } = useI18n()
+  const router = useRouter()
   const { tier, upgrade } = useHm()
   const app = useApp()
   const [cond, setCond] = useState<Cond>('above')
@@ -48,6 +52,7 @@ export function AlertDialog({
   const [ch, setCh] = useState<string[]>(['Email'])
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
+  const [saving, setSaving] = useState(false)
   const plan = TIERS[tier]
   const allowed = plan.channels
 
@@ -70,7 +75,8 @@ export function AlertDialog({
     setCond(c)
     setVal(c === 'vol' ? '1.5' : fmtP(refPrice))
   }
-  const submit = () => {
+  const submit = async () => {
+    if (saving) return
     const v = parseNum(val)
     if (!Number.isFinite(v) || v <= 0)
       return setError(
@@ -81,10 +87,29 @@ export function AlertDialog({
     if (cond !== 'vol' && v > 1_000_000) return setError(t('Ngưỡng giá không hợp lệ.'))
     if (!ch.length) return setError(t('Chọn ít nhất một kênh nhận.'))
     setError('')
-    setDone(true)
-    app.notify(t('Đã đặt cảnh báo {s}.').replace('{s}', symbol))
+    setSaving(true)
+    try {
+      const input: AlertRuleInput = {
+        kind: cond,
+        target: symbol,
+        value: v,
+        note: '',
+        channels: ch as Channel[],
+        once: true,
+      }
+      await createAlert({ data: input })
+      setDone(true)
+      app.notify(t('Đã lưu cảnh báo {s}.').replace('{s}', symbol))
+      void router.invalidate().catch((e) => app.notify(message(e)))
+    } catch (e) {
+      setError(message(e))
+    } finally {
+      setSaving(false)
+    }
   }
   const condMeta = CONDS.find((c) => c.v === cond)!
+  const delivered = ch.filter((c) => CH_DELIVERED.has(c as Channel))
+  const skipped = ch.filter((c) => !CH_DELIVERED.has(c as Channel))
 
   return (
     <Dialog
@@ -100,16 +125,31 @@ export function AlertDialog({
             <Button ghost onClick={onClose}>
               {t('Hủy')}
             </Button>
-            <Button onClick={submit}>{t('Lưu cảnh báo')}</Button>
+            <Button onClick={submit} disabled={saving}>
+              {saving ? t('Đang lưu…') : t('Lưu cảnh báo')}
+            </Button>
           </>
         )
       }
     >
       {done ? (
         <p className="text-[14px] c-muted" role="status">
-          {t('VietLens sẽ gửi qua')} <span className="c-fg">{ch.join(', ')}</span> {t('khi')}{' '}
-          {symbol} {t(condMeta.verb)}{' '}
+          {t('Đã lưu cảnh báo cho')} <span className="c-fg">{symbol}</span> {t('khi')}{' '}
+          {t(condMeta.verb)}{' '}
           <span className="num c-fg">{cond === 'vol' ? `${val}× ${t('TB20')}` : val}</span>.{' '}
+          {delivered.length > 0 ? (
+            <>
+              {t('Kênh đang hoạt động')}: <span className="c-fg">{delivered.join(', ')}</span>.
+            </>
+          ) : (
+            t('Hiện chưa có kênh gửi nào được hỗ trợ.')
+          )}{' '}
+          {skipped.length > 0 && (
+            <span className="block mt-2">
+              {t('Các kênh này đã lưu nhưng chưa gửi trong MVP')}: {skipped.join(', ')}.
+            </span>
+          )}{' '}
+          {t('Quy tắc sẽ tự tạm dừng sau lần kích hoạt đầu tiên.')} {' '}
           {lang === 'en'
             ? `The ${plan.name} plan allows up to ${plan.alerts} alerts.`
             : `Gói ${plan.name} đặt được tối đa ${plan.alerts} cảnh báo.`}
@@ -196,6 +236,11 @@ export function AlertDialog({
               </p>
             )}
           </fieldset>
+          {skipped.length > 0 && (
+            <p className="text-[12px] c-muted" role="note">
+              {t('MVP hiện chỉ gửi Email; các kênh khác sẽ được lưu nhưng chưa gửi.')}
+            </p>
+          )}
           {error && (
             <p role="alert" className="text-[13px] c-coral">
               {error}

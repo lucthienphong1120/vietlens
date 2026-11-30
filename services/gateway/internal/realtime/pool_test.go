@@ -3,6 +3,7 @@ package realtime
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -22,6 +23,8 @@ type fakeStream struct {
 	// closeAfterSub closes the first connection with this code after the subscribe.
 	closeAfterSub websocket.StatusCode
 	authOK        bool
+	rateLimit     int
+	errorCap      int
 	dataAfterSub  []string
 }
 
@@ -63,7 +66,11 @@ func (f *fakeStream) handler(t *testing.T) http.Handler {
 			c.Close(websocket.StatusPolicyViolation, "auth")
 			return
 		}
-		send(`{"action":"auth_success","rate_limit":{"messages_per_second":100,"subscriptions_max":100}}`)
+		limit := f.rateLimit
+		if limit <= 0 {
+			limit = 200
+		}
+		send(fmt.Sprintf(`{"action":"auth_success","rate_limit":{"messages_per_second":100,"subscriptions_max":%d}}`, limit))
 		send(`{"action":"ping","timestamp":777}`)
 		for {
 			m := read()
@@ -71,6 +78,10 @@ func (f *fakeStream) handler(t *testing.T) http.Handler {
 				return
 			}
 			if m["action"] == "subscribe" {
+				if f.errorCap > 0 && idx == 0 {
+					send(fmt.Sprintf(`{"action":"error","code":"MAX_CHANNELS_EXCEEDED","message":"MAX_CHANNELS_EXCEEDED: max %d channels"}`, f.errorCap))
+					continue
+				}
 				send(`{"action":"subscribed","channel":"tick.G1.msgpack","status":"active"}`)
 				for _, d := range f.dataAfterSub {
 					send(d)
@@ -175,6 +186,29 @@ func TestPoolAuthSubscribePong(t *testing.T) {
 	if p.Authed() != 1 {
 		t.Errorf("authed connections %d", p.Authed())
 	}
+}
+
+func TestPoolUsesNegotiatedSubscriptionLimit(t *testing.T) {
+	f := &fakeStream{authOK: true, rateLimit: 100}
+	p, _ := startPool(t, f, func(any) {})
+	waitFor(t, 3*time.Second, func() bool { return p.Authed() == 1 && p.Capacity() == 48 })
+}
+
+func TestPoolLowersSubscriptionLimitFromServerError(t *testing.T) {
+	f := &fakeStream{authOK: true, rateLimit: 200, errorCap: 100}
+	p, _ := startPool(t, f, func(any) {})
+	waitFor(t, 3*time.Second, func() bool {
+		sessions := f.snapshot()
+		if p.Capacity() != 48 || len(sessions) < 2 {
+			return false
+		}
+		for _, msg := range sessions[1] {
+			if msg["action"] == "subscribe" {
+				return true
+			}
+		}
+		return false
+	})
 }
 
 func TestPoolReconnectsAndResubscribesAfter1008(t *testing.T) {

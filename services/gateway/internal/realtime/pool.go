@@ -14,7 +14,7 @@ import (
 )
 
 // PoolConfig sizes the DNSE connection pool (docs/08 §1.4: ≤10 connections per
-// user; live: 200 channel×symbol streams per connection).
+// user; configured per-connection streams are clamped to the server's negotiated cap).
 type PoolConfig struct {
 	URL, Key, Secret string
 	PerConn          int
@@ -48,6 +48,8 @@ type Pool struct {
 
 	mu      sync.Mutex
 	groups  [][]string
+	plan    []string
+	perConn int
 	changed chan struct{}
 }
 
@@ -67,18 +69,21 @@ func NewPool(cfg PoolConfig, emit func(any), log *slog.Logger) *Pool {
 	if cfg.Backoff == nil {
 		cfg.Backoff = DefaultBackoff
 	}
-	return &Pool{cfg: cfg, emit: emit, log: log, changed: make(chan struct{}, 1)}
+	return &Pool{cfg: cfg, emit: emit, log: log, perConn: cfg.PerConn, changed: make(chan struct{}, 1)}
 }
 
 // Capacity is how many symbols the pool can stream.
 func (p *Pool) Capacity() int {
-	return Capacity(p.cfg.PerConn, p.cfg.MaxConns, StockChannels, len(Indices))
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return Capacity(p.perConn, p.cfg.MaxConns, StockChannels, len(Indices))
 }
 
 // SetPlan replaces the streamed symbols; connections subscribe/unsubscribe the difference.
 func (p *Pool) SetPlan(symbols []string) {
-	g := Assign(symbols, p.cfg.PerConn, p.cfg.MaxConns, StockChannels, len(Indices))
 	p.mu.Lock()
+	p.plan = slices.Clone(symbols)
+	g := Assign(p.plan, p.perConn, p.cfg.MaxConns, StockChannels, len(Indices))
 	same := slices.EqualFunc(g, p.groups, slices.Equal[[]string])
 	p.groups = g
 	p.mu.Unlock()
@@ -88,6 +93,30 @@ func (p *Pool) SetPlan(symbols []string) {
 		default:
 		}
 	}
+}
+
+// negotiateLimit lowers the per-connection stream budget from DNSE's negotiated
+// auth response or a MAX_CHANNELS_EXCEEDED error. It never increases a local cap.
+func (p *Pool) negotiateLimit(limit, idx int, r *runner) {
+	if limit <= 0 {
+		return
+	}
+	p.mu.Lock()
+	shrunk := limit < p.perConn
+	if shrunk {
+		p.perConn = limit
+		p.groups = Assign(p.plan, p.perConn, p.cfg.MaxConns, StockChannels, len(Indices))
+		select {
+		case p.changed <- struct{}{}:
+		default:
+		}
+	}
+	var current []string
+	if idx < len(p.groups) {
+		current = slices.Clone(p.groups[idx])
+	}
+	p.mu.Unlock()
+	r.set(current)
 }
 
 // Authed is the number of connections currently past auth_success.
@@ -240,6 +269,7 @@ func (p *Pool) session(ctx context.Context, idx int, r *runner) (websocket.Statu
 			return websocket.CloseStatus(err), false, err
 		}
 		if f.Control == "auth_success" {
+			p.negotiateLimit(f.RateLimit, idx, r)
 			break
 		}
 		if f.Control == "error" {
@@ -297,7 +327,14 @@ func (p *Pool) session(ctx context.Context, idx int, r *runner) (websocket.Statu
 		case "ping":
 			_ = write(PongMessage(f.Timestamp))
 		case "error":
-			p.log.Warn("dnse stream error", "conn", idx, "code", f.Code, "message", f.Message, "cap", CapFromError(f.Message))
+			cap := CapFromError(f.Message)
+			p.log.Warn("dnse stream error", "conn", idx, "code", f.Code, "message", f.Message, "cap", cap)
+			if cap > 0 {
+				p.negotiateLimit(cap, idx, r)
+				// A rejected subscribe may have applied none of its channels. Reconnect
+				// with the reduced plan instead of treating the old plan as subscribed.
+				return websocket.StatusPolicyViolation, true, fmt.Errorf("subscription cap %d", cap)
+			}
 		case "connection_expired":
 			p.log.Info("dnse stream expiring", "conn", idx)
 		case "":

@@ -4,7 +4,7 @@
 
 > **Phase 0–1 được thay bằng lộ trình S1–S4 trong [06-upgrade-plan.md](06-upgrade-plan.md) §5**: nâng cấp dần trên UI `apps/web/` có sẵn, không dựng lại frontend. Phase 2–5 giữ nguyên.
 >
-> **Trạng thái 07/11/2026:** UI cho gần như mọi tính năng đến Phase 4 đã có trên snapshot (`11-web-as-built.md`). Các checkbox dưới đây đo **phần backend/dữ liệu thật**, không phải UI. Việc kiến trúc kế tiếp: `12-architecture-exploration.md`.
+> **Trạng thái 30/11/2026:** UI cho gần như mọi tính năng đến Phase 4 đã có trên snapshot (`11-web-as-built.md`). Các checkbox dưới đây đo **phần backend/dữ liệu thật**, không phải UI. Rà soát nguồn API cập nhật ở `08-api-providers.md` và `16-provider-selection.md`. Việc kiến trúc kế tiếp: `12-architecture-exploration.md`.
 
 ## Phase 0 · Foundation (Tuần 1–3)
 
@@ -13,9 +13,9 @@
 - [x] `Taskfile.yml`: `task infra:up` (postgres+timescale, redis, nats, minio, mailpit), `task dev` (web + gateway), `task test`, `task lint`. Chưa chạy thử `infra:up` trên máy dev
 - [ ] Contracts + codegen (Go/Py/TS) cho `Symbol, Bar, Quote`: **schema xong** (12 schema + OpenAPI + `entitlements.yaml`, có `contracts:check`); codegen chưa nối (`12` Q10)
 - [ ] Migrations: `symbols, ohlcv_daily, trading_calendar, users, sessions`: bảng thị trường đã có trong `0001_init.sql`; bảng người dùng chờ `12` Q2
-- [x] Nghiên cứu tài liệu 3 nguồn API (DNSE V2, SSI FastConnect V3, vnstock → VCI/KBS). Kết quả ở `08-api-providers.md`
-- [ ] **Spike kiểm thử thực tế** với key thật, theo checklist ở `08-api-providers.md` §5. Gồm: header `Date`, giới hạn stream WS của DNSE, rate limit và giá điều chỉnh của SSI V3, VCI/KBS còn sống không khi gọi từ IP cloud. Cập nhật `04-data-sources.md`
-- [ ] **Gửi văn bản hỏi DNSE và SSI** về quyền hiển thị dữ liệu (kể cả dữ liệu đã xử lý) cho người dùng cuối: phí, điều kiện, gói đối tác. Song song, xin báo giá 1–2 data vendor (FiinGroup / Vietstock / StoxPlus)
+- [x] Rà soát tài liệu API và tình trạng adapter (DNSE, SSI, TCBS, FHSC, Vnstock/VCI/KBS, FiinGroup). Kết quả ở `08-api-providers.md` và `16-provider-selection.md`
+- [ ] **Spike kiểm thử thực tế** với key thật, theo checklist ở `08-api-providers.md` §5. Ưu tiên quyền/quota, DNSE negotiated streams, SSI rate-limit/adjusted price, TCBS token/key lifecycle, FHSC fundamentals/flows và VCI quality. Cập nhật `04-data-sources.md`
+- [ ] **Gửi văn bản hỏi DNSE, SSI, TCBS và FHSC** về quyền hiển thị dữ liệu cho người dùng cuối: phí, điều kiện, dữ liệu đã xử lý và phạm vi key. Song song, xin báo giá datafeed (FiinGroup / nhà cung cấp khác)
 - [ ] **Gặp luật sư** về tư vấn đầu tư, bản quyền dữ liệu, market data license của HOSE/HNX/VNX và ToS của Vietcap/KBS (chạy song song, không chặn dev nội bộ, nhưng **chặn việc public**)
 - [ ] CI: lint + test 3 ngôn ngữ, kiểm tra codegen (lệnh đã có trong `Taskfile.yml`, chưa có pipeline CI)
 - [ ] Chốt ADR cho `12` Q1, Q2, Q10 và làm lát cắt dọc đầu tiên (`12` §4)
@@ -24,7 +24,7 @@
 
 ## Phase 1 · Data Platform MVP (Tuần 4–8)
 
-- [ ] Python ingest (adapter tự viết, **không dùng vnstock**): EOD bars 1.600 mã (nạp lịch sử 10 năm từ SSI V3 `ohlc` daily, đối soát với KBS/VCI), corporate actions + giá điều chỉnh, financials, ratios, flows
+- [ ] Python ingest: chọn nguồn sau spike và xác nhận quyền. Hiện adapter VCI là nguồn runtime chính; chưa có SSI/KBS/TCBS/FHSC adapter. Đối soát EOD, corporate actions/adjusted price, financials, ratios và flows trước khi coi coverage/history là đạt
 - [ ] Raw zone (MinIO) + replay
 - [ ] Gateway: Adapter #1 + ACL + validator + tiered cache + singleflight + breaker + fallback DB
 - [ ] Analytics: indicators, RRG ngành (ICB L2), 6 điểm chuyên viên v1 (rule-based), Early Score, trade plan, market regime
@@ -36,9 +36,9 @@
 
 ## Phase 2 · Realtime + Alerts (Tuần 9–13)
 
-- [ ] `ingest-rt` DNSE V2 WebSocket (HMAC, pool ≤ 10 kết nối, xoay 8 giờ make-before-break) → NATS → Redis + nến 1m
+- [ ] Kiểm chứng `ingest-rt` DNSE WebSocket: pool hiện giảm capacity theo `subscriptions_max` từ auth hoặc lỗi vượt cap; kiểm thử live 100/200, phân bố channel×symbol, dữ liệu thiếu khi đổi plan và fallback REST. Còn reconnect sau server close, chưa có proactive make-before-break rotation. Sau đó kiểm tra luồng → NATS → Redis + nến 1m
 - [ ] WS hub + bảng giá realtime (F-52), Tổng quan realtime
-- [ ] Adapter #2 (SSI V3 WS/REST, VCI/KBS polling) → fallback chain thật, hedging, reconcile đêm
+- [ ] Adapter thứ hai chỉ sau khi chọn provider và xác nhận quyền; SSI V3 / FHSC / TCBS / KBS là các ứng viên chưa tích hợp. Sau đó xây fallback chain, reconcile và kiểm tra chất lượng
 - [ ] Alerter: rule engine (vượt pivot + vol, chạm vùng mua, thủng SL, đổi pha ngành), dedupe, outbox
 - [ ] Notify: email + Telegram bot + Web Push
 - [ ] Radar intraday
@@ -80,8 +80,8 @@
 | Rủi ro | Xác suất | Ảnh hưởng | Phương án |
 |---|---|---|---|
 | Nguồn free chặn IP / đổi API | Cao | Cao | ACL + ≥ 2 adapter mỗi capability + raw replay + canary. Egress IP cố định |
-| **Không được phép hiển thị dữ liệu DNSE/SSI cho người dùng** (điều khoản cấm cung cấp cho bên thứ ba, kể cả dữ liệu đã xử lý) | **Cao** | **Rất cao** (chặn public) | Gửi văn bản xin phép ngay Phase 0. Song song xin báo giá data vendor; nếu DNSE/SSI từ chối thì kéo việc ký vendor lên trước public. Trong lúc chờ: chỉ private beta hoặc dữ liệu demo |
-| SSI FastConnect V2 tắt sau 30/06/2027 | Chắc chắn | Trung bình | Tích hợp thẳng V3 ngay từ đầu |
+| Chưa có quyền downstream data cho dịch vụ public | **Cao** | **Rất cao** (chặn public) | Xin xác nhận theo từng provider/key/use case; song song báo giá datafeed. Không phát dữ liệu trước khi có quyền phù hợp |
+| Mốc kết thúc SSI FastConnect V2 chưa được xác minh lại | Chưa rõ | Trung bình | Không dựa vào ngày tắt trong khảo sát cũ; xác nhận changelog/SSI trước khi chọn phiên bản, ưu tiên adapter tách phiên bản |
 | Rủi ro pháp lý tư vấn đầu tư | Trung bình | Rất cao | Luật sư ngay Phase 0, định vị là "công cụ", disclaimer, không cá nhân hóa |
 | Chất lượng tín hiệu kém → churn | Trung bình | Cao | Backtest minh bạch, version mô hình, A/B trọng số |
 | Quá tải 9:00 mở phiên | Trung bình | Trung bình | Pre-warm, singleflight, coalescing WS, load test 5k user trước Phase 2 |

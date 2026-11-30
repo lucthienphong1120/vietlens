@@ -16,6 +16,8 @@ import { seedSector, seedSymbol, seedUser, testPool } from './fixtures/mkt'
 const pool = testPool()
 const free = { id: 'al_free', tier: 'free' as const }
 const pro = { id: 'al_pro', tier: 'pro' as const }
+const quotaUser = { id: 'al_quota', tier: 'free' as const }
+const raceUser = { id: 'al_race', tier: 'free' as const }
 const rule = (target = 'ALA') => ({
   kind: 'above' as const,
   target,
@@ -28,12 +30,16 @@ const rule = (target = 'ALA') => ({
 beforeAll(async () => {
   await seedUser(pool, free.id)
   await seedUser(pool, pro.id)
+  await seedUser(pool, quotaUser.id)
+  await seedUser(pool, raceUser.id)
   await seedSector(pool, { code: 'AL01', slug: 'al-ngan-hang', name: 'Ngân hàng AL' })
   for (const s of ['ALA', 'ALB', 'ALC', 'ALD'])
     await seedSymbol(pool, { symbol: s, sector: 'AL01' })
 })
 afterAll(async () => {
-  await pool.query('DELETE FROM app.users WHERE id = ANY($1)', [[free.id, pro.id]])
+  await pool.query('DELETE FROM app.users WHERE id = ANY($1)', [
+    [free.id, pro.id, quotaUser.id, raceUser.id],
+  ])
   await pool.end()
 })
 
@@ -65,6 +71,23 @@ describe('alert rules in app.alert_rules', () => {
     await expect(createRule(pro, { ...rule(), channels: ['Telegram'] })).resolves.toMatchObject({
       channels: ['Telegram'],
     })
+  })
+
+  it('counts enabled rules for quota and prevents re-enabling over the limit', async () => {
+    const first = await createRule(quotaUser, rule('ALA'))
+    await createRule(quotaUser, rule('ALB'))
+    await createRule(quotaUser, rule('ALC'))
+    await updateRule(quotaUser, first.id, { enabled: false })
+    await expect(createRule(quotaUser, rule('ALD'))).resolves.toMatchObject({ enabled: true })
+    await expect(updateRule(quotaUser, first.id, { enabled: true })).rejects.toThrow(/tối đa 3/)
+  })
+
+  it('serializes concurrent creates so they cannot exceed the enabled-rule quota', async () => {
+    const results = await Promise.allSettled(
+      ['ALA', 'ALB', 'ALC', 'ALD'].map((symbol) => createRule(raceUser, rule(symbol))),
+    )
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(3)
+    expect(await listRules(raceUser)).toHaveLength(3)
   })
 
   it('validates targets against mkt.symbols and sector slugs', async () => {

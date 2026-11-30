@@ -372,7 +372,7 @@ async def run(symbols):
             await upsert_canonical(results)    # COPY + ON CONFLICT
             await checkpoint(chunk)
 ```
-- **Không dùng vnstock** (PyPI quarantine, license, rủi ro supply-chain). Adapter KBS/VCI tự viết bằng httpx, viết clean-room từ quan sát HTTP, không chép mapping của vnstock.
+- VietLens hiện không dùng Vnstock runtime; `vnstock-oapi` là phần mềm kết nối có license riêng, không phải provider và không cấp quyền dữ liệu nguồn. Các khẳng định cũ về PyPI quarantine/rủi ro supply-chain chưa được xác minh từ nguồn gốc hiện hành. VCI client tự viết đang dùng trong ingest; KBS mới là phương án khảo sát, chưa thấy adapter runtime. Kiểm tra điều khoản nguồn trước khi lưu hoặc phân phối dữ liệu; “clean-room” không tự cấp quyền.
 - **VCI:** gửi `Referer`/`Origin: https://trading.vietcap.com.vn/`. Riêng BCTC cần lấy cookie từ `GET /priceboard` trước. Gặp 403 kèm trang HTML thì phân loại là `ErrBlocked` (xem §4.1).
 - **SSI V3:** số liệu trả về dạng string, ngày `YYYY/MM/DD`. Mỗi request `corporateActions` chỉ lấy tối đa 5 ngày, nên phải chia nhỏ khoảng ngày.
 - **Incremental:** chỉ lấy từ `max(d)` đã có −3 ngày (để tự sửa dữ liệu muộn). Full refresh chỉ chạy cuối tuần.

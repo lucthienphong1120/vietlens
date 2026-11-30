@@ -87,9 +87,9 @@ Khung monorepo §3 đã dựng, chạy được và đã commit. **UI web đã p
                  Notify: Email (SES/Resend) · Telegram Bot · Zalo OA · Web Push
 ```
 
-`*` VCI/KBS là API nội bộ web, không chính thức. Adapter tự viết theo kiểu clean-room, **không dùng thư viện vnstock**: PyPI quarantine, license hạn chế, rủi ro supply-chain. TCBS đã bị loại. Chi tiết ở [`08-api-providers.md`](08-api-providers.md).
+`*` VCI/KBS là API web không chính thức; hiện runtime VietLens dùng client VCI tự viết và chưa thấy adapter KBS. Vnstock/`vnstock-oapi` không nằm trong runtime: đó là phần mềm kết nối có license riêng, không phải data host và không cấp quyền dữ liệu của nguồn. Các kết luận cũ về PyPI quarantine/supply-chain chưa được xác minh bằng nguồn gốc hiện hành; TCBS hiện có tài liệu iFlash và là ứng viên spike, chưa tích hợp. Chi tiết ở [`08-api-providers.md`](08-api-providers.md) và [`16-provider-selection.md`](16-provider-selection.md).
 
-> ⚖️ **Ràng buộc pháp lý:** điều khoản của DNSE và SSI cấm cung cấp dữ liệu, kể cả dữ liệu đã xử lý, cho bên thứ ba nếu chưa có thoả thuận. Kiến trúc này chạy được cho dev/nội bộ. Muốn public thì cần thoả thuận với DNSE/SSI hoặc ký data vendor (xem `04-data-sources.md` §1).
+> ⚖ **Ràng buộc dữ liệu:** DNSE yêu cầu chấp thuận bằng văn bản và các thủ tục liên quan trước khi phân phối dữ liệu, kể cả dữ liệu đã xử lý. Điều khoản SSI đã rà soát nói rõ về FastConnect API Trading; scope key market-data-only cần xác nhận riêng. Trước khi public, cần quyền bằng văn bản cho đúng nguồn và use case hoặc datafeed có quyền downstream phù hợp (xem `04-data-sources.md` §1).
 
 ## 3. Monorepo
 

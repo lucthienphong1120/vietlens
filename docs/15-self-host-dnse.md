@@ -82,7 +82,7 @@ Nếu chưa có DNSE, bỏ `task dev:ingest-rt`; phần ingest ngày từ VCI v�
 - **REST** (`https://openapi.dnse.com.vn`): header `x-api-key`, `Date` (RFC 1123, lệch tối đa ±1 phút), `version`, và `X-Signature`. Chữ ký là HMAC-SHA256 base64 của
   `(request-target): get <path>\ndate: <Date>\nnonce: <32 hex>`.
   Code mẫu: `services/py/ingest/src/horsemoon_ingest/providers/dnse.py`.
-- **WebSocket** (`wss://ws-openapi.dnse.com.vn/v1/stream?encoding=msgpack`): sau message `welcome`, gửi `{"action":"auth", ...}` trong vòng 30 giây, với chữ ký là HMAC hex của `key:ts:nonce`. DNSE đóng một kết nối sau tối đa 8 giờ; pool trong `ingest-rt` tự kết nối lại và đăng ký lại subscriptions (có kiểm thử tại `services/gateway/internal/realtime/pool_test.go`).
+- **WebSocket** (`wss://ws-openapi.dnse.com.vn/v1/stream?encoding=json` trong cấu hình hiện tại): sau message `welcome`, gửi `{"action":"auth", ...}` trong vòng 30 giây, với chữ ký là HMAC hex của `key:ts:nonce`. DNSE đóng một kết nối sau tối đa 8 giờ; pool trong `ingest-rt` tự kết nối lại và đăng ký lại subscriptions (có kiểm thử tại `services/gateway/internal/realtime/pool_test.go`).
   Code mẫu: `services/gateway/cmd/ingest-rt`.
 - **Giới hạn**: REST có rate/quota theo endpoint; WebSocket giới hạn số kết nối và stream, mỗi kết nối sống tối đa 8 giờ. Mã có xử lý reconnect cho giới hạn 8 giờ, nhưng các hạn mức cụ thể cần đối chiếu [tài liệu DNSE](https://developers.dnse.com.vn/docs/guide/ratelimits/).
 - DNSE có thể yêu cầu IP cố định hoặc VPN, và có thể dừng dịch vụ (điều khoản mục e, k).

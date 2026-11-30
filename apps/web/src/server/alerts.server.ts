@@ -102,7 +102,7 @@ export async function createRule(who: Who, raw: AlertRuleInput): Promise<AlertRu
     client.query<RuleRow>(
       `INSERT INTO app.alert_rules(id,owner_id,kind,target,value,note,channels,once)
      SELECT $1,$2,$3,$4,$5,$6,$7,$8
-      WHERE (SELECT count(*) FROM app.alert_rules WHERE owner_id=$2) < $9
+      WHERE (SELECT count(*) FROM app.alert_rules WHERE owner_id=$2 AND enabled) < $9
      RETURNING *`,
       [
         crypto.randomUUID(),
@@ -135,25 +135,42 @@ export async function updateRule(who: Who, id: string, raw: RulePatch): Promise<
   if (p.channels) checkChannels(who, p.channels)
   // Re-enabling or changing the threshold re-arms a rule that already fired.
   const rearm = p.enabled === true || p.value !== undefined
-  const { rows } = await getPool().query<RuleRow>(
-    `UPDATE app.alert_rules SET
+  const max = LIMITS[who.tier].alerts
+  const result = await withOwnerLock(who.id, async (client) => {
+    const { rows: current } = await client.query<{ enabled: boolean }>(
+      'SELECT enabled FROM app.alert_rules WHERE id=$1 AND owner_id=$2 FOR UPDATE',
+      [id, who.id],
+    )
+    if (!current[0]) return { missing: true as const }
+    if (p.enabled === true && !current[0].enabled) {
+      const { rows } = await client.query<{ count: string }>(
+        'SELECT count(*)::text AS count FROM app.alert_rules WHERE owner_id=$1 AND enabled',
+        [who.id],
+      )
+      if (Number(rows[0].count) >= max) return { quota: true as const }
+    }
+    const { rows } = await client.query<RuleRow>(
+      `UPDATE app.alert_rules SET
        enabled=COALESCE($3,enabled), once=COALESCE($4,once), value=COALESCE($5,value),
        note=COALESCE($6,note), channels=COALESCE($7,channels),
        fired=CASE WHEN $8 THEN false ELSE fired END, updated_at=now()
      WHERE id=$1 AND owner_id=$2 RETURNING *`,
-    [
-      id,
-      who.id,
-      p.enabled ?? null,
-      p.once ?? null,
-      p.value ?? null,
-      p.note ?? null,
-      p.channels?.map(toKey) ?? null,
-      rearm,
-    ],
-  )
-  if (!rows[0]) throw new UserError('Không tìm thấy cảnh báo.')
-  return view(rows[0])
+      [
+        id,
+        who.id,
+        p.enabled ?? null,
+        p.once ?? null,
+        p.value ?? null,
+        p.note ?? null,
+        p.channels?.map(toKey) ?? null,
+        rearm,
+      ],
+    )
+    return { row: rows[0] }
+  })
+  if ('quota' in result) throw new UserError(`Gói ${TIERS[who.tier].name} đặt được tối đa ${max} cảnh báo.`)
+  if ('missing' in result || !result.row) throw new UserError('Không tìm thấy cảnh báo.')
+  return view(result.row)
 }
 
 export async function deleteRule(who: Who, id: string) {
