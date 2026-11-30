@@ -1,29 +1,29 @@
 /**
- * The landing moon as a flat SVG whose phase can be driven every frame without a React
- * render. The inherited horse silhouette is a landing mascot, not the VietLens logo.
+ * The landing moon as a flat SVG whose phase and VietLens mark can be driven without a React
+ * render.
  */
 import { useImperativeHandle, useRef, type CSSProperties, type Ref } from 'react'
 import { BRAND } from '../../../lib/theme'
-import { HM_HORSE_PATH } from '../primitives'
+import { VIETLENS_MARK_PATH } from '../primitives'
 import { clamp01, moonPath } from './math'
 
 const R = 31
 
 export interface MoonHandle {
-  /** phase 0 (new) … 1 (full); horse 0…1 fades the horse in. */
-  set: (phase: number, horse?: number) => void
+  /** phase 0 (new) … 1 (full); mark 0…1 fades the VietLens mark in. */
+  set: (phase: number, mark?: number) => void
 }
 
 export function MoonPhase({
   phase = 1,
-  horse = 0,
+  mark = 0,
   tilt = -18,
   className,
   style,
   ref,
 }: {
   phase?: number
-  horse?: number
+  mark?: number
   /** Degrees; rotates the lit limb. */
   tilt?: number
   className?: string
@@ -32,12 +32,12 @@ export function MoonPhase({
 }) {
   const svg = useRef<SVGSVGElement>(null)
   const lit = useRef<SVGPathElement>(null)
-  const horseG = useRef<SVGGElement>(null)
+  const markG = useRef<SVGGElement>(null)
   useImperativeHandle(ref, () => ({
-    set(p, h) {
+    set(p, mark) {
       lit.current?.setAttribute('d', moonPath(p, R))
       svg.current?.setAttribute('data-phase', clamp01(p).toFixed(2))
-      if (h != null && horseG.current) horseG.current.style.opacity = clamp01(h).toFixed(3)
+      if (mark != null && markG.current) markG.current.style.opacity = clamp01(mark).toFixed(3)
     },
   }))
   const d = moonPath(phase, R)
@@ -57,9 +57,8 @@ export function MoonPhase({
         {/* theme lime on the page, brand lime on the ink finale (set through --moon-lit) */}
         <path ref={lit} d={d} className="moon-lit" />
       </g>
-      <g ref={horseG} style={{ opacity: clamp01(horse) }} transform="translate(-32 -32)">
-        <path d={HM_HORSE_PATH} fill={BRAND.ink} />
-        <circle cx="34.6" cy="20.4" r="2" fill={BRAND.lime} />
+      <g ref={markG} style={{ opacity: clamp01(mark) }} transform="translate(-32 -32)">
+        <path d={VIETLENS_MARK_PATH} fill={BRAND.ink} fillRule="evenodd" />
       </g>
     </svg>
   )

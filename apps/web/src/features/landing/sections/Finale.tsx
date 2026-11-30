@@ -1,4 +1,4 @@
-/** Closing stage: the scroll assembles the moon-and-mascot illustration. */
+/** Closing stage: the scroll assembles the VietLens lens mark inside the moon. */
 import { cn } from 'cn'
 import { buttonVariants } from '@/components/ui/button'
 import { useRef } from 'react'
@@ -22,7 +22,7 @@ export function Finale() {
     damping: 8,
     onUpdate(p) {
       // The moon is in view from about a third of the way in. It waxes while the stage rises,
-      // and the horse lands once the stage is nearly centred, so the mark is seen being made.
+      // and the lens mark appears once the stage is nearly centred.
       moon.current?.set(
         PHASE_IN + (1 - PHASE_IN) * clamp01((p - 0.3) / 0.38),
         clamp01((p - 0.7) / 0.14),
@@ -41,7 +41,7 @@ export function Finale() {
             <MoonPhase
               ref={moon}
               phase={1}
-              horse={1}
+              mark={1}
               tilt={-18}
               className="relative block h-full w-full"
             />

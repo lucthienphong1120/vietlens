@@ -2,7 +2,7 @@
  * Hero background: a slow, seamless 30 s canvas loop behind the landing hero.
  *
  * Midnight-navy void, a perspective grid receding to a horizon, a rising crescent moon
- * rim-lit in cyan with a thin gold edge, the VietLens horse head as a luminous wireframe
+ * rim-lit in cyan with a thin gold edge, the VietLens lens mark as a luminous wireframe
  * mesh that gently dissolves and re-assembles, upward-trending price curves and candles,
  * drifting data particles, faint numeric glyphs, light beams and bokeh. A slow push-in with
  * parallax per depth layer. The left side of the frame is kept calm for the headline.
@@ -12,7 +12,7 @@
  * Pauses off-screen; prefers-reduced-motion draws one still frame. Decorative (aria-hidden).
  */
 import { useEffect, useRef } from 'react'
-import { HM_HORSE_PATH, useReducedMotion } from './primitives'
+import { VIETLENS_MARK_PATH, useReducedMotion } from './primitives'
 
 const LOOP_S = 30
 const TAU = Math.PI * 2
@@ -93,23 +93,23 @@ function makeSprite(rgb: string, hard = 0.0) {
   return c
 }
 
-/* ------------------------------------------------------------- horse mesh */
+/* ------------------------------------------------------------- lens mesh */
 
 type Node = { x: number; y: number; dx: number; dy: number; ph: number; edge: boolean }
 type Mesh = { nodes: Node[]; links: [number, number][]; outline: number[] }
 
 /**
- * Sample the brand horse path (64×64 viewBox) into outline + interior nodes and link each
+ * Sample the VietLens lens path (64×64 viewBox) into outline + interior nodes and link each
  * node to its nearest neighbours: a triangulated-looking holographic mesh.
  */
-function buildHorseMesh(): Mesh {
+function buildLensMesh(): Mesh {
   const NS = 'http://www.w3.org/2000/svg'
   const svg = document.createElementNS(NS, 'svg')
   svg.setAttribute('width', '0')
   svg.setAttribute('height', '0')
   svg.style.position = 'absolute'
   const path = document.createElementNS(NS, 'path')
-  path.setAttribute('d', HM_HORSE_PATH)
+  path.setAttribute('d', VIETLENS_MARK_PATH)
   svg.appendChild(path)
   document.body.appendChild(svg)
   const len = path.getTotalLength()
@@ -123,12 +123,12 @@ function buildHorseMesh(): Mesh {
   svg.remove()
 
   const probe = document.createElement('canvas').getContext('2d')!
-  const p2d = new Path2D(HM_HORSE_PATH)
+  const p2d = new Path2D(VIETLENS_MARK_PATH)
   let tries = 0
   while (nodes.length < OUT + 70 && tries++ < 4000) {
     const x = 6 + rand() * 50
     const y = 4 + rand() * 58
-    if (!probe.isPointInPath(p2d, x, y)) continue
+    if (!probe.isPointInPath(p2d, x, y, 'evenodd')) continue
     if (nodes.some((n) => (n.x - x) ** 2 + (n.y - y) ** 2 < 16)) continue
     nodes.push(node(x, y, false))
   }
@@ -480,7 +480,7 @@ function drawFrame(
     ctx.fillRect(x - step * 0.22, yc - body / 2, step * 0.44, body)
   }
 
-  /* Horse head: holographic wireframe in front of the moon. */
+  /* VietLens mark: a holographic wireframe in front of the moon. */
   layer(0.9)
   const hs = (moonR * 1.75) / 58
   const hx = mx - moonR * 0.95
@@ -586,7 +586,7 @@ export function HeroBackdrop({ className = '' }: { className?: string }) {
     const ctx = canvas?.getContext('2d')
     if (!wrap || !canvas || !ctx) return
 
-    const mesh = buildHorseMesh()
+    const mesh = buildLensMesh()
     const decor = buildDecor()
     let tone = readTone()
     let W = 0

@@ -17,7 +17,7 @@ export function Footer({ sections }: { sections: boolean }) {
     <footer className="bd-t">
       <div className={WRAP}>
         <div ref={mark} aria-hidden className="ft-mark">
-          <div className="ft-mark-in f-head">horsemoon</div>
+          <div className="ft-mark-in f-head">VietLens</div>
         </div>
       </div>
       <div className={`${WRAP} grid gap-8 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]`}>

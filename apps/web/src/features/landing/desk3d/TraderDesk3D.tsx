@@ -132,8 +132,8 @@ export default function TraderDesk3D({ data }: { data: LandingData }) {
         role="img"
         aria-label={
           lang === 'en'
-            ? `3D illustration: the VietLens horse in a suit sits before three monitors and a MacBook, looking in turn at the sector wave map, the ${sc.symbol} candlestick chart, the Analysis desk and the watchlist.`
-            : `Minh hoạ 3D: chú ngựa VietLens mặc vest ngồi trước ba màn hình và một MacBook, lần lượt nhìn bản đồ sóng ngành, biểu đồ nến ${sc.symbol}, Bàn phân tích và watchlist.`
+            ? `3D illustration: a VietLens market analyst in a suit sits before three monitors and a MacBook, reviewing the sector wave map, the ${sc.symbol} candlestick chart, the Analysis desk and the watchlist.`
+            : `Minh hoạ 3D: một nhà phân tích VietLens mặc vest ngồi trước ba màn hình và một MacBook, xem bản đồ sóng ngành, biểu đồ nến ${sc.symbol}, Bàn phân tích và watchlist.`
         }
         data-desk3d
       />

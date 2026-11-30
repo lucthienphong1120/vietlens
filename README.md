@@ -6,11 +6,11 @@ VietLens là dự án cá nhân của `lucthienphong1120`, được đổi tên 
 
 > VietLens là công cụ phân tích, **không phải khuyến nghị đầu tư**. Mọi quyết định mua bán là của bạn.
 
-![Kiến trúc và bộ máy Quant của VietLens](docs/assets/horsemoon-architecture.png)
+![Sơ đồ kiến trúc của VietLens](docs/assets/vietlens-architecture.svg)
 
 Dữ liệu ngày hiện có thể nạp từ VCI mà không cần API key riêng; VCI là nguồn không chính thức, có thể thay đổi hoặc chặn truy cập và không có cam kết miễn phí lâu dài. DNSE LightSpeed là tùy chọn cho realtime, cần API Key/Secret. Pipeline analytics chạy mỗi tối để tính chế độ thị trường, sóng ngành (RRG), điểm của 6 nhà phân tích, điểm hội tụ, Radar mua sớm và kế hoạch phân tích. Go Gateway phục vụ kết quả cho web. Công thức ở [docs/10-analytics-methodology.md](docs/10-analytics-methodology.md), so sánh nguồn dữ liệu ở [docs/16-provider-selection.md](docs/16-provider-selection.md).
 
-![Luồng phân tích của VietLens trong một phiên](docs/assets/horsemoon-analytics-board.png)
+![Luồng phân tích của VietLens trong một phiên](docs/assets/vietlens-analytics-flow.svg)
 
 Một phiên cuối ngày đi qua bốn bước: đầu vào và chỉ báo nền, bối cảnh thị trường và ngành, chấm điểm từng mã, rồi ra kết luận kèm kế hoạch giao dịch. Số trên ảnh là số minh hoạ.
 

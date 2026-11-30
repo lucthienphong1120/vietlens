@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+  <title id="title">Kiến trúc VietLens</title>
+  <desc id="desc">Luồng dữ liệu từ các nguồn thị trường qua ingest và PostgreSQL đến analytics, gateway và ứng dụng VietLens.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#e5e8df" stroke-width="1"/>
+    </pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#557318"/>
+    </marker>
+    <style>
+      text{font-family:Inter,Arial,sans-serif;fill:#18231d}
+      .mono{font-family:"Courier New",monospace;letter-spacing:1.5px}
+      .title{font-size:34px;font-weight:700;letter-spacing:-1.4px}
+      .sub{font-size:16px;fill:#667168}
+      .tag{font-size:12px;font-weight:700;letter-spacing:1.5px}
+      .head{font-size:19px;font-weight:700}
+      .body{font-size:14px;fill:#536057}
+      .small{font-size:12px;fill:#667168}
+      .box{fill:#fff;stroke:#d8ded4;stroke-width:1.5}
+      .line{fill:none;stroke:#557318;stroke-width:2.5;marker-end:url(#arrow)}
+      .dash{stroke-dasharray:7 7}
+    </style>
+  </defs>
+  <rect width="1440" height="900" fill="#f5f7f2"/>
+  <rect width="1440" height="900" fill="url(#grid)" opacity=".72"/>
+  <rect x="64" y="52" width="42" height="42" rx="21" fill="#d4f45a"/>
+  <circle cx="82" cy="70" r="11" fill="none" stroke="#172018" stroke-width="3"/>
+  <path d="m90 78 9 9" stroke="#172018" stroke-width="4" stroke-linecap="round"/>
+  <text x="124" y="78" class="title">VietLens</text>
+  <text x="64" y="132" class="tag mono" fill="#557318">KIẾN TRÚC PHÂN TÍCH · SELF-HOSTED</text>
+  <text x="64" y="160" class="sub">Luồng dữ liệu ngày và giá realtime tùy chọn qua các dịch vụ chạy tại máy chủ của bạn.</text>
+
+  <text x="64" y="224" class="tag mono" fill="#71806f">01 · NGUỒN DỮ LIỆU</text>
+  <text x="354" y="224" class="tag mono" fill="#71806f">02 · NẠP &amp; LƯU TRỮ</text>
+  <text x="760" y="224" class="tag mono" fill="#71806f">03 · TÍNH TOÁN</text>
+  <text x="1172" y="224" class="tag mono" fill="#71806f">04 · HIỂN THỊ</text>
+
+  <rect x="64" y="246" width="232" height="126" rx="12" class="box"/>
+  <rect x="64" y="246" width="7" height="126" rx="3" fill="#d4f45a"/>
+  <text x="88" y="278" class="tag mono" fill="#557318">EOD · HIỆN CÓ</text>
+  <text x="88" y="309" class="head">VCI adapter</text>
+  <text x="88" y="337" class="body">Giá ngày, doanh nghiệp</text>
+  <text x="88" y="357" class="small">Nguồn không chính thức · không SLA</text>
+
+  <rect x="64" y="396" width="232" height="126" rx="12" class="box"/>
+  <rect x="64" y="396" width="7" height="126" rx="3" fill="#8dbd5b"/>
+  <text x="88" y="428" class="tag mono" fill="#557318">TÙY CHỌN · REALTIME</text>
+  <text x="88" y="459" class="head">DNSE LightSpeed</text>
+  <text x="88" y="487" class="body">API Key / Secret · market data</text>
+  <text x="88" y="507" class="small">WebSocket tự kết nối lại</text>
+
+  <path d="M296 309H350" class="line"/>
+  <path d="M296 459H326V338H350" class="line dash"/>
+  <rect x="354" y="246" width="276" height="126" rx="12" class="box"/>
+  <text x="378" y="280" class="tag mono" fill="#557318">JOBS INGEST</text>
+  <text x="378" y="311" class="head">Chuẩn hóa &amp; kiểm tra</text>
+  <text x="378" y="339" class="body">Lịch giao dịch · OHLCV · sự kiện</text>
+  <text x="378" y="359" class="small">Nạp lại theo lịch / chạy bù</text>
+
+  <path d="M630 309H686" class="line"/>
+  <rect x="690" y="246" width="250" height="126" rx="12" class="box"/>
+  <text x="714" y="280" class="tag mono" fill="#557318">KHO DỮ LIỆU</text>
+  <text x="714" y="311" class="head">PostgreSQL</text>
+  <text x="714" y="339" class="body">OHLCV · fundamentals · events</text>
+  <text x="714" y="359" class="small">Snapshot · dữ liệu theo ngày</text>
+
+  <path d="M815 372V426" class="line"/>
+  <rect x="354" y="430" width="586" height="118" rx="12" fill="#18231d"/>
+  <text x="380" y="466" class="tag mono" fill="#d4f45a">PIPELINE ANALYTICS MỖI NGÀY</text>
+  <text x="380" y="499" font-size="20" font-weight="700" fill="#fff">Bối cảnh → ngành → cổ phiếu → kế hoạch</text>
+  <text x="380" y="527" font-size="14" fill="#c0c9bd">Thiếu dữ liệu được gắn nhãn, không tự hiểu là giá trị bằng 0.</text>
+
+  <path d="M940 489H994" class="line"/>
+  <rect x="998" y="430" width="192" height="118" rx="12" class="box"/>
+  <text x="1020" y="466" class="tag mono" fill="#557318">GATEWAY</text>
+  <text x="1020" y="497" class="head">Go API</text>
+  <text x="1020" y="525" class="body">REST · WebSocket</text>
+
+  <path d="M1190 489H1234" class="line"/>
+  <rect x="1238" y="430" width="138" height="118" rx="12" fill="#d4f45a" stroke="#b8d83e" stroke-width="1.5"/>
+  <text x="1258" y="466" class="tag mono">ỨNG DỤNG</text>
+  <text x="1258" y="497" class="head">Web</text>
+  <text x="1258" y="525" class="body">Dashboard</text>
+
+  <text x="64" y="626" class="tag mono" fill="#71806f">KẾT QUẢ PHÂN TÍCH</text>
+  <g>
+    <rect x="64" y="650" width="238" height="126" rx="12" class="box"/>
+    <text x="88" y="687" class="tag mono" fill="#557318">THỊ TRƯỜNG</text>
+    <text x="88" y="721" class="head">Regime</text>
+    <text x="88" y="750" class="body">Xu hướng · độ rộng · rủi ro</text>
+    <rect x="318" y="650" width="238" height="126" rx="12" class="box"/>
+    <text x="342" y="687" class="tag mono" fill="#557318">SÓNG NGÀNH</text>
+    <text x="342" y="721" class="head">RRG</text>
+    <text x="342" y="750" class="body">Sức mạnh tương đối · động lượng</text>
+    <rect x="572" y="650" width="238" height="126" rx="12" class="box"/>
+    <text x="596" y="687" class="tag mono" fill="#557318">MÃ CỔ PHIẾU</text>
+    <text x="596" y="721" class="head">6 phân tích viên</text>
+    <text x="596" y="750" class="body">Điểm · lý do · độ đầy đủ dữ liệu</text>
+    <rect x="826" y="650" width="238" height="126" rx="12" class="box"/>
+    <text x="850" y="687" class="tag mono" fill="#557318">TÍN HIỆU</text>
+    <text x="850" y="721" class="head">Hội tụ &amp; Radar</text>
+    <text x="850" y="750" class="body">Danh sách theo dõi · điều kiện</text>
+    <rect x="1080" y="650" width="296" height="126" rx="12" class="box"/>
+    <text x="1104" y="687" class="tag mono" fill="#557318">KẾ HOẠCH THAM KHẢO</text>
+    <text x="1104" y="721" class="head">Điểm vào · rủi ro · mục tiêu</text>
+    <text x="1104" y="750" class="body">Không gửi lệnh · không giữ tiền</text>
+  </g>
+  <path d="M815 548V600H183V646M815 600H1228V646" fill="none" stroke="#b5c0b1" stroke-width="1.5" stroke-dasharray="5 6"/>
+  <text x="64" y="842" class="small">Nguồn có thể thay đổi. Tự host không đồng nghĩa có quyền phân phối lại dữ liệu của nhà cung cấp.</text>
+</svg>

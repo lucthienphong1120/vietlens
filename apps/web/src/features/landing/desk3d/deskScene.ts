@@ -1,5 +1,5 @@
 /**
- * Hero 3D: the VietLens analyst (vinyl-toy horse in a cream suit) at a desk with three
+ * Hero 3D: a stylized market analyst in a cream suit at a desk with three
  * monitors and a MacBook (prototype §8.3b buildDeskScene, plain three.js).
  *
  * - Screens are CanvasTextures painted by ./painters with the live theme palette.
@@ -391,7 +391,7 @@ export function buildDeskScene(
     scene.add(wheel)
   }
 
-  /* ---- character: vinyl-toy horse analyst in a cream suit (seen from behind) ---- */
+  /* ---- character: stylized analyst in a cream suit (seen from behind) ---- */
   const vinyl = (c: string, r = 0.42) =>
     track(
       new THREE.MeshPhysicalMaterial({
@@ -413,48 +413,23 @@ export function buildDeskScene(
         sheenColor: new THREE.Color(sheen),
       }),
     )
-  const coat = vinyl('#232c29', 0.38)
-  const muzzleMat = vinyl('#2f3a36', 0.35)
-  const maneMat = vinyl(BRAND.lime, 0.5)
-  const hoofMat = vinyl('#121615', 0.3)
-  const earInnerMat = vinyl('#a9c454', 0.5)
+  const skin = vinyl('#b87955', 0.48)
+  const hair = vinyl('#242a27', 0.5)
+  const shoeMat = vinyl('#242a27', 0.35)
   const suit = fabric('#e6dfcf')
   const suitDark = fabric('#d4ccb9')
   const shirt = std('#ffffff', 0.55, 0)
   shirt.side = THREE.DoubleSide
-  const eyeMat = track(
-    new THREE.MeshPhysicalMaterial({
-      color: '#0a0c0b',
-      roughness: 0.08,
-      clearcoat: 1,
-      clearcoatRoughness: 0.05,
-    }),
-  )
-  const glint = basic('#ffffff')
   const body = new THREE.Group()
   scene.add(body)
-  // legs: cream trousers ending in hooves
+  // legs: cream trousers and dark shoes
   for (const sd of [-1, 1]) {
     scene.add(limb([sd * 0.1, 0.56, 0.8], [sd * 0.12, 0.55, 0.38], 0.068, suit))
     scene.add(limb([sd * 0.12, 0.53, 0.38], [sd * 0.13, 0.13, 0.4], 0.056, suit))
-    const hoof = new THREE.Mesh(track(new THREE.CylinderGeometry(0.06, 0.072, 0.1, 28)), hoofMat)
-    hoof.position.set(sd * 0.13, 0.05, 0.39)
-    scene.add(hoof)
+    const shoe = new THREE.Mesh(track(new THREE.BoxGeometry(0.12, 0.07, 0.2)), shoeMat)
+    shoe.position.set(sd * 0.13, 0.04, 0.34)
+    scene.add(shoe)
   }
-  // tail: lime, flowing out between seat and chair back
-  const tailPts: Vec3[] = [
-    [0, 0.6, 0.98],
-    [0.02, 0.56, 1.1],
-    [0.06, 0.46, 1.18],
-    [0.09, 0.34, 1.2],
-    [0.1, 0.24, 1.17],
-  ]
-  tailPts.forEach((p, i) => {
-    const s = sph(0.07 - i * 0.008, maneMat, 24)
-    s.scale.set(0.9, 1.25, 0.9)
-    s.position.set(...p)
-    scene.add(s)
-  })
   const torsoPivot = new THREE.Group()
   torsoPivot.position.set(0, 0.56, 0.78)
   body.add(torsoPivot)
@@ -501,7 +476,7 @@ export function buildDeskScene(
   jacketCollar.position.set(0, 0.5, -0.03)
   jacketCollar.rotation.set(Math.PI / 2 + 0.2, 0, Math.PI * 0.9 + Math.PI)
   torsoPivot.add(jacketCollar)
-  // arms: sleeves, cuffs, hoof-hands (one on keyboard, one on mouse)
+  // arms: sleeves, cuffs and hands (one on keyboard, one on mouse)
   const L = (p: Vec3): Vec3 => [p[0], p[1] - 0.56, p[2] - 0.78]
   const lerp = (a: Vec3, b: Vec3, k: number): Vec3 => [
     a[0] + (b[0] - a[0]) * k,
@@ -526,95 +501,31 @@ export function buildDeskScene(
     const cuff = lerp(ha, el, 0.13)
     torsoPivot.add(limb(L(el), L(wrist), 0.047, suit))
     torsoPivot.add(limb(L(wrist), L(cuff), 0.04, shirt))
-    const hand = sph(0.05, coat, 28)
+    const hand = sph(0.05, skin, 28)
     hand.scale.set(1, 0.72, 1.15)
     hand.position.set(...L(lerp(ha, el, 0.05)))
     torsoPivot.add(hand)
-    const hoofTip = sph(0.042, hoofMat, 24)
-    hoofTip.scale.set(1.05, 0.6, 0.9)
-    hoofTip.position.set(...L([ha[0], ha[1] - 0.006, ha[2] - 0.035]))
-    torsoPivot.add(hoofTip)
   }
-  // long horse neck + neck mane
-  torsoPivot.add(limb([0, 0.48, -0.02], [0, 0.66, -0.08], 0.075, coat))
-  for (let i = 0; i < 4; i++) {
-    const tuft = sph(0.05, maneMat, 28)
-    tuft.scale.set(0.55, 1.35, 0.5)
-    tuft.position.set(0.035, 0.5 + i * 0.045, 0.05 - i * 0.03)
-    tuft.rotation.set(0.55 - i * 0.1, 0, -0.55)
-    torsoPivot.add(tuft)
-  }
-  // head
+  // neck and head, with a simple short hairstyle (rear view)
+  torsoPivot.add(limb([0, 0.48, -0.02], [0, 0.65, -0.08], 0.07, skin))
   const headPivot = new THREE.Group()
   headPivot.position.set(0, 0.67, -0.08)
   headPivot.scale.setScalar(1.22)
   torsoPivot.add(headPivot)
-  const cranium = sph(0.135, coat, 48)
-  cranium.scale.set(0.95, 1, 1.08)
+  const cranium = sph(0.135, skin, 48)
+  cranium.scale.set(0.9, 1.12, 0.92)
   cranium.position.set(0, 0.12, 0.0)
   headPivot.add(cranium)
+  const hairCap = sph(0.13, hair, 36)
+  hairCap.scale.set(0.94, 0.68, 0.94)
+  hairCap.position.set(0, 0.21, 0.015)
+  headPivot.add(hairCap)
   for (const sd of [-1, 1]) {
-    const c = sph(0.07, coat, 32)
-    c.position.set(sd * 0.06, 0.07, -0.06)
-    headPivot.add(c)
-  }
-  const muzzle = new THREE.Mesh(track(new THREE.CapsuleGeometry(0.085, 0.13, 12, 32)), coat)
-  muzzle.rotation.x = Math.PI / 2 + 0.28
-  muzzle.scale.set(1.0, 1, 0.92)
-  muzzle.position.set(0, 0.06, -0.15)
-  headPivot.add(muzzle)
-  const snout = sph(0.088, muzzleMat, 40)
-  snout.scale.set(1.08, 0.88, 1)
-  snout.position.set(0, 0.015, -0.245)
-  headPivot.add(snout)
-  for (const sd of [-1, 1]) {
-    const nostril = sph(0.014, hoofMat, 16)
-    nostril.scale.set(1, 1.4, 0.6)
-    nostril.position.set(sd * 0.036, 0.035, -0.325)
-    headPivot.add(nostril)
-    // glossy eyes on the sides
-    const eye = sph(0.026, eyeMat, 24)
-    eye.position.set(sd * 0.11, 0.15, -0.075)
-    headPivot.add(eye)
-    const gl = sph(0.007, glint, 10)
-    gl.position.set(sd * 0.125, 0.16, -0.088)
-    headPivot.add(gl)
-    // ears with lime-soft inner
-    const ear = new THREE.Group()
-    ear.position.set(sd * 0.07, 0.235, 0.01)
-    ear.rotation.set(-0.12, 0, -sd * 0.28)
-    const outer = sph(0.05, coat, 28)
-    outer.scale.set(0.62, 1.55, 0.42)
-    outer.position.y = 0.06
-    ear.add(outer)
-    const inner = sph(0.036, earInnerMat, 24)
-    inner.scale.set(0.5, 1.35, 0.25)
-    inner.position.set(0, 0.06, -0.012)
-    ear.add(inner)
+    const ear = sph(0.026, skin, 20)
+    ear.scale.set(0.6, 1, 0.55)
+    ear.position.set(sd * 0.12, 0.1, 0.005)
     headPivot.add(ear)
   }
-  // mane: flame-like lime crest from forelock over the crown down the back of the head
-  const crest: [number, number, number, number, number][] = [
-    [0, 0.26, -0.07, -0.5, 0.075],
-    [0, 0.275, -0.01, -0.15, 0.085],
-    [0, 0.265, 0.05, 0.25, 0.085],
-    [0, 0.23, 0.1, 0.6, 0.08],
-    [0, 0.18, 0.135, 0.95, 0.075],
-    [0, 0.12, 0.15, 1.2, 0.068],
-    [0, 0.06, 0.15, 1.4, 0.06],
-  ]
-  crest.forEach(([x, y, z, rx, r], i) => {
-    const tuft = sph(r * 0.75, maneMat, 28)
-    tuft.scale.set(0.62, 1.5, 0.55)
-    tuft.position.set(x + 0.03 + (i % 2) * 0.012, y + 0.005, z)
-    tuft.rotation.set(rx, 0, -0.5 - (i % 2) * 0.12)
-    headPivot.add(tuft)
-  })
-  const forelock = sph(0.045, maneMat, 24)
-  forelock.scale.set(0.7, 1.3, 0.5)
-  forelock.position.set(-0.02, 0.25, -0.1)
-  forelock.rotation.set(-0.7, 0, 0.35)
-  headPivot.add(forelock)
   // smart watch on the left cuff
   const watch = limb(
     L([-0.17, 0.815, 0.37]),

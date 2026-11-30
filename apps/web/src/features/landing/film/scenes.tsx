@@ -10,7 +10,7 @@ import { BRAND } from '../../../lib/theme'
 import { useI18n } from '../../../lib/i18n'
 import type { SectorWave } from '../../../lib/market/types'
 import { CHAIN } from '../content'
-import { HM_HORSE_PATH, ease, seg } from '../primitives'
+import { VIETLENS_MARK_PATH, ease, seg } from '../primitives'
 import { FH, FW, type FilmCtx } from './model'
 
 export interface SceneProps {
@@ -667,8 +667,7 @@ export function ScenePlan({ p, ctx }: SceneProps) {
         <g opacity={end}>
           <g transform={`translate(${FW / 2 - 186} ${FH / 2 - 54}) scale(1.25)`}>
             <circle cx="32" cy="32" r="31" fill={BRAND.lime} />
-            <path d={HM_HORSE_PATH} fill={BRAND.ink} />
-            <circle cx="34.6" cy="20.4" r="2" fill={BRAND.lime} />
+            <path d={VIETLENS_MARK_PATH} fill={BRAND.ink} fillRule="evenodd" />
           </g>
           <text
             x={FW / 2 - 92}
@@ -678,7 +677,7 @@ export function ScenePlan({ p, ctx }: SceneProps) {
             fontSize="60"
             fill="var(--foreground)"
           >
-            horse<tspan fill="var(--lime)">moon</tspan>
+            Viet<tspan fill="var(--lime)">Lens</tspan>
           </text>
           <text
             x={FW / 2}

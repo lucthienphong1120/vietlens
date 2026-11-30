@@ -338,9 +338,9 @@ export const paintMac: Painter = (ctx, w, h, _t, f, env) => {
   ctx.fillRect(0, 0, w, 36)
   ctx.font = `600 19px ${head}`
   ctx.fillStyle = pal.foreground
-  ctx.fillText('horse', 16, 25)
+  ctx.fillText('Viet', 16, 25)
   ctx.fillStyle = pal.lime
-  ctx.fillText('moon', 16 + ctx.measureText('horse').width, 25)
+  ctx.fillText('Lens', 16 + ctx.measureText('Viet').width, 25)
   ctx.font = `13px ${mono}`
   ctx.fillStyle = pal['lime-soft']
   ctx.fillText('WATCHLIST', w - 104, 23)
