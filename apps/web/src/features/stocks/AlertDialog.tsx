@@ -107,7 +107,7 @@ export function AlertDialog({
     >
       {done ? (
         <p className="text-[14px] c-muted" role="status">
-          {t('Horsemoon sẽ gửi qua')} <span className="c-fg">{ch.join(', ')}</span> {t('khi')}{' '}
+          {t('VietLens sẽ gửi qua')} <span className="c-fg">{ch.join(', ')}</span> {t('khi')}{' '}
           {symbol} {t(condMeta.verb)}{' '}
           <span className="num c-fg">{cond === 'vol' ? `${val}× ${t('TB20')}` : val}</span>.{' '}
           {lang === 'en'

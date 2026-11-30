@@ -1,5 +1,5 @@
 [Unit]
-Description=Horsemoon backtest job worker
+Description=VietLens backtest job worker
 After=network-online.target docker.service tailscaled.service
 Wants=network-online.target
 

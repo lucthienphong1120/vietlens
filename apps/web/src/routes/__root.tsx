@@ -25,10 +25,10 @@ export const Route = createRootRoute({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { name: 'theme-color', content: '#0a0a0a' },
-      { title: 'Horsemoon' },
+      { title: 'VietLens' },
       {
         name: 'description',
-        content: 'Bàn phân tích thị trường, sóng ngành và không gian đầu tư Horsemoon.',
+        content: 'Bàn phân tích thị trường, sóng ngành và không gian đầu tư VietLens.',
       },
     ],
     links: [

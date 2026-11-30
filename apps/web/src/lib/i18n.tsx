@@ -126,7 +126,7 @@ export function LangToggle({ className }: { className?: string }) {
 }
 
 /**
- * Route titles are authored in Vietnamese ("Hiệu suất · Bộ lọc · Horsemoon") by
+ * Route titles are authored in Vietnamese ("Hiệu suất · Bộ lọc · VietLens") by
  * each route's head(); translate them part by part when EN is on. Watches <head>
  * because the router rewrites <title> on every navigation.
  */

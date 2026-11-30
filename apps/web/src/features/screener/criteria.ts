@@ -120,7 +120,7 @@ export const SCR_CRIT: Criterion[] = [
   },
   {
     k: 'conv',
-    g: 'Horsemoon',
+    g: 'Hội tụ',
     l: 'Điểm hội tụ tối thiểu',
     col: 'Hội tụ',
     def: 70,

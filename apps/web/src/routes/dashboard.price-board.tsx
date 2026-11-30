@@ -3,6 +3,6 @@ import { BoardPage } from '../features/board/BoardPage'
 import { getBoard } from '../lib/live/api'
 export const Route = createFileRoute('/dashboard/price-board')({
   loader: () => getBoard({ data: { basket: 'vn30' } }),
-  head: () => ({ meta: [{ title: 'Bảng giá · Horsemoon' }] }),
+  head: () => ({ meta: [{ title: 'Bảng giá · VietLens' }] }),
   component: () => <BoardPage initial={Route.useLoaderData()} />,
 })

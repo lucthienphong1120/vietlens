@@ -8,6 +8,6 @@ export const Route = createFileRoute('/dashboard/admin_/infra')({
     if (!result) throw redirect({ to: '/dashboard' })
     return result
   },
-  head: () => ({ meta: [{ title: 'Hạ tầng · Horsemoon' }] }),
+  head: () => ({ meta: [{ title: 'Hạ tầng · VietLens' }] }),
   component: InfraPage,
 })

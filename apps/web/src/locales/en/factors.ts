@@ -2,7 +2,7 @@
 export const factors: Record<string, string> = {
   // Nav, routes, AI, agent template
   'Hiệu suất tín hiệu': 'Signal performance',
-  'Hiệu suất tín hiệu · Horsemoon': 'Signal performance · Horsemoon',
+  'Hiệu suất tín hiệu · VietLens': 'Signal performance · VietLens',
   'Mở Factor Lab': 'Open Factor Lab',
   'Chưa có dữ liệu kiểm định nhân tố.': 'No factor test data yet.',
   'Không phải khuyến nghị đầu tư.': 'Not investment advice.',

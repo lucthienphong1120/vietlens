@@ -1,6 +1,6 @@
-# Horsemoon · Web (`@horsemoon/web`)
+# VietLens · Web (workspace package `@horsemoon/web`)
 
-Ứng dụng web của Horsemoon: landing, xác thực và terminal phân tích `/dashboard`. **TanStack Start + React 19 + TypeScript + Tailwind v4, quản lý bằng pnpm.** Giao diện là component TSX; không dùng HTML template, `dangerouslySetInnerHTML` hay thao tác DOM để cập nhật dữ liệu.
+Ứng dụng web của VietLens: landing, xác thực và terminal phân tích `/dashboard`. **TanStack Start + React 19 + TypeScript + Tailwind v4, quản lý bằng pnpm.** Giao diện là component TSX; không dùng HTML template, `dangerouslySetInnerHTML` hay thao tác DOM để cập nhật dữ liệu.
 
 > Tài liệu chi tiết về hiện trạng, các seam tích hợp và nợ kỹ thuật: [`docs/11-web-as-built.md`](../../docs/11-web-as-built.md). Kiến trúc đích: [`docs/02`](../../docs/02-architecture.md), [`docs/06`](../../docs/06-upgrade-plan.md). Câu hỏi kiến trúc còn mở: [`docs/12`](../../docs/12-architecture-exploration.md).
 

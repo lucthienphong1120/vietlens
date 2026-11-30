@@ -2,7 +2,7 @@
  * Hero background: a slow, seamless 30 s canvas loop behind the landing hero.
  *
  * Midnight-navy void, a perspective grid receding to a horizon, a rising crescent moon
- * rim-lit in cyan with a thin gold edge, the Horsemoon horse head as a luminous wireframe
+ * rim-lit in cyan with a thin gold edge, the VietLens horse head as a luminous wireframe
  * mesh that gently dissolves and re-assembles, upward-trending price curves and candles,
  * drifting data particles, faint numeric glyphs, light beams and bokeh. A slow push-in with
  * parallax per depth layer. The left side of the frame is kept calm for the headline.

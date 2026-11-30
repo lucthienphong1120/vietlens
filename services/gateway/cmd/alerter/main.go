@@ -32,7 +32,7 @@ func main() {
 	}
 	defer store.Close()
 
-	mailer, err := alerter.NewSMTPMailer(env("SMTP_URL", "smtp://localhost:1025"), env("MAIL_FROM", "Horsemoon <no-reply@horsemoon.local>"))
+	mailer, err := alerter.NewSMTPMailer(env("SMTP_URL", "smtp://localhost:1025"), env("MAIL_FROM", "VietLens <no-reply@vietlens.local>"))
 	if err != nil {
 		log.Error("mailer", "err", err)
 		os.Exit(1)

@@ -53,7 +53,7 @@ describe('landing content', () => {
     expect(navLinks(false).map(([id]) => id)).toEqual(['faq'])
   })
 
-  // Horsemoon is free and open source: the landing names no paid plan.
+  // VietLens is free and open source: the landing names no paid plan.
   it('landing copy sells no plan', () => {
     const plan = /gói (Free|Pro|Max|Team)|huỷ gói|hủy gói|thanh toán/i
     const hits = [

@@ -21,7 +21,7 @@ import {
   ThumbsDown,
   ThumbsUp,
 } from 'lucide-react'
-import { HorseMoonMark } from '../../components/shell/Logo'
+import { VietLensMark } from '../../components/shell/Logo'
 import { ANALYSTS, VERDICTS } from '../../lib/domain'
 import { cx, fmtP, mix, scoreColor } from '../../lib/format'
 import { useI18n, useT } from '../../lib/i18n'
@@ -412,10 +412,10 @@ export function AIMessage({
 
   return (
     <article className="grid grid-cols-[28px_1fr] gap-3" aria-busy={streaming}>
-      <HorseMoonMark size={28} className="mt-0.5" />
+      <VietLensMark size={28} className="mt-0.5" />
       <div className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="f-mono text-micro tracking-[0.12em] c-lime">HORSEMOON AI</span>
+          <span className="f-mono text-micro tracking-[0.12em] c-lime">VIETLENS AI</span>
           {msg.mode === 'deep' && (
             <Pill size="sm" color="var(--sky)">
               {t('Chuyên sâu')}

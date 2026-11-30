@@ -1,5 +1,5 @@
 [Unit]
-Description=Horsemoon analytics watcher (daily analytics + factor cycle)
+Description=VietLens analytics watcher (daily analytics + factor cycle)
 After=network-online.target docker.service tailscaled.service
 Wants=network-online.target
 

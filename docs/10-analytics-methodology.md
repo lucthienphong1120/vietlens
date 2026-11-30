@@ -277,7 +277,7 @@ Free nhận `trade_plan: { locked: true }`, không có số (`01` §4.3).
 
 ## 10. Sóng ngành (RRG)
 
-- **Chỉ số ngành:** theo ICB cấp 1–3, trọng số vốn hóa free-float, trần 15% mỗi mã, tái cân bằng hằng quý, tần suất **tuần** (đóng cửa thứ Sáu). Ngành có < 5 mã thì gộp lên cấp cha.
+- **Chỉ số ngành:** theo ICB cấp 1–3, trọng số vốn hóa free-float (nếu thiếu thì dùng GTGD TB20), tính lại trọng số mỗi phiên; chỉ lưu các mốc **tuần** (phiên cuối tuần). Trần 15% được áp khi khả thi; nếu nhóm đang có giá có ít mã đến mức `n × 15% ≤ 100%`, code chia đều nên tỷ trọng có thể vượt 15%. Ngành có < 5 mã thì gộp lên cấp cha.
 - `RS_t = 100 · I_ngành / I_VNINDEX`.
 - `x_t = 100 · RS_t / SMA10(RS)_t`; **RS-Ratio** = `100 + 10 · z₅₂(x_t)`, với z-score tính trên 52 tuần.
 - **RS-Mom** = `100 + 10 · z₅₂( ROC₄(RS-Ratio) )`.
@@ -376,11 +376,11 @@ Mã nguồn: `services/py/analytics` (`pipeline.py` chạy DAG §0, `db.py` đ�
 | # | Chủ đề | Cách làm |
 |---|---|---|
 | 1 | Trạng thái nền và regime | Không lưu trạng thái giữa các đêm. Mỗi lần chạy phát lại vòng đời nền (§4.1) từ 300 phiên trước cửa sổ và máy trạng thái regime (§8) trên toàn bộ lịch sử VNINDEX nạp được (từ 01/2019) |
-| 2 | Thiếu dữ liệu | Theo §5: thành phần thiếu nhận 50% và ghi trong `rationale.analysts[].points` ("Chưa có dữ liệu: …"). Nhà phân tích thiếu ≥ 50% có `score = null` và mã gắn `partial_analysts`. Các nguồn chưa có ở MVP luôn tính là thiếu: biên lợi nhuận/NIM, NPL/CASA, giao dịch nội bộ, lịch công bố KQKD. Bảng `macro_sensitivity` chưa có nên thành phần độ nhạy vĩ mô = 15 (đúng §5.4) |
+| 2 | Thiếu dữ liệu | Theo §5: thành phần thiếu nhận 50% và ghi trong `rationale.analysts[].points` ("Chưa có dữ liệu: …"). Nhà phân tích thiếu ≥ 50% có `score = null` và mã gắn `partial_analysts`. Các nguồn chưa có ở MVP luôn tính là thiếu: biên lợi nhuận/NIM, NPL/CASA, giao dịch nội bộ, lịch công bố KQKD. Bảng `macro_sensitivity` chưa có nên thành phần độ nhạy vĩ mô = 15 (đúng §5.4). Cửa sổ dòng tiền 5/20 phiên chỉ được cộng khi đủ mọi ngày và mọi giá trị; thiếu một ngày hoặc có `NaN` thì thành phần đó được đánh dấu thiếu, không coi phần thiếu là 0 |
 | 3 | Không có VNINDEX | `rs_mom`, `beta252`, regime, sóng ngành để trống; điểm `early` không được cấp (không biết T(regime)); tỷ trọng gợi ý trong `plan` hiện "—". Job ghi lỗi vào `ingestion_runs` và trả mã 1 |
 | 4 | Tăng trưởng EPS | Ingest lưu EPS và `eps_yoy` dạng TTM, nên `eps_yoy` cho thành phần "EPS TTM YoY"; "EPS quý gần nhất YoY" tính là thiếu tới khi có chuỗi EPS quý. Lỗ → lãi xét trên EPS TTM cùng kỳ năm trước |
 | 5 | BCTC point-in-time | Dùng `ratios_quarterly.published_at` (0005); không có thì lấy ngày cuối quý + 45 ngày. Trung vị ngành (ROE, P/E, P/B) lấy theo ICB cấp 2, cần ≥ 3 mã |
-| 6 | Chỉ số ngành | ICB cấp 1–3, trọng số vốn hóa free-float (`shares_out × free_float × giá`), trần 15%, tính lại mỗi phiên trên các mã có giá. Khi thiếu `shares_out`/`free_float` thì dùng GTGD TB20 làm trọng số. Ngành < 5 mã không có dòng riêng (ngành cha đã bao gồm). Cơ sở 100 tại phiên đầu tiên từ 01/2019 |
+| 6 | Chỉ số ngành | ICB cấp 1–3, trọng số vốn hóa free-float (`shares_out × free_float × giá`), tính lại mỗi phiên trên các mã có giá. Khi thiếu `shares_out`/`free_float` thì dùng GTGD TB20 làm trọng số. Trần 15% chỉ khả thi nếu nhóm có ít nhất 7 mã đang được định giá; nếu không, `cap_weights` chia đều và tỷ trọng vượt trần. Ngành dưới 5 mã không có dòng riêng (ngành cha đã bao gồm). Cơ sở 100 tại phiên đầu tiên từ 01/2019 |
 | 7 | Tuần RRG | Mốc tuần là phiên cuối mỗi tuần; tuần đang mở dùng ngày chạy và chỉ giữ một dòng (dòng của ngày chạy trước trong cùng tuần bị thay). Lưu 104 tuần gần nhất. Với công thức z-score §10, ngành tăng đều nhiều tuần sẽ có RS-Mom quay về dưới 100 trong khi RS-Ratio còn trên 100 (pha Cuối sóng); đây là hành vi của công thức, không phải lỗi |
 | 8 | Breadth | Regime dùng % mã thanh khoản (không `illiquid`) trên MA50. `market_breadth.above_ma50` tính trên mọi mã có MA50. Trần/sàn theo biên độ HOSE 7%, HNX 10%, UPCOM 15% so với giá đóng cửa phiên trước, làm tròn theo bước giá |
 | 8b | GTGD lịch sử | Ingest để trống `ohlcv_daily.value` của cổ phiếu khi số của VCI lệch đơn vị. Tỷ lệ nến có `value` khác NULL theo năm: 0% (2020–21), 6% (2022), 19% (2023), 42% (2024), 78% (2025), 83% (2026). Khi trống, GTGD = giá đóng cửa × khối lượng (cùng là số đã điều chỉnh) |

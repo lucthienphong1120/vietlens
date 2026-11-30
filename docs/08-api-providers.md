@@ -20,7 +20,7 @@
 
 ### Năm phát hiện làm thay đổi tài liệu thiết kế hiện tại
 
-1. **Cả 3 nguồn đều không cho hiển thị dữ liệu, kể cả dữ liệu đã xử lý (chỉ báo, tín hiệu), cho người dùng Horsemoon mà không có thoả thuận riêng.** Việc này đẩy câu hỏi "data vendor license với HOSE/HNX" (đang để ở giai đoạn Thương mại trong `04-data-sources.md`) lên **trước MVP public**. Nếu chưa có thoả thuận, các nguồn này chỉ dùng được cho nội bộ: R&D, backtest, đối soát.
+1. **Cả 3 nguồn đều không cho hiển thị dữ liệu, kể cả dữ liệu đã xử lý (chỉ báo, tín hiệu), cho người dùng VietLens mà không có thoả thuận riêng.** Việc này đẩy câu hỏi "data vendor license với HOSE/HNX" (đang để ở giai đoạn Thương mại trong `04-data-sources.md`) lên **trước MVP public**. Nếu chưa có thoả thuận, các nguồn này chỉ dùng được cho nội bộ: R&D, backtest, đối soát.
 2. **DNSE V2 không còn dùng MQTT.** Realtime đi qua WebSocket riêng tại `wss://ws-openapi.dnse.com.vn/v1/stream`, ký HMAC. MQTT chỉ còn ở V1, mà V1 bắt server giữ mật khẩu thật của tài khoản CK. Cần sửa `02-architecture.md` và `03-data-gateway.md`, chỗ đang ghi "DNSE MQTT".
 3. **SSI FastConnect V2 (`fc-data.ssi.com.vn`) sắp khai tử.** Bản V2 chỉ được sửa lỗi đến 31/12/2026 và tắt sau 30/06/2027. Nên tích hợp thẳng V3, vì V3 có SDK chính thức cho Go và TypeScript (MIT).
 4. **vnstock đang bị PyPI quarantine (từ 2026-09-24), và có sự cố bảo mật được chính tác giả thừa nhận.** Các bản cũ ghi chỉ dẫn vào `AGENTS.md` và file cấu hình của AI agent; thư viện `vnai` gửi telemetry. Bản 5 đóng mã. → **Không dùng vnstock làm dependency runtime.**
@@ -75,7 +75,7 @@ Nonce phải mới ở mỗi request. Lỗi xác thực trả `OA-400`.
 | Sự kiện quyền | `GET /market/corporate-actions` | pageIndex, pageSize | exDate, recordDate, description | (không ghi) |
 
 - Vượt rate: HTTP 429. Vượt quota ngày: HTTP 403 `OA-401`. Response có header `X-RateLimit-*`.
-- Nhóm Account, Position, Order có đủ tài liệu nhưng Horsemoon không cần.
+- Nhóm Account, Position, Order có đủ tài liệu nhưng VietLens không cần.
 
 ### 1.4 Realtime: WebSocket `wss://ws-openapi.dnse.com.vn/v1/stream?encoding=json|msgpack` [XN]
 1. Server gửi `welcome`. Client phải gửi lệnh auth trong vòng **30 giây**:
@@ -179,7 +179,7 @@ Nguồn: [Điều khoản LightSpeed API](https://hdsd.dnse.com.vn/die-u-khoa-n-
   - `OL`: lô lẻ.
 - `Content` là chuỗi JSON lồng bên trong JSON, nên phải parse hai lần.
 
-### 2.5 Trading (Horsemoon không cần)
+### 2.5 Trading (VietLens không cần)
 - **V3:** auth/OTP, đặt/sửa/huỷ lệnh, đặt theo lô tối đa 50 lệnh, orderBook, position, balance, lệnh điều kiện FCO. Có WebSocket trading. Lệnh ghi phải ký `X-Signature` (RSA-SHA256).
 
 ### 2.6 Điều khoản [XN]
@@ -275,7 +275,7 @@ Nguồn: https://developers.ssi.com.vn/term-condition
 Nguồn: `LICENSE.md` bản license-2026.09.
 
 - **Bản Cộng đồng:** chỉ dành cho cá nhân, học tập và nghiên cứu.
-- **Cần thoả thuận văn bản riêng** với "sản phẩm mà giá trị chính là cấp cho bên thứ ba khả năng truy xuất dữ liệu thị trường". Horsemoon gần như chắc chắn thuộc diện này.
+- **Cần thoả thuận văn bản riêng** với "sản phẩm mà giá trị chính là cấp cho bên thứ ba khả năng truy xuất dữ liệu thị trường". VietLens gần như chắc chắn thuộc diện này.
 - **Vnstock bảo lưu quyền** với "schema, taxonomy, mapping và logic chuẩn hoá". Vì vậy adapter tự viết phải là **clean-room**, không chép mapping của họ.
 - **License không cấp quyền nào với dữ liệu của bên thứ ba** (VCI, KBS…).
 
@@ -331,3 +331,11 @@ Nguồn: `LICENSE.md` bản license-2026.09.
 15. Độ sâu lịch sử của `gap-chart` và `data_day`.
 16. BCTC qua KBS có phân trang sâu được không. Giá trả về đã điều chỉnh hay chưa.
 17. Ngưỡng rate limit và hành vi khi vượt (429, Cloudflare 1015, bị ban).
+
+---
+
+## 6. Cập nhật lựa chọn nhà cung cấp (30/11/2026)
+
+Phần khảo sát ban đầu ở trên không phải xác nhận thử nghiệm thực tế. Bảng giá DNSE/SSI, quyền hiển thị dữ liệu cho bên thứ ba và độ ổn định endpoint VCI/KBS vẫn cần xác nhận với nhà cung cấp. So sánh cập nhật TCBS, DNSE, FHSC, SSI, Vnstock và FiinGroup nằm tại [16-provider-selection.md](16-provider-selection.md).
+
+Trạng thái trong mã VietLens hiện tại: VCI được dùng cho ingest ngày không cần API key cá nhân; DNSE Key/Secret chỉ dùng trong luồng realtime/market data. Chưa có adapter chạy được cho TCBS, FHSC hay SSI. Không hiểu “không cần key VCI” là bảo đảm endpoint miễn phí lâu dài, có SLA, hoặc được phân phối dữ liệu.

@@ -98,7 +98,7 @@ export function SceneNoise({ p, t, ctx }: SceneProps) {
   return (
     <g>
       <text x="72" y="96" {...MONO} fontSize="13" letterSpacing="3" fill="var(--lime-soft)">
-        HORSEMOON · {tr('PHIM 30 GIÂY')}
+        VIETLENS · {tr('PHIM 30 GIÂY')}
       </text>
       <text
         x="72"

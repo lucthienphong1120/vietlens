@@ -11,7 +11,7 @@ from ..registry import JobContext, JobResult, job
 from ..runner import env_engine, run_items
 from ..schedule import NEWS
 
-UA = {"User-Agent": "Mozilla/5.0 (compatible; HorsemoonBot/0.1; +https://horsemoon.local)"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; VietLensBot/0.1; +https://github.com/lucthienphong1120/vietlens)"}
 
 
 @job("news_crawl", NEWS, sources=("cafef", "vietstock", "vneconomy"))

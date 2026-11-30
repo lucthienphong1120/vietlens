@@ -1,5 +1,5 @@
 [Unit]
-Description=Horsemoon Gateway API (:8081)
+Description=VietLens Gateway API (:8081)
 After=network-online.target docker.service tailscaled.service
 Wants=network-online.target
 

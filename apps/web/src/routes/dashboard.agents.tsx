@@ -3,6 +3,6 @@ import { AgentsPage } from '../features/ai/AgentsPage'
 import { getAgentsPage } from '../features/ai/agents-api'
 export const Route = createFileRoute('/dashboard/agents')({
   loader: () => getAgentsPage(),
-  head: () => ({ meta: [{ title: 'Agents · Horsemoon' }] }),
+  head: () => ({ meta: [{ title: 'Agents · VietLens' }] }),
   component: () => <AgentsPage data={Route.useLoaderData()} />,
 })

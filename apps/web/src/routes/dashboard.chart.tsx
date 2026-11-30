@@ -25,7 +25,7 @@ export const Route = createFileRoute('/dashboard/chart')({
     bars: await getBars({ data: { symbol: deps.symbol, tf: '1D' } }).catch(() => null),
   }),
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.symbol ?? ''} · Biểu đồ · Horsemoon` }],
+    meta: [{ title: `${loaderData?.symbol ?? ''} · Biểu đồ · VietLens` }],
   }),
   component: () => {
     const d = Route.useLoaderData()

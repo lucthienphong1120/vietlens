@@ -95,6 +95,19 @@ def test_end_date_before_data_has_no_rows(synthetic_inputs):
     assert pipeline.exit_code(res) == 1
 
 
+def test_flow_window_requires_complete_daily_coverage():
+    import numpy as np
+
+    dates = np.array(["2026-01-05", "2026-01-06", "2026-01-07"], dtype="datetime64[D]")
+    complete = pipeline.Flows(dates, np.array([1.0, 2.0, 3.0]), np.zeros(3))
+    partial_value = pipeline.Flows(dates, np.array([1.0, np.nan, 3.0]), np.zeros(3))
+    partial_date = pipeline.Flows(dates[[0, 2]], np.array([1.0, 3.0]), np.zeros(2))
+
+    assert pipeline._window_sum(complete, "foreign", dates[0], dates[-1], dates) == 6.0
+    assert pipeline._window_sum(partial_value, "foreign", dates[0], dates[-1], dates) is None
+    assert pipeline._window_sum(partial_date, "foreign", dates[0], dates[-1], dates) is None
+
+
 def test_weekend_end_date_still_writes_rationale(synthetic_inputs):  # review F3
     res = pipeline.compute(synthetic_inputs, end=date(2026, 11, 8), days=1)
     assert res.days == [END]

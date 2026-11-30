@@ -268,7 +268,7 @@ export function AuthPage({
           }}
         />
         <div className="relative">
-          <p className="eyebrow">Horsemoon / Investment Intelligence</p>
+          <p className="eyebrow">VietLens / Investment Intelligence</p>
           <h2 className="f-head mt-8 max-w-xl text-6xl leading-[1.02] tracking-[-0.04em]">
             {t('Đọc thị trường')} <span className="c-lime">{t('trước khi')}</span> {t('nó chạy.')}
           </h2>

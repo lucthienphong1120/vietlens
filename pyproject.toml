@@ -3,7 +3,7 @@
 [project]
 name = "horsemoon-py"
 version = "0.0.0"
-description = "Horsemoon Python workspace (ingest, analytics, common)"
+description = "VietLens Python workspace (ingest, analytics, common)"
 requires-python = ">=3.12"
 dependencies = [
     "horsemoon-common",

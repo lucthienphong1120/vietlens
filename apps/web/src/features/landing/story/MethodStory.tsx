@@ -239,7 +239,7 @@ export function MethodStory({ data }: { data: LandingData }) {
                 id={s.id}
                 i={i}
                 active={active}
-                bar={`HORSEMOON · ${t('PHIÊN')} ${data.asOf} · ${sc.symbol}`}
+                bar={`VIETLENS · ${t('PHIÊN')} ${data.asOf} · ${sc.symbol}`}
               >
                 <Body data={data} m={m} />
               </Scene>

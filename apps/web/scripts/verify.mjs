@@ -42,7 +42,7 @@ const base = process.env.BASE_URL || 'http://localhost:3000'
 for (const path of routes) {
   const r = await fetch(base + path)
   assert.equal(r.status, 200, path)
-  assert((await r.text()).includes('Horsemoon'), path)
+  assert((await r.text()).includes('VietLens'), path)
 }
 for (const path of ['/missing', '/dashboard/stocks/invalid', '/dashboard/news/invalid'])
   assert.equal((await fetch(base + path)).status, 404, path)

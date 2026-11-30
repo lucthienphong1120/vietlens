@@ -207,7 +207,7 @@ tasks:
       - uv run hm-analytics factors backtest {{.CLI_ARGS}}
 
   analytics:test:db:
-    desc: Analytics end-to-end test on a throwaway database (horsemoon_test_analytics, dropped afterwards)
+    desc: Analytics end-to-end test on a throwaway database (test database is dropped afterwards)
     cmds:
       - HM_TEST_DATABASE_URL="$DATABASE_URL" uv run pytest services/py/analytics/tests/test_db_integration.py
 

@@ -10,7 +10,7 @@ export const Route = createFileRoute('/dashboard/radar')({
   validateSearch: deskSearch,
   loaderDeps: deskDeps,
   loader: ({ deps }) => loadDesk('radar', deps),
-  head: () => ({ meta: [{ title: 'Radar mua sớm · Horsemoon' }] }),
+  head: () => ({ meta: [{ title: 'Radar mua sớm · VietLens' }] }),
   pendingComponent: AnalysisPending,
   component: RadarRoute,
 })

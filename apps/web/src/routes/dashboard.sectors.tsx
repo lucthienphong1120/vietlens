@@ -5,7 +5,7 @@ export const Route = createFileRoute('/dashboard/sectors')({
   validateSearch: sectorsSearch,
   loaderDeps: ({ search }) => ({ level: search.level }),
   loader: ({ deps }) => getSectorWaves({ data: { level: deps.level } }),
-  head: () => ({ meta: [{ title: 'Sóng ngành · Horsemoon' }] }),
+  head: () => ({ meta: [{ title: 'Sóng ngành · VietLens' }] }),
   pendingComponent: SectorsPending,
   component: SectorsRoute,
 })

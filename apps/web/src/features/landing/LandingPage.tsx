@@ -1,7 +1,7 @@
 /**
  * Public landing page `/` — "Trăng kéo sóng". The scroll is the playhead: hero sky (one tide
  * line per sector, a moon that follows the pointer), market tape, a manifesto that lights up
- * word by word, the pinned four-chapter method story, features, personas, FAQ and a finale where the scroll assembles the Horsemoon mark.
+ * word by word, the pinned four-chapter method story, features, personas, FAQ and a finale where the scroll assembles the VietLens mark.
  * Motion engine: ./motion (no animation library); styles: src/styles/landing/*.css.
  */
 import type { ReactNode } from 'react'
@@ -71,7 +71,7 @@ export function LandingPage({ data }: { data: LandingData }) {
             desc={
               <>
                 {t(
-                  'Mỗi quyết định đi qua đủ bốn bước. Bỏ một bước, Horsemoon sẽ nói rõ vì sao chưa nên hành động.',
+                  'Mỗi quyết định đi qua đủ bốn bước. Bỏ một bước, VietLens sẽ nói rõ vì sao chưa nên hành động.',
                 )}{' '}
                 <span className="c-fg">
                   {lang === 'en'

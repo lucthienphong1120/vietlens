@@ -1,5 +1,5 @@
 /**
- * Hero 3D: the Horsemoon analyst (vinyl-toy horse in a cream suit) at a desk with three
+ * Hero 3D: the VietLens analyst (vinyl-toy horse in a cream suit) at a desk with three
  * monitors and a MacBook (prototype §8.3b buildDeskScene, plain three.js).
  *
  * - Screens are CanvasTextures painted by ./painters with the live theme palette.

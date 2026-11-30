@@ -46,7 +46,7 @@ export async function currentTier(): Promise<{ tier: Tier; user: string; userJwt
   return { tier: TIER, user, ...(userJwt && { userJwt }) }
 }
 
-// Horsemoon is free and open source: every session, guest included, is Max.
+// VietLens is free and open source: every session, guest included, is Max.
 const TIER: Tier = 'max'
 
 /** The session's tier for the UI (no Gateway token minted). Same as currentTier(). */

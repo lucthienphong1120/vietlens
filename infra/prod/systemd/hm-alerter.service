@@ -1,5 +1,5 @@
 [Unit]
-Description=Horsemoon alerter
+Description=VietLens alerter
 After=network-online.target docker.service tailscaled.service
 Wants=network-online.target
 

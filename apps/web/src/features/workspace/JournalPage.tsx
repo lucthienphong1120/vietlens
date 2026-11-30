@@ -205,7 +205,7 @@ export function JournalPage() {
         eyebrow="Nhật ký luận điểm"
         title={t('Ghi chú luận điểm.')}
         description={t(
-          'Viết xuống lý do bạn mua và điều kiện làm luận điểm sai. Horsemoon nhắc khi giá chạm điều kiện đó, và bạn ghi bài học khi đóng vị thế.',
+          'Viết xuống lý do bạn mua và điều kiện làm luận điểm sai. VietLens nhắc khi giá chạm điều kiện đó, và bạn ghi bài học khi đóng vị thế.',
         )}
         action={<Button onClick={() => select(newNote())}>{t('Tạo ghi chú')}</Button>}
       />

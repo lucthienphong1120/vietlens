@@ -10,7 +10,7 @@ from fastapi import FastAPI, Query
 from . import MODEL_VERSION
 from .sectors_rrg import classify_phase
 
-app = FastAPI(title="Horsemoon Analytics (internal)", version=MODEL_VERSION)
+app = FastAPI(title="VietLens Analytics (internal)", version=MODEL_VERSION)
 
 
 @app.get("/healthz")

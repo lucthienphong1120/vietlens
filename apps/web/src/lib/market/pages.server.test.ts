@@ -457,7 +457,7 @@ describe('landing data (public, Max)', () => {
     warn.mockRestore()
   })
 
-  // Horsemoon is free: the public landing shows the real Max figures, not Free shaping.
+  // VietLens is free: the public landing shows the real Max figures, not Free shaping.
   it('asks the gateway for every landing block at tier max', async () => {
     const { c, fetch } = route([row('HPG'), row('SSI')])
     await loadLandingData(c)

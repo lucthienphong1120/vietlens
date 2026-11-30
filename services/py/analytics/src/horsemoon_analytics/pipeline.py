@@ -525,12 +525,21 @@ class _Fund:
         return fi, facts, med
 
 
-def _window_sum(fl: Flows | None, arr: str, start: np.datetime64, stop: np.datetime64) -> float | None:
+def _window_sum(
+    fl: Flows | None,
+    arr: str,
+    start: np.datetime64,
+    stop: np.datetime64,
+    expected: np.ndarray,
+) -> float | None:
     if fl is None:
         return None
     m = (fl.d >= start) & (fl.d <= stop)
     x = getattr(fl, arr)[m]
-    return None if len(x) == 0 or np.isnan(x).all() else float(np.nansum(x))
+    dates = fl.d[m]
+    if len(x) == 0 or len(x) != len(expected) or not np.array_equal(dates, expected) or np.isnan(x).any():
+        return None
+    return float(x.sum())
 
 
 # --- main ----------------------------------------------------------------------------------------
@@ -883,8 +892,10 @@ def _score_symbol(
     t5, t19 = max(0, t - 4), max(0, t - 19)
     fl = getattr(s, "flows", None)
     d0_20, d0_5, dt = b.d[t19], b.d[t5], b.d[t]
-    foreign20, prop20 = _window_sum(fl, "foreign", d0_20, dt), _window_sum(fl, "prop", d0_20, dt)
-    foreign5, prop5 = _window_sum(fl, "foreign", d0_5, dt), _window_sum(fl, "prop", d0_5, dt)
+    foreign20 = _window_sum(fl, "foreign", d0_20, dt, b.d[t19 : t + 1])
+    prop20 = _window_sum(fl, "prop", d0_20, dt, b.d[t19 : t + 1])
+    foreign5 = _window_sum(fl, "foreign", d0_5, dt, b.d[t5 : t + 1])
+    prop5 = _window_sum(fl, "prop", d0_5, dt, b.d[t5 : t + 1])
     value20sum = float(np.nansum(b.value[t19 : t + 1]))
     value5 = float(np.nansum(b.value[t5 : t + 1]))
     share5, share20 = share

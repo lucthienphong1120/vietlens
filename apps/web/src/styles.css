@@ -279,7 +279,7 @@ summary {
 }
 
 /* shadcn/ui (components.json, style base-luma). Its colour variables are NOT redefined
-   here: they are the Horsemoon tokens, declared in theme.css (:root, dark) and
+   here: they are the VietLens tokens, declared in theme.css (:root, dark) and
    styles/hm.css ([data-theme='light']). Only the Tailwind mapping lives below. */
 @theme inline {
   --font-mono: var(--font-app-mono), ui-monospace, monospace;

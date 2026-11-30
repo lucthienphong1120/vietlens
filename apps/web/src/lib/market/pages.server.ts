@@ -379,7 +379,7 @@ const LANDING_BARS = 70
 const LANDING_ROWS = 40
 
 /**
- * Public landing: the same data for every visitor, at Max (Horsemoon is free). Only the
+ * Public landing: the same data for every visitor, at Max (VietLens is free). Only the
  * fixed SHOWCASE_SYMBOL's plan is shown (existing landing rule); any other showcase stock
  * gets no plan. null = nothing real to show (gateway down or no scored symbol): the route
  * renders the static landing instead of an error.

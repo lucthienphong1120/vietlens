@@ -86,8 +86,8 @@ export const stocks: Record<string, string> = {
   'Bộ lọc mới': 'New screen',
   'Đã lưu bộ lọc “{name}”.': 'Saved screen "{name}".',
   'Bộ lọc của riêng bạn.': 'Your own screener.',
-  'Kết hợp tiêu chí kỹ thuật, cơ bản, dòng tiền và ngành. Lưu lại để Horsemoon báo khi có mã mới khớp.':
-    'Combine technical, fundamental, money-flow and sector criteria. Save it and Horsemoon alerts you when new stocks match.',
+  'Kết hợp tiêu chí kỹ thuật, cơ bản, dòng tiền và ngành. Lưu lại để VietLens báo khi có mã mới khớp.':
+    'Combine technical, fundamental, money-flow and sector criteria. Save it and VietLens alerts you when new stocks match.',
   'Bộ lọc mẫu': 'Preset screens',
   '01 / TIÊU CHÍ': '01 / CRITERIA',
   '{n} tiêu chí đang bật': '{n} criteria on',
@@ -122,7 +122,7 @@ export const stocks: Record<string, string> = {
   'Tên bộ lọc': 'Screen name',
   'Ví dụ: Breakout ngành mạnh': 'E.g. Strong-sector breakouts',
   'tiêu chí · hiện có': 'criteria · currently',
-  'mã khớp. Horsemoon quét lại': 'matches. Horsemoon rescans',
+  'mã khớp. VietLens quét lại': 'matches. VietLens rescans',
   'mỗi 60 giây': 'every 60 seconds',
   'mỗi 15 phút': 'every 15 minutes',
   'cuối mỗi ngày': 'at the end of each day',
@@ -194,7 +194,7 @@ export const stocks: Record<string, string> = {
   Xong: 'Done',
   Hủy: 'Cancel',
   'Lưu cảnh báo': 'Save alert',
-  'Horsemoon sẽ gửi qua': 'Horsemoon will notify you via',
+  'VietLens sẽ gửi qua': 'VietLens will notify you via',
   khi: 'when',
   TB20: 'Avg20',
   'Điều kiện': 'Condition',
@@ -249,8 +249,8 @@ export const stocks: Record<string, string> = {
   'Phí (₫)': 'Fees (₫)',
   'Luận điểm (vì sao mua?)': 'Thesis (why buy?)',
   'Ví dụ: breakout nền 6 tuần, ngành Sóng mạnh…': 'E.g. 6-week base breakout, Leading sector…',
-  'Horsemoon chỉ ghi nhật ký, không đặt lệnh, không kết nối tài khoản chứng khoán.':
-    'Horsemoon only keeps a journal. It places no orders and connects to no brokerage account.',
+  'VietLens chỉ ghi nhật ký, không đặt lệnh, không kết nối tài khoản chứng khoán.':
+    'VietLens only keeps a journal. It places no orders and connects to no brokerage account.',
   'Bất đồng': 'Disagreement',
   'nghìn ₫': 'thousand ₫',
   'Đang theo dõi': 'Watching',

@@ -1,5 +1,5 @@
 {
-  "name": "horsemoon-monorepo",
+  "name": "vietlens-monorepo",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.10.0",

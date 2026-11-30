@@ -1,5 +1,5 @@
 ---
-name: Horsemoon
+name: VietLens
 description: Terminal phân tích chứng khoán Việt Nam theo phương pháp, trình bày như một tờ báo có biên tập, dựng trên shadcn/ui.
 colors:
   background: "#ffffff"
@@ -118,13 +118,13 @@ components:
     height: "32px"
 ---
 
-# Design System: Horsemoon
+# Design System: VietLens
 
 ## Overview
 
 **Creative North Star: "Terminal biên tập"**
 
-Horsemoon có mật độ thông tin của một terminal tài chính nhưng được dàn trang như một tờ báo có biên tập. Mỗi trang mở bằng một tiêu đề lớn nói thẳng việc cần làm, sau đó là các khối dữ liệu xếp trên lưới 12 cột, ngăn nhau bằng đường kẻ 1px. Toàn bộ chữ là mono: Geist Mono cho chữ đọc, số và nhãn, JetBrains Mono cho tiêu đề. Số liệu luôn căn theo cột.
+VietLens có mật độ thông tin của một terminal tài chính nhưng được dàn trang như một tờ báo có biên tập. Mỗi trang mở bằng một tiêu đề lớn nói thẳng việc cần làm, sau đó là các khối dữ liệu xếp trên lưới 12 cột, ngăn nhau bằng đường kẻ 1px. Toàn bộ chữ là mono: Geist Mono cho chữ đọc, số và nhãn, JetBrains Mono cho tiêu đề. Số liệu luôn căn theo cột.
 
 Hệ thống dựng trên shadcn/ui (style `base-luma`, Base UI, preset `b3DqK6jsIK`): bề mặt, chữ và viền lấy thang xám trung tính của preset; nút chính là đen trên trắng. Theme chuẩn là theme sáng nền trắng; theme tối (nền gần đen) là biến thể đầy đủ, dùng chung tên token. Màu chỉ xuất hiện khi mang nghĩa: lime cho tăng và điểm nhấn, coral, gold, mint, sky cho trạng thái. Mọi góc đều vuông. Trang không trang trí; thứ duy nhất được phép nổi lên là một khối "panel-glow" cho nội dung quan trọng nhất của trang.
 

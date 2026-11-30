@@ -200,8 +200,8 @@ export const workspace: Record<string, string> = {
   'Đã lưu ghi chú.': 'Note saved.',
   'Xóa ghi chú này?': 'Delete this note?',
   'Ghi chú luận điểm.': 'Thesis notes.',
-  'Viết xuống lý do bạn mua và điều kiện làm luận điểm sai. Horsemoon nhắc khi giá chạm điều kiện đó, và bạn ghi bài học khi đóng vị thế.':
-    'Write down why you bought and what would prove you wrong. Horsemoon reminds you when price hits that condition, and you record the lesson when you close.',
+  'Viết xuống lý do bạn mua và điều kiện làm luận điểm sai. VietLens nhắc khi giá chạm điều kiện đó, và bạn ghi bài học khi đóng vị thế.':
+    'Write down why you bought and what would prove you wrong. VietLens reminds you when price hits that condition, and you record the lesson when you close.',
   'Tạo ghi chú': 'New note',
   thắng: 'wins',
   'đã đóng có kết quả': 'closed with a result',
@@ -396,8 +396,8 @@ export const workspace: Record<string, string> = {
   'Đã lưu cảnh báo ở trạng thái tạm dừng.': 'Alert saved as paused.',
   'Đã lưu cảnh báo.': 'Alert saved.',
   'Để tín hiệu tìm bạn.': 'Let the signals find you.',
-  'Cảnh báo giá, khối lượng, điểm hội tụ, chuyển pha ngành và tin tác động cao, gửi qua kênh bạn chọn. Đặt một lần, Horsemoon báo khi điều kiện xảy ra.':
-    'Alerts on price, volume, convergence score, sector phase changes and high-impact news, sent to the channels you choose. Set it once and Horsemoon tells you when it happens.',
+  'Cảnh báo giá, khối lượng, điểm hội tụ, chuyển pha ngành và tin tác động cao, gửi qua kênh bạn chọn. Đặt một lần, VietLens báo khi điều kiện xảy ra.':
+    'Alerts on price, volume, convergence score, sector phase changes and high-impact news, sent to the channels you choose. Set it once and VietLens tells you when it happens.',
   'Tạo cảnh báo': 'New alert',
   'Số cảnh báo đang bật': 'Active alerts',
   'Pro: 30 cảnh báo + Telegram': 'Pro: 30 alerts + Telegram',

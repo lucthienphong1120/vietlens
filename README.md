@@ -1,16 +1,16 @@
-# Horsemoon
+# VietLens
 
 Terminal phân tích chứng khoán Việt Nam theo phương pháp: *sóng ngành → mã dẫn dắt → điểm mua → kỷ luật*. Không nhận lệnh, không giữ tiền.
 
-Horsemoon là mã nguồn mở và **tự host**: bạn chạy toàn bộ trên máy của mình, tự nạp dữ liệu và dùng API key DNSE của chính bạn. Dự án không vận hành dịch vụ dữ liệu chung và không phát lại dữ liệu thị trường cho người khác.
+VietLens là dự án cá nhân của `lucthienphong1120`, được đổi tên và phát triển tiếp từ [Horsemoon](https://github.com/RinNguyens/rinng-horsemoon) theo giấy phép MIT. Đây là ứng dụng **tự host**: bạn chạy toàn bộ trên máy của mình và tự cấu hình nguồn dữ liệu; dự án không vận hành dịch vụ dữ liệu chung.
 
-> Horsemoon là công cụ phân tích, **không phải khuyến nghị đầu tư**. Mọi quyết định mua bán là của bạn.
+> VietLens là công cụ phân tích, **không phải khuyến nghị đầu tư**. Mọi quyết định mua bán là của bạn.
 
-![Kiến trúc và bộ máy Quant của Horsemoon](docs/assets/horsemoon-architecture.png)
+![Kiến trúc và bộ máy Quant của VietLens](docs/assets/horsemoon-architecture.png)
 
-Dữ liệu đi từ DNSE/VCI qua ingest vào Postgres + Timescale. Pipeline analytics chạy mỗi tối để tính chế độ thị trường, sóng ngành (RRG), điểm của 6 nhà phân tích, điểm hội tụ, Radar mua sớm và kế hoạch giao dịch. Go Gateway phục vụ kết quả cho web. Công thức chi tiết ở [docs/10-analytics-methodology.md](docs/10-analytics-methodology.md).
+Dữ liệu ngày hiện có thể nạp từ VCI mà không cần API key riêng; VCI là nguồn không chính thức, có thể thay đổi hoặc chặn truy cập và không có cam kết miễn phí lâu dài. DNSE LightSpeed là tùy chọn cho realtime, cần API Key/Secret. Pipeline analytics chạy mỗi tối để tính chế độ thị trường, sóng ngành (RRG), điểm của 6 nhà phân tích, điểm hội tụ, Radar mua sớm và kế hoạch phân tích. Go Gateway phục vụ kết quả cho web. Công thức ở [docs/10-analytics-methodology.md](docs/10-analytics-methodology.md), so sánh nguồn dữ liệu ở [docs/16-provider-selection.md](docs/16-provider-selection.md).
 
-![Luồng phân tích của Horsemoon trong một phiên](docs/assets/horsemoon-analytics-board.png)
+![Luồng phân tích của VietLens trong một phiên](docs/assets/horsemoon-analytics-board.png)
 
 Một phiên cuối ngày đi qua bốn bước: đầu vào và chỉ báo nền, bối cảnh thị trường và ngành, chấm điểm từng mã, rồi ra kết luận kèm kế hoạch giao dịch. Số trên ảnh là số minh hoạ.
 
@@ -23,11 +23,11 @@ Node ≥ 22.13, pnpm ≥ 11.10, Docker, Go 1.25, [uv](https://docs.astral.sh/uv/
 ### 2. Lấy mã nguồn và cấu hình
 
 ```bash
-git clone https://github.com/RinNguyens/rinng-horsemoon.git
+git clone https://github.com/lucthienphong1120/vietlens.git
 ```
 
 ```bash
-cd rinng-horsemoon && pnpm install --frozen-lockfile && cp infra/.env.example infra/.env
+cd vietlens && pnpm install --frozen-lockfile && cp infra/.env.example infra/.env
 ```
 
 Mở `infra/.env` và điền:
@@ -63,7 +63,7 @@ task db:reset
 task ingest:all
 ```
 
-`task ingest:all` nạp từ nguồn công khai: danh sách mã, 10 năm nến ngày, lịch giao dịch, dòng tiền, doanh nghiệp, báo cáo tài chính, sự kiện, tin tức và vĩ mô. Lần đầu mất vài giờ và chạy tiếp được nếu bị ngắt. Muốn thử nhanh với 8 mã thì dùng `task ingest:slice`.
+`task ingest:all` nạp danh sách mã, nến ngày, lịch giao dịch, dòng tiền, doanh nghiệp, báo cáo tài chính, sự kiện, tin tức và vĩ mô từ các adapter hiện có. Nguồn VCI không chính thức, có thể đổi hoặc chặn endpoint; dữ liệu và quyền sử dụng phụ thuộc điều khoản của nguồn. Lần đầu mất vài giờ và chạy tiếp được nếu bị ngắt. Muốn thử nhanh với 8 mã thì dùng `task ingest:slice`.
 
 Sau đó tính chỉ báo, bộ lọc và chế độ thị trường:
 
@@ -85,21 +85,25 @@ Giữ dữ liệu luôn mới (ingest theo lịch, analytics, giá realtime DNSE
 task dev:pipeline
 ```
 
-Không có key DNSE thì bỏ `dev:pipeline`, chạy `task ingest:daily && task analytics:daily` mỗi tối; app hiện dữ liệu đóng cửa.
+Không có key DNSE thì bỏ `dev:pipeline`, chạy `task ingest:daily && task analytics:daily` mỗi tối; app hiện dữ liệu đóng cửa lấy từ nguồn ingest hiện tại. Đây không phải cam kết rằng VCI miễn phí hoặc ổn định vô thời hạn.
 
 ## Giá realtime với DNSE
 
-Horsemoon dùng **[DNSE](https://www.dnse.com.vn) LightSpeed API** cho giá realtime trong phiên và lịch giao dịch sắp tới. Đây là API chính thức cho nhà đầu tư cá nhân: chỉ cần tài khoản chứng khoán DNSE là đăng ký được ngay trên EntradeX, có cả REST lẫn WebSocket, kèm [tài liệu cho lập trình viên](https://developers.dnse.com.vn/docs/guide/intro/api_platform/).
+VietLens hiện dùng **[DNSE](https://www.dnse.com.vn) LightSpeed API** cho giá realtime trong phiên và lịch giao dịch sắp tới. Cần API Key/Secret; đọc dữ liệu thị trường không cần Trading Token. WebSocket DNSE đóng kết nối sau tối đa 8 giờ; tiến trình `ingest-rt` tự kết nối lại và đăng ký lại stream, còn khi stream gián đoạn app chuyển sang REST polling. Xem [tài liệu DNSE](https://developers.dnse.com.vn/docs/guide/intro/api_platform/) và [hướng dẫn tự host](docs/15-self-host-dnse.md).
 
-Nếu bạn chưa có tài khoản, mở tài khoản DNSE để vừa giao dịch vừa có giá realtime cho Horsemoon:
+Nếu bạn chưa có tài khoản DNSE, vẫn chạy được VietLens với dữ liệu ngày từ adapter VCI; chỉ thiếu luồng realtime DNSE.
 
 1. Mở tài khoản chứng khoán tại [dnse.com.vn](https://www.dnse.com.vn).
 2. Vào **EntradeX Web → Thông tin tài khoản → [LightSpeed API](https://entradex.dnse.com.vn/thong-tin-ca-nhan/light-speed)**, bấm **Đăng ký** và đồng ý điều khoản.
 3. Chép **API Key** và **API Secret** vào `infra/.env`. Secret chỉ hiện một lần.
 
-Horsemoon chỉ đọc dữ liệu thị trường, không đặt lệnh, không cần trading token hay OTP. Hướng dẫn đầy đủ: [docs/15-self-host-dnse.md](docs/15-self-host-dnse.md).
+VietLens chỉ đọc dữ liệu và tạo phân tích/kế hoạch tham khảo; **không đặt lệnh**. DNSE là nguồn tùy chọn, không phải điều kiện để mở app.
 
-> Điều khoản LightSpeed API chỉ cho phép dùng dữ liệu cho chính bạn. **Đừng public một bản Horsemoon chạy bằng key của bạn cho người khác dùng.**
+TCBS chưa có adapter trong bản này. Nếu tích hợp sau, JWT TCBS có hạn tối đa 8 giờ và phải lấy theo quy trình API Key + iOTP; thêm TCBS key vào `.env` hiện tại không tự làm VietLens dùng TCBS.
+
+> API key miễn phí (nếu nhà cung cấp có cấp) không đồng nghĩa được phân phối dữ liệu cho bên thứ ba. Kiểm tra điều khoản của từng nguồn trước khi mở dịch vụ cho người khác.
+
+Tài liệu so sánh hiện trạng, tính phí và độ phù hợp của các nguồn: [docs/16-provider-selection.md](docs/16-provider-selection.md).
 
 ## Monorepo
 
@@ -121,4 +125,4 @@ Các lệnh khác: `task --list`. Hay dùng: `task test`, `task lint`, `task gen
 
 ## Giấy phép
 
-Mã nguồn phát hành theo [MIT](LICENSE). Dữ liệu thị trường lấy từ DNSE, VCI và các nguồn tin thuộc các bên đó và chịu điều khoản của họ.
+Mã nguồn phát hành theo [MIT](LICENSE). VietLens là bản phát triển tiếp từ Horsemoon; thông báo copyright và điều khoản MIT gốc được giữ nguyên. Xem [NOTICE](NOTICE.md) để biết nguồn gốc và maintainer của bản fork. Một số tên package, module và schema `horsemoon` được giữ nguyên để tránh phá vỡ import/migration hiện có. Dữ liệu thị trường lấy từ nhà cung cấp bên thứ ba và chịu điều khoản riêng của họ.

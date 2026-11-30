@@ -168,7 +168,7 @@ export function Hero({ data }: { data: LandingData | null }) {
             style={stagger(0)}
           >
             {t(
-              'Horsemoon là công cụ phân tích cổ phiếu Việt Nam. Nó xem tiền đang chảy về ngành nào, tìm cổ phiếu khỏe nhất trong ngành đó, rồi chỉ ra chỗ mua và chỗ phải dừng nếu bạn sai.',
+              'VietLens là công cụ phân tích cổ phiếu Việt Nam. Nó xem tiền đang chảy về ngành nào, tìm cổ phiếu khỏe nhất trong ngành đó, rồi chỉ ra chỗ mua và chỗ phải dừng nếu bạn sai.',
             )}{' '}
             <span className="c-fg">{t('Kết luận nào cũng kèm lý do.')}</span>
           </p>

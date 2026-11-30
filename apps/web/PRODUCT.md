@@ -21,7 +21,7 @@ Nhóm phụ (có trong spec, không phải ưu tiên thiết kế):
 
 ## Product Purpose
 
-Horsemoon là terminal phân tích chứng khoán Việt Nam theo phương pháp. Nó chỉ ra ngành nào đang vào sóng, mã nào trong ngành đó đang hình thành điểm mua, và giúp nhà đầu tư hành động có kỷ luật (vùng mua, dừng lỗ, tỷ trọng). Mọi kết luận đi kèm lý do để người dùng tự kiểm chứng.
+VietLens là terminal phân tích chứng khoán Việt Nam theo phương pháp. Nó chỉ ra ngành nào đang vào sóng, mã nào trong ngành đó đang hình thành điểm mua, và giúp nhà đầu tư hành động có kỷ luật (vùng mua, dừng lỗ, tỷ trọng). Mọi kết luận đi kèm lý do để người dùng tự kiểm chứng.
 
 ## Positioning
 
@@ -51,7 +51,7 @@ Sản phẩm chạy theo nhịp phiên giao dịch Việt Nam (HOSE, HNX, UPCOM)
 
 ## Brand Commitments
 
-- **Tên:** viết "Horsemoon", một từ (đã xác nhận 11/11/2026). Logo dùng chữ thường liền "horsemoon". Giao diện, email và tài liệu đã đổi từ "Horse Moon" sang "Horsemoon" ngày 11/11/2026.
+- **Tên:** viết "VietLens". Logo dùng wordmark "VietLens" và biểu tượng ống kính; mascot ngựa trong landing là minh họa kế thừa từ bản thiết kế gốc.
 - **Giọng:** tiếng Việt trực tiếp, nói thẳng việc cần làm, luôn kèm lý do.
 
 ## Evidence on Hand

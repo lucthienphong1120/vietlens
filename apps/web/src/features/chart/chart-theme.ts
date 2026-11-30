@@ -54,7 +54,7 @@ export const PRESETS: Record<PresetId, { label: string; colors: ChartColors }> =
     },
   },
   horsemoon: {
-    label: 'Horsemoon',
+    label: 'VietLens',
     colors: {
       up: '#8fe8bd',
       down: '#ff7355',

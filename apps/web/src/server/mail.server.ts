@@ -9,7 +9,7 @@ export async function sendMail(m: { to: string; subject: string; text: string })
     transport = nodemailer.createTransport(url)
   }
   await transport.sendMail({
-    from: process.env.MAIL_FROM || 'Horsemoon <no-reply@horsemoon.local>',
+    from: process.env.MAIL_FROM || 'VietLens <no-reply@vietlens.local>',
     ...m,
   })
 }

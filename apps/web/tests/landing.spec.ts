@@ -60,7 +60,7 @@ test('desktop 1440: renders every section without horizontal overflow, nav ancho
   page.on('pageerror', (e) => errors.push(e.message))
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
-  await expect(page).toHaveTitle(/Horsemoon/)
+  await expect(page).toHaveTitle(/VietLens/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   for (const id of ['method', 'features', 'faq', 'contact'])
@@ -541,7 +541,7 @@ test('FAQ expands and collapses; data answer does not claim an exchange agreemen
 }) => {
   await page.goto('/#faq')
   const faq = page.locator('#faq')
-  const first = faq.getByRole('button', { name: /Horsemoon có đặt lệnh/ })
+  const first = faq.getByRole('button', { name: /VietLens có đặt lệnh/ })
   await expect(first).toHaveAttribute('aria-expanded', 'true')
   const data = faq.getByRole('button', { name: /Dữ liệu lấy từ đâu/ })
   await expect(data).toHaveAttribute('aria-expanded', 'false')

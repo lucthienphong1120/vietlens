@@ -229,6 +229,6 @@ export function routeMeta(pathname: string): {
   const item = NAV_FLAT.find((n) => n.id === id)
   const group =
     NAV.find((g) => g.items.some((i) => i.id === id || i.id === parentOf(id)))?.group ?? null
-  if (!item) return { section: null, path: p, label: 'Horsemoon' }
+  if (!item) return { section: null, path: p, label: 'VietLens' }
   return { section: group, path: p, label: item.label }
 }

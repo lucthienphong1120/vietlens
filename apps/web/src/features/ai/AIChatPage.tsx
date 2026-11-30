@@ -21,7 +21,7 @@ import {
   Plus,
   X,
 } from 'lucide-react'
-import { HorseMoonMark } from '../../components/shell/Logo'
+import { VietLensMark } from '../../components/shell/Logo'
 import { ANALYSTS, TIERS } from '../../lib/domain'
 import { cx, fmtP } from '../../lib/format'
 import { useHm } from '../../lib/hm-state'
@@ -274,7 +274,7 @@ export function AIChatPage({
           >
             {!active ? (
               <div className="mx-auto max-w-[720px] pt-4 md:pt-10">
-                <HorseMoonMark size={40} />
+                <VietLensMark size={40} />
                 <h2 className="f-head mt-4 text-[26px] leading-tight tracking-[-0.04em] md:text-[32px]">
                   {t('Hôm nay bạn muốn soi gì?')}
                 </h2>
@@ -407,7 +407,7 @@ export function AIChatPage({
               </div>
             )}
             <label className="sr-only" htmlFor="ai-input">
-              {t('Câu hỏi cho Horsemoon AI')}
+              {t('Câu hỏi cho VietLens AI')}
             </label>
             <Textarea
               id="ai-input"

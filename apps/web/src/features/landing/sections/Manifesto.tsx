@@ -25,10 +25,10 @@ export function Manifesto({ data }: { data: LandingData }) {
   const full = data.totalTickers > 0 && data.sectors.length > 0
   const template = full
     ? t(
-        'Mỗi phiên, Horsemoon quét {tickers} mã trên HOSE, HNX và UPCOM, xếp chúng vào {sectors} nhóm ngành rồi xem dòng tiền đang chảy về đâu. {analysts} nhà phân tích chấm từng mã, một trưởng phân tích chốt kết luận. Số lệnh chúng tôi đặt thay bạn: {zero}.',
+        'Mỗi phiên, VietLens quét {tickers} mã trên HOSE, HNX và UPCOM, xếp chúng vào {sectors} nhóm ngành rồi xem dòng tiền đang chảy về đâu. {analysts} nhà phân tích chấm từng mã, một trưởng phân tích chốt kết luận. Số lệnh chúng tôi đặt thay bạn: {zero}.',
       )
     : t(
-        'Mỗi phiên, Horsemoon xem dòng tiền đang chảy về ngành nào. {analysts} nhà phân tích chấm từng mã, một trưởng phân tích chốt kết luận. Số lệnh chúng tôi đặt thay bạn: {zero}.',
+        'Mỗi phiên, VietLens xem dòng tiền đang chảy về ngành nào. {analysts} nhà phân tích chấm từng mã, một trưởng phân tích chốt kết luận. Số lệnh chúng tôi đặt thay bạn: {zero}.',
       )
   const tokens = toTokens(
     template,

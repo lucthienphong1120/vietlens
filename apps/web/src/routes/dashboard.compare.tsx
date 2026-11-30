@@ -16,7 +16,7 @@ export const Route = createFileRoute('/dashboard/compare')({
   loaderDeps: ({ search: { ma } }) => ({ ma }),
   // Real fundamentals and sector medians from the Gateway; compare.max per tier.
   loader: ({ deps }) => loadCompare(deps.ma),
-  head: () => ({ meta: [{ title: 'So sánh mã · Horsemoon' }] }),
+  head: () => ({ meta: [{ title: 'So sánh mã · VietLens' }] }),
   component: CompareRoute,
 })
 function CompareRoute() {

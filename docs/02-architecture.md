@@ -1,4 +1,4 @@
-# 02 · System Architecture — Horsemoon
+# 02 · System Architecture — VietLens
 
 > **Cập nhật 07/11/2026:** vì UI TanStack Start đã có sẵn (`apps/web/`, trước đây `horsemoon/`, gồm auth, workspace và server functions), vai trò BFF được chia đôi:
 > **TanStack Start = BFF-Edge public** (session, entitlements, billing, workspace, SSR) và **Go = Data Gateway nội bộ** (market data đã shape theo tier, cache, breaker, WS hub phía sau reverse proxy).
@@ -37,7 +37,7 @@ Khung monorepo §3 đã dựng, chạy được và đã commit. **UI web đã p
 
 | Bản gốc | Đề xuất | Lý do |
 |---|---|---|
-| Go **Matching Engine & Portfolio Manager** (khớp lệnh, margin) | Go **Signal & Alert Engine** + **Paper Trading** | Horsemoon không phải CTCK: khớp lệnh thật cần giấy phép. Giá trị cốt lõi là *phát hiện tín hiệu và thông báo nhanh* |
+| Go **Matching Engine & Portfolio Manager** (khớp lệnh, margin) | Go **Signal & Alert Engine** + **Paper Trading** | VietLens không phải CTCK: khớp lệnh thật cần giấy phép. Giá trị cốt lõi là *phát hiện tín hiệu và thông báo nhanh* |
 | Flow 3: Order Placement & Matching | Flow 3: **Signal → Alert → Notify** | Như trên |
 | Frontend gọi thẳng Python FastAPI để lấy chart | Frontend chỉ gọi **Go BFF**. Python là dịch vụ nội bộ | Một cửa duy nhất: auth, entitlement, cache, rate-limit đặt ở một chỗ |
 | Go WS Hub đọc thẳng DNSE/SSI | Go **Data Aggregation Gateway** (ACL + Adapter + Circuit Breaker) đứng trước mọi nguồn realtime/on-demand | Tách hệ thống khỏi biến động API của nguồn free |

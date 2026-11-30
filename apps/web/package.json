@@ -1,7 +1,7 @@
 {
   "name": "@horsemoon/web",
   "version": "1.0.0",
-  "description": "Horsemoon reconstructed with TanStack Start, React and Tailwind CSS",
+  "description": "VietLens stock-market analysis app built with TanStack Start, React and Tailwind CSS",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "vite build && node scripts/check-client-bundle.mjs",

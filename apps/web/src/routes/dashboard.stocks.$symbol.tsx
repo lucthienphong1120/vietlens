@@ -15,8 +15,8 @@ export const Route = createFileRoute('/dashboard/stocks/$symbol')({
     meta: [
       {
         title: loaderData
-          ? `${loaderData.stock.data.symbol} · ${loaderData.stock.data.name} · Horsemoon`
-          : 'Cổ phiếu · Horsemoon',
+          ? `${loaderData.stock.data.symbol} · ${loaderData.stock.data.name} · VietLens`
+          : 'Cổ phiếu · VietLens',
       },
     ],
   }),

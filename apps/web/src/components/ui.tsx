@@ -1,5 +1,5 @@
 /**
- * Horsemoon design-system primitives (09 §3). Button, Input, Select, Field label, Pill,
+ * VietLens design-system primitives (09 §3). Button, Input, Select, Field label, Pill,
  * Textarea, Skeleton, Tabs, Segmented, Panel, Empty/Error states, Dialog and Switch are thin wrappers over shadcn/ui (`./ui/*`) that keep
  * the props the pages already use; the rest is still hand-written.
  * Rules: radius 0, no heavy shadows, colours only through CSS variables, numbers

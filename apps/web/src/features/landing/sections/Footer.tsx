@@ -63,10 +63,10 @@ export function Footer({ sections }: { sections: boolean }) {
       >
         <span>
           {t(
-            'Không phải khuyến nghị đầu tư. Horsemoon là công cụ phân tích, không phải công ty chứng khoán, không đặt lệnh, không giữ tiền.',
+            'Không phải khuyến nghị đầu tư. VietLens là công cụ phân tích, không phải công ty chứng khoán, không đặt lệnh, không giữ tiền.',
           )}
         </span>
-        <span>© 2026 Horsemoon</span>
+        <span>© 2026 VietLens · fork phát triển theo MIT</span>
       </div>
     </footer>
   )

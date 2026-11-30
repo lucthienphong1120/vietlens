@@ -81,7 +81,7 @@ describe('factor intent', () => {
       label: 'Mở Factor Lab',
       target: { page: 'factor-lab' },
     })
-    expect(r.sources.map((s) => s.l).join(' ')).toContain('Factor Lab Horsemoon')
+    expect(r.sources.map((s) => s.l).join(' ')).toContain('Factor Lab VietLens')
   })
 
   it('the answer is the same for every tier (public data only, no lock part)', () => {

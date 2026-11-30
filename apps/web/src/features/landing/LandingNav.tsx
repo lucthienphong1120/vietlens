@@ -87,7 +87,7 @@ export function LandingNav({ sections }: { sections: boolean }) {
             e.preventDefault()
             window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
           }}
-          aria-label={t('Horsemoon, về đầu trang')}
+          aria-label={t('VietLens, về đầu trang')}
         >
           <Logo />
         </a>

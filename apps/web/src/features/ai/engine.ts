@@ -171,7 +171,7 @@ const topPeers = (s: StockRow, ctx: AiContext, n = 2) =>
     .slice(0, n)
 
 const scoreSource = (ctx: AiContext, lang: Lang): AiSource => ({
-  l: translate(lang, 'Bàn phân tích Horsemoon'),
+  l: translate(lang, 'Bàn phân tích VietLens'),
   sub: `mkt.scores_daily · ${ctx.asOf || '—'}`,
 })
 
@@ -470,7 +470,7 @@ export function aiRespond(
         ...(ctx.regime
           ? [
               {
-                l: tr('Chế độ thị trường Horsemoon'),
+                l: tr('Chế độ thị trường VietLens'),
                 sub: `mkt.market_regime · ${ctx.asOf || '—'}`,
               },
             ]
@@ -538,7 +538,7 @@ export function aiRespond(
       sources: hold.length
         ? [
             {
-              l: 'Factor Lab Horsemoon',
+              l: 'Factor Lab VietLens',
               sub: `mkt.portfolio_backtests · ${asOfDay(ctx.factors?.asOf ?? '') ?? '—'}`,
             },
           ]
@@ -615,7 +615,7 @@ export function aiRespond(
         ...(ctx.regime
           ? [
               {
-                l: tr('Chế độ thị trường Horsemoon'),
+                l: tr('Chế độ thị trường VietLens'),
                 sub: `mkt.market_regime · ${ctx.asOf || '—'}`,
               },
             ]

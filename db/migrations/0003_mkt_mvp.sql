@@ -24,7 +24,7 @@ INSERT INTO mkt.indices (code, name, exchange, sort) VALUES
 
 ALTER TABLE mkt.symbols
     ADD COLUMN short_name   TEXT,
-    ADD COLUMN sector_code  TEXT,              -- Horsemoon display sector (mkt.sectors.code, level 2)
+    ADD COLUMN sector_code  TEXT,              -- VietLens display sector (mkt.sectors.code, level 2)
     ADD COLUMN shares_out   BIGINT,
     ADD COLUMN updated_at   TIMESTAMPTZ NOT NULL DEFAULT now();
 CREATE INDEX symbols_sector ON mkt.symbols (sector_code);

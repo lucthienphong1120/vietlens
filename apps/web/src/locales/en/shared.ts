@@ -90,8 +90,8 @@ export const shared: Record<string, string> = {
   'Không phải khuyến nghị đầu tư.': 'Not investment advice.',
 
   // ---- shell
-  'Horsemoon, về Tổng quan': 'Horsemoon, go to Overview',
-  'Horsemoon, về trang chủ': 'Horsemoon, go to home page',
+  'VietLens, về Tổng quan': 'VietLens, go to Overview',
+  'VietLens, về trang chủ': 'VietLens, go to home page',
   'Điều hướng terminal': 'Terminal navigation',
   'Điều hướng trong menu': 'Menu navigation',
   'Điều hướng nhanh': 'Quick navigation',
@@ -123,8 +123,8 @@ export const shared: Record<string, string> = {
   'di chuyển': 'navigate',
   mở: 'open',
   'Tìm không dấu': 'Accent-free search',
-  'Không phải khuyến nghị đầu tư. Horsemoon là công cụ phân tích: không đặt lệnh, không giữ tiền của bạn.':
-    'Not investment advice. Horsemoon is an analysis tool: it places no orders and holds none of your money.',
+  'Không phải khuyến nghị đầu tư. VietLens là công cụ phân tích: không đặt lệnh, không giữ tiền của bạn.':
+    'Not investment advice. VietLens is an analysis tool: it places no orders and holds none of your money.',
   'Dữ liệu cập nhật lúc': 'Data updated at',
   'Đang tải không gian đầu tư': 'Loading your workspace',
   'Bỏ qua tới nội dung': 'Skip to content',

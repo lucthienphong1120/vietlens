@@ -38,10 +38,10 @@ export function Personas() {
   return (
     <section className="mx-auto max-w-[1320px] px-5 pb-20 md:px-8 md:pb-28">
       <div className="bd-t pt-16 md:pt-20">
-        <SectionTitle title={t('Horsemoon làm cho ba kiểu nhà đầu tư.')} />
+        <SectionTitle title={t('VietLens làm cho ba kiểu nhà đầu tư.')} />
         <div
           role="tablist"
-          aria-label={t('Horsemoon làm cho ba kiểu nhà đầu tư.')}
+          aria-label={t('VietLens làm cho ba kiểu nhà đầu tư.')}
           className="hm-panel relative mt-12 flex"
           style={{ '--sel': sel } as CSSProperties}
           onKeyDown={onKey}

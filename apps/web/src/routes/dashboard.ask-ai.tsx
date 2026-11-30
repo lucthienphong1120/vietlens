@@ -6,7 +6,7 @@ const search = z.object({ q: z.string().trim().max(500).optional().catch(undefin
 export const Route = createFileRoute('/dashboard/ask-ai')({
   validateSearch: (s: Record<string, unknown>) => search.parse(s),
   loader: () => getAiUsage(),
-  head: () => ({ meta: [{ title: 'Hỏi AI · Horsemoon' }] }),
+  head: () => ({ meta: [{ title: 'Hỏi AI · VietLens' }] }),
   component: AIChatRoute,
 })
 function AIChatRoute() {

@@ -330,7 +330,7 @@ export function Topbar({ onError }: { onError: (msg: string) => void }) {
       style={{ background: 'rgba(var(--side-rgb),.88)', backdropFilter: 'blur(10px)' }}
     >
       <div className="flex h-14 items-center gap-3 px-4 md:px-6">
-        <Link to="/dashboard" className="md:hidden" aria-label={t('Horsemoon, về Tổng quan')}>
+        <Link to="/dashboard" className="md:hidden" aria-label={t('VietLens, về Tổng quan')}>
           <Logo small />
         </Link>
         <div className="hidden min-w-0 md:block">

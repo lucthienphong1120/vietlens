@@ -1,4 +1,4 @@
-"""Horsemoon internal analytics (docs/02-architecture.md §7, docs/10-analytics-methodology.md).
+"""VietLens internal analytics (docs/02-architecture.md §7, docs/10-analytics-methodology.md).
 
 Results are precomputed nightly and written to scores_* tables; the FastAPI app
 only serves on-demand work (custom backtests, complex screeners) internally.

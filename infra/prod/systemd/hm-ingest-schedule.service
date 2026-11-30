@@ -1,5 +1,5 @@
 [Unit]
-Description=Horsemoon ingest scheduler
+Description=VietLens ingest scheduler
 After=network-online.target docker.service tailscaled.service
 Wants=network-online.target
 

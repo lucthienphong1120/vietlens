@@ -10,7 +10,7 @@ export const Route = createFileRoute('/dashboard/analysis')({
   validateSearch: deskSearch,
   loaderDeps: deskDeps,
   loader: ({ deps }) => loadDesk('desk', deps),
-  head: () => ({ meta: [{ title: 'Bàn phân tích · Horsemoon' }] }),
+  head: () => ({ meta: [{ title: 'Bàn phân tích · VietLens' }] }),
   pendingComponent: AnalysisPending,
   component: DeskRoute,
 })

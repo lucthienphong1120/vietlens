@@ -1,5 +1,5 @@
 [Unit]
-Description=Horsemoon DNSE realtime ingest
+Description=VietLens DNSE realtime ingest
 After=network-online.target docker.service tailscaled.service
 Wants=network-online.target
 

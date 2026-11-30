@@ -1,4 +1,4 @@
-# 01 · Product Spec — Horsemoon
+# 01 · Product Spec — VietLens
 
 > Phiên bản: v0.2 · 07/11/2026 · Trạng thái: Draft để review
 > Nguồn tham chiếu: UI `apps/web/` (TanStack Start, snapshot dữ liệu 05/11/2026). Màn nào đã có UI: [11-web-as-built.md](11-web-as-built.md) §2.
@@ -6,7 +6,7 @@
 
 ## 1. Tầm nhìn
 
-Horsemoon là **terminal phân tích chứng khoán Việt Nam theo phương pháp**: nhìn ra ngành nào đang vào sóng, mã nào trong ngành đó đang hình thành điểm mua, và giúp nhà đầu tư hành động có kỷ luật (vùng mua, dừng lỗ, tỷ trọng). Mọi kết luận đi kèm lý do để người dùng tự kiểm chứng.
+VietLens là **terminal phân tích chứng khoán Việt Nam theo phương pháp**: nhìn ra ngành nào đang vào sóng, mã nào trong ngành đó đang hình thành điểm mua, và giúp nhà đầu tư hành động có kỷ luật (vùng mua, dừng lỗ, tỷ trọng). Mọi kết luận đi kèm lý do để người dùng tự kiểm chứng.
 
 **Một câu định vị:** *"Sóng ngành → Mã dẫn dắt → Điểm mua → Kỷ luật."*
 
@@ -22,7 +22,7 @@ Horsemoon là **terminal phân tích chứng khoán Việt Nam theo phương ph�
 | **P2 · Swing trader** | Giao dịch 2–20 phiên, theo dõi 30–100 mã, dùng TradingView/AmiBroker | "Quét toàn thị trường mỗi ngày, báo ngay khi mã chạm điểm mua, kèm kế hoạch R:R" | Pro → Max |
 | **P3 · Nhà đầu tư bán chuyên** | Vốn 1–20 tỷ, quan tâm cả cơ bản lẫn dòng tiền khối ngoại và tự doanh | "Một nơi có đủ BCTC, định giá, dòng tiền và tin tức, đã được tổng hợp sẵn" | Max |
 | **P4 · Môi giới / CLB đầu tư / quỹ nhỏ** | Đội 3–30 người, cần chia sẻ watchlist và báo cáo cho khách | "Workspace chung, xuất báo cáo, API" | Team |
-| **P0 · Admin/Analyst nội bộ** | Đội Horsemoon | "Theo dõi sức khỏe nguồn dữ liệu, chỉnh tham số mô hình, viết bài nhận định" | Internal |
+| **P0 · Admin/Analyst nội bộ** | Đội VietLens | "Theo dõi sức khỏe nguồn dữ liệu, chỉnh tham số mô hình, viết bài nhận định" | Internal |
 
 ## 3. Bản đồ tính năng (Feature Map)
 

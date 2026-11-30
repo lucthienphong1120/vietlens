@@ -30,7 +30,7 @@ export const Route = createFileRoute('/dashboard/design-system')({
     }
   },
   head: () => ({
-    meta: [{ title: 'Design System · Horsemoon' }, { name: 'robots', content: 'noindex' }],
+    meta: [{ title: 'Design System · VietLens' }, { name: 'robots', content: 'noindex' }],
   }),
   component: DesignSystemPage,
 })

@@ -1,7 +1,7 @@
 [project]
 name = "horsemoon-common"
 version = "0.1.0"
-description = "Canonical models and label enums shared by Horsemoon Python services"
+description = "Canonical models and label enums shared by VietLens Python services"
 requires-python = ">=3.12"
 dependencies = ["pydantic>=2.9"]
 

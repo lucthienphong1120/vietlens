@@ -5,7 +5,7 @@ export const Route = createFileRoute('/dashboard/news/')({
   validateSearch: newsSearch,
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) => getNews({ data: deps }),
-  head: () => ({ meta: [{ title: 'Tin tức · Horsemoon' }] }),
+  head: () => ({ meta: [{ title: 'Tin tức · VietLens' }] }),
   component: NewsRoute,
 })
 function NewsRoute() {

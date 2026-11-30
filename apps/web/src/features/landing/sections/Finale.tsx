@@ -1,4 +1,4 @@
-/** Closing stage: the scroll assembles the Horsemoon mark (moon waxes to full, horse appears). */
+/** Closing stage: the scroll assembles the moon-and-mascot illustration. */
 import { cn } from 'cn'
 import { buttonVariants } from '@/components/ui/button'
 import { useRef } from 'react'

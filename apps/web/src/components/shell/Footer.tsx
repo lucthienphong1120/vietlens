@@ -10,7 +10,7 @@ export function Footer() {
     <footer className="f-mono bd-t mt-10 flex flex-col justify-between gap-2 pb-2 pt-4 text-micro c-subtle sm:flex-row sm:items-center">
       <span>
         {t(
-          'Không phải khuyến nghị đầu tư. Horsemoon là công cụ phân tích: không đặt lệnh, không giữ tiền của bạn.',
+          'Không phải khuyến nghị đầu tư. VietLens là công cụ phân tích: không đặt lệnh, không giữ tiền của bạn.',
         )}
       </span>
       <span className="num shrink-0">

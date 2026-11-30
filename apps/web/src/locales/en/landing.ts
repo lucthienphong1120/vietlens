@@ -5,7 +5,7 @@ export const landing: Record<string, string> = {
   'Phương pháp': 'Method',
   'Tính năng': 'Features',
   'Hỏi đáp': 'FAQ',
-  'Horsemoon, về đầu trang': 'Horsemoon, back to top',
+  'VietLens, về đầu trang': 'VietLens, back to top',
   'Mục trang': 'Page sections',
   'Mục trang (di động)': 'Page sections (mobile)',
   'Vào ứng dụng': 'Open the app',
@@ -46,8 +46,8 @@ export const landing: Record<string, string> = {
   'PHIM GIỚI THIỆU': 'INTRO FILM',
   'Ba mươi giây, bốn bước.': 'Thirty seconds, four steps.',
   'Phím cách: phát / dừng · ← → tua 3 giây': 'Space: play / pause · ← → skip 3 seconds',
-  'Phim giới thiệu Horsemoon, 30 giây. Phím cách để phát hoặc dừng, mũi tên để tua.':
-    'Horsemoon intro film, 30 seconds. Space to play or pause, arrow keys to skip.',
+  'Phim giới thiệu VietLens, 30 giây. Phím cách để phát hoặc dừng, mũi tên để tua.':
+    'VietLens intro film, 30 seconds. Space to play or pause, arrow keys to skip.',
   Cảnh: 'Scene',
   'Xem lại phim': 'Replay film',
   'Phát phim': 'Play film',
@@ -83,8 +83,8 @@ export const landing: Record<string, string> = {
   // method chain (content.ts CHAIN)
   'PHƯƠNG PHÁP': 'METHOD',
   'Bốn bước nối thành một chuỗi.': 'Four steps, one chain.',
-  'Mỗi quyết định đi qua đủ bốn bước. Bỏ một bước, Horsemoon sẽ nói rõ vì sao chưa nên hành động.':
-    'Every decision goes through all four steps. Skip one and Horsemoon tells you why it is too early to act.',
+  'Mỗi quyết định đi qua đủ bốn bước. Bỏ một bước, VietLens sẽ nói rõ vì sao chưa nên hành động.':
+    'Every decision goes through all four steps. Skip one and VietLens tells you why it is too early to act.',
   'Biết dòng tiền đang đi đâu': 'Know where the money is going',
   'RRG cho thấy ngành nào vừa vào Khởi sóng hay đang Sóng mạnh, và ngành nào nên tránh.':
     'The RRG shows which sectors just turned Emerging or are Leading, and which to avoid.',
@@ -164,21 +164,21 @@ export const landing: Record<string, string> = {
   'Trước khi bạn bắt đầu.': 'Before you start.',
   'Không thấy câu hỏi của bạn? Gửi cho chúng tôi, phản hồi trong một ngày làm việc.':
     "Don't see your question? Send it to us and we'll reply within one business day.",
-  'Horsemoon có đặt lệnh hay giữ tiền của tôi không?':
-    'Does Horsemoon place orders or hold my money?',
-  'Không. Horsemoon là công cụ phân tích: không kết nối tài khoản chứng khoán, không đặt lệnh, không giữ tiền. Bạn tự quyết định và tự đặt lệnh ở công ty chứng khoán của mình.':
-    'No. Horsemoon is an analysis tool: it does not connect to brokerage accounts, place orders or hold money. You decide and place orders with your own broker.',
+  'VietLens có đặt lệnh hay giữ tiền của tôi không?':
+    'Does VietLens place orders or hold my money?',
+  'Không. VietLens là công cụ phân tích: không kết nối tài khoản chứng khoán, không đặt lệnh, không giữ tiền. Bạn tự quyết định và tự đặt lệnh ở công ty chứng khoán của mình.':
+    'No. VietLens is an analysis tool: it does not connect to brokerage accounts, place orders or hold money. You decide and place orders with your own broker.',
   'Điểm hội tụ và kết luận được tính như thế nào?':
     'How are the convergence score and verdict calculated?',
   'Sáu nhà phân tích (Kỹ thuật, Cơ bản & Định giá, Dòng tiền, Vĩ mô & Ngành, Tin tức, Rủi ro) chấm điểm độc lập từ 0 đến 100. Trưởng phân tích cân trọng số, đo mức đồng thuận và chỉ ra bất đồng trước khi đưa ra một trong năm kết luận.':
     'Six analysts (Technical, Fundamentals & Valuation, Money flow, Macro & Sector, News, Risk) each score from 0 to 100 independently. The lead analyst weighs them, measures agreement and flags disagreements before giving one of five verdicts.',
   'Dữ liệu lấy từ đâu và cập nhật bao lâu một lần?':
     'Where does the data come from and how often is it updated?',
-  'Horsemoon tổng hợp giá, khối lượng của cổ phiếu niêm yết trên HOSE, HNX, UPCOM và báo cáo tài chính theo công bố thông tin của doanh nghiệp. Mỗi khối ghi rõ nguồn và nhãn độ tươi (Realtime, Trễ, Dữ liệu đóng cửa) để bạn biết mình đang nhìn số liệu của lúc nào.':
-    'Horsemoon aggregates prices and volumes of stocks listed on HOSE, HNX and UPCOM, plus financial statements from company disclosures. Every block shows its source and a freshness label (Realtime, Delayed, Closing data) so you know when the numbers are from.',
-  'Horsemoon có miễn phí không?': 'Is Horsemoon free?',
-  'Có. Horsemoon là mã nguồn mở và miễn phí: mọi tính năng mở cho mọi tài khoản.':
-    'Yes. Horsemoon is open source and free: every feature is open to every account.',
+  'VietLens tổng hợp giá, khối lượng của cổ phiếu niêm yết trên HOSE, HNX, UPCOM và báo cáo tài chính theo công bố thông tin của doanh nghiệp. Mỗi khối ghi rõ nguồn và nhãn độ tươi (Realtime, Trễ, Dữ liệu đóng cửa) để bạn biết mình đang nhìn số liệu của lúc nào.':
+    'VietLens aggregates prices and volumes of stocks listed on HOSE, HNX and UPCOM, plus financial statements from company disclosures. Every block shows its source and a freshness label (Realtime, Delayed, Closing data) so you know when the numbers are from.',
+  'VietLens có miễn phí không?': 'Is VietLens free?',
+  'Có. VietLens là mã nguồn mở và miễn phí: mọi tính năng mở cho mọi tài khoản.':
+    'Yes. VietLens is open source and free: every feature is open to every account.',
 
   // CTA + footer
   'BẮT ĐẦU': 'GET STARTED',
@@ -195,19 +195,19 @@ export const landing: Record<string, string> = {
   'Điều khoản sử dụng': 'Terms of use',
   'Chính sách bảo mật': 'Privacy policy',
   'Miễn trừ trách nhiệm': 'Disclaimer',
-  'Không phải khuyến nghị đầu tư. Horsemoon là công cụ phân tích, không phải công ty chứng khoán, không đặt lệnh, không giữ tiền.':
-    'Not investment advice. Horsemoon is an analysis tool, not a brokerage: it places no orders and holds no money.',
+  'Không phải khuyến nghị đầu tư. VietLens là công cụ phân tích, không phải công ty chứng khoán, không đặt lệnh, không giữ tiền.':
+    'Not investment advice. VietLens is an analysis tool, not a brokerage: it places no orders and holds no money.',
   // rebuilt page ("Trăng kéo sóng"): hero, manifesto, story, features
   'Xem cách hoạt động': 'See how it works',
   'Mỗi đường là một ngành': 'Each line is a sector',
-  'Mỗi phiên, Horsemoon quét {tickers} mã trên HOSE, HNX và UPCOM, xếp chúng vào {sectors} nhóm ngành rồi xem dòng tiền đang chảy về đâu. {analysts} nhà phân tích chấm từng mã, một trưởng phân tích chốt kết luận. Số lệnh chúng tôi đặt thay bạn: {zero}.':
-    'Every session, Horsemoon scans {tickers} tickers on HOSE, HNX and UPCOM, sorts them into {sectors} sectors and watches where the money is flowing. {analysts} analysts score every stock and one lead analyst makes the call. Orders we place for you: {zero}.',
-  'Mỗi phiên, Horsemoon xem dòng tiền đang chảy về ngành nào. {analysts} nhà phân tích chấm từng mã, một trưởng phân tích chốt kết luận. Số lệnh chúng tôi đặt thay bạn: {zero}.':
-    'Every session, Horsemoon watches which sectors the money is flowing into. {analysts} analysts score every stock and one lead analyst makes the call. Orders we place for you: {zero}.',
+  'Mỗi phiên, VietLens quét {tickers} mã trên HOSE, HNX và UPCOM, xếp chúng vào {sectors} nhóm ngành rồi xem dòng tiền đang chảy về đâu. {analysts} nhà phân tích chấm từng mã, một trưởng phân tích chốt kết luận. Số lệnh chúng tôi đặt thay bạn: {zero}.':
+    'Every session, VietLens scans {tickers} tickers on HOSE, HNX and UPCOM, sorts them into {sectors} sectors and watches where the money is flowing. {analysts} analysts score every stock and one lead analyst makes the call. Orders we place for you: {zero}.',
+  'Mỗi phiên, VietLens xem dòng tiền đang chảy về ngành nào. {analysts} nhà phân tích chấm từng mã, một trưởng phân tích chốt kết luận. Số lệnh chúng tôi đặt thay bạn: {zero}.':
+    'Every session, VietLens watches which sectors the money is flowing into. {analysts} analysts score every stock and one lead analyst makes the call. Orders we place for you: {zero}.',
   'Mở Bàn phân tích': 'Open the Analysis desk',
   'Chưa có dữ liệu chế độ thị trường': 'No market regime data yet',
-  'Horsemoon là công cụ phân tích cổ phiếu Việt Nam. Nó xem tiền đang chảy về ngành nào, tìm cổ phiếu khỏe nhất trong ngành đó, rồi chỉ ra chỗ mua và chỗ phải dừng nếu bạn sai.':
-    'Horsemoon is an analysis tool for Vietnamese stocks. It watches which sectors money is moving into, finds the strongest stock there, then shows where to buy and where to stop if you are wrong.',
+  'VietLens là công cụ phân tích cổ phiếu Việt Nam. Nó xem tiền đang chảy về ngành nào, tìm cổ phiếu khỏe nhất trong ngành đó, rồi chỉ ra chỗ mua và chỗ phải dừng nếu bạn sai.':
+    'VietLens is an analysis tool for Vietnamese stocks. It watches which sectors money is moving into, finds the strongest stock there, then shows where to buy and where to stop if you are wrong.',
   'Kết luận nào cũng kèm lý do.': 'Every verdict comes with its reasons.',
   'Tạm dừng bảng giá chạy': 'Pause the price tape',
   'Các bước của phương pháp': 'Method steps',
@@ -217,12 +217,12 @@ export const landing: Record<string, string> = {
     'Wait for price to clear the pivot on confirming volume, then buy inside a set zone. You never have to chase.',
   'Trước khi mua, bạn đã có mức dừng lỗ, hai mục tiêu, tỷ lệ R:R và tỷ trọng gợi ý theo chế độ thị trường.':
     'Before you buy you already have a stop, two targets, the R:R ratio and a position size suggested by market regime.',
-  'Bên trong Horsemoon.': 'Inside Horsemoon.',
+  'Bên trong VietLens.': 'Inside VietLens.',
   'Radar mua sớm: năm mã điểm Early cao nhất': 'Early-buy radar: the five highest Early scores',
   'Cách pivot là khoảng cách từ giá hiện tại tới pivot. KL là khối lượng phiên gần nhất so với trung bình 20 phiên.':
     "From pivot is the distance from the current price to the pivot. Vol is the latest session's volume against the 20-session average.",
   'Cảnh báo khi có thay đổi': 'Alerts when something changes',
-  'Horsemoon làm cho ba kiểu nhà đầu tư.': 'Horsemoon is built for three kinds of investor.',
+  'VietLens làm cho ba kiểu nhà đầu tư.': 'VietLens is built for three kinds of investor.',
   'Mở Tổng quan, đọc chế độ thị trường và Market Brief, rồi xem 5 cơ hội có kế hoạch. Bạn không phải ngồi nhìn bảng giá cả ngày.':
     'Open Overview, read the market regime and Market Brief, then check 5 opportunities with a plan. You do not have to watch the price board all day.',
   'Bàn phân tích lọc theo giai đoạn và điểm Early. Cảnh báo sẽ nhắc khi một mã vượt pivot hoặc một ngành đổi pha.':

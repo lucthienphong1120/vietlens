@@ -14,6 +14,6 @@ export const Route = createFileRoute('/dashboard/admin')({
     if (!result) throw redirect({ to: '/dashboard' })
     return result
   },
-  head: () => ({ meta: [{ title: 'Quản trị · Horsemoon' }] }),
+  head: () => ({ meta: [{ title: 'Quản trị · VietLens' }] }),
   component: AdminPage,
 })

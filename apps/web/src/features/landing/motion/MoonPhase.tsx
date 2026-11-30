@@ -1,6 +1,6 @@
 /**
- * The Horsemoon moon as a flat SVG whose phase can be driven every frame without a React
- * render. At phase 1 with `horse` 1 it is exactly the brand mark (lime disc, ink horse).
+ * The landing moon as a flat SVG whose phase can be driven every frame without a React
+ * render. The inherited horse silhouette is a landing mascot, not the VietLens logo.
  */
 import { useImperativeHandle, useRef, type CSSProperties, type Ref } from 'react'
 import { BRAND } from '../../../lib/theme'

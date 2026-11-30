@@ -147,7 +147,7 @@ export function Sidebar() {
   return (
     <aside className="bg-side bd-r fixed inset-y-0 left-0 z-30 hidden w-[232px] flex-col md:flex">
       <div className="bd-b flex h-14 items-center px-4">
-        <Link to="/dashboard" aria-label={t('Horsemoon, về Tổng quan')}>
+        <Link to="/dashboard" aria-label={t('VietLens, về Tổng quan')}>
           <Logo />
         </Link>
       </div>

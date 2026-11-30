@@ -1,6 +1,6 @@
 /**
  * "Ghi lại giao dịch đã thực hiện" (prototype `TradeLogDialog`). Writes a real
- * trade into the persisted workspace (lib/workspace.ts `tradeSchema`). Horsemoon
+ * trade into the persisted workspace (lib/workspace.ts `tradeSchema`). VietLens
  * only keeps a journal: no order routing, no brokerage connection.
  */
 import { useEffect, useState } from 'react'
@@ -211,7 +211,7 @@ export function TradeLogDialog({
             </p>
           )}
           <p className="f-mono text-micro c-subtle">
-            {t('Horsemoon chỉ ghi nhật ký, không đặt lệnh, không kết nối tài khoản chứng khoán.')}
+            {t('VietLens chỉ ghi nhật ký, không đặt lệnh, không kết nối tài khoản chứng khoán.')}
           </p>
         </form>
       )}

@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "horsemoon-artifact",
+      "name": "vietlens-artifact",
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "prototype/node_modules/vite/bin/vite.js",
@@ -12,7 +12,7 @@
       "port": 5179
     },
     {
-      "name": "horsemoon-dev",
+      "name": "vietlens-dev",
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "apps/web/node_modules/vite/bin/vite.js",
@@ -25,7 +25,7 @@
       "port": 3000
     },
     {
-      "name": "horsemoon-dev-3010",
+      "name": "vietlens-dev-3010",
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "apps/web/node_modules/vite/bin/vite.js",
@@ -38,7 +38,7 @@
       "port": 3010
     },
     {
-      "name": "horsemoon-gateway",
+      "name": "vietlens-gateway",
       "runtimeExecutable": "bash",
       "runtimeArgs": [
         "-c",
@@ -47,7 +47,7 @@
       "port": 8081
     },
     {
-      "name": "horsemoon-web-gateway",
+      "name": "vietlens-web-gateway",
       "runtimeExecutable": "bash",
       "runtimeArgs": [
         "-c",
@@ -56,7 +56,7 @@
       "port": 3100
     },
     {
-      "name": "horsemoon-auth-web",
+      "name": "vietlens-auth-web",
       "runtimeExecutable": "bash",
       "runtimeArgs": [
         "-c",
@@ -65,7 +65,7 @@
       "port": 3000
     },
     {
-      "name": "horsemoon-auth-gateway",
+      "name": "vietlens-auth-gateway",
       "runtimeExecutable": "bash",
       "runtimeArgs": [
         "-c",

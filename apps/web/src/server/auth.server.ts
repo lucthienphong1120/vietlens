@@ -87,7 +87,7 @@ export function createAuth(env: Env) {
       sendResetPassword: async ({ user, url }) =>
         mailInBackground('password reset', {
           to: user.email,
-          subject: 'Đặt lại mật khẩu Horsemoon',
+          subject: 'Đặt lại mật khẩu VietLens',
           text: `Chào bạn,\n\nMở liên kết sau để đặt mật khẩu mới (hết hạn sau 1 giờ):\n${url}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này; mật khẩu hiện tại vẫn giữ nguyên.`,
         }),
     },
@@ -98,8 +98,8 @@ export function createAuth(env: Env) {
       sendVerificationEmail: async ({ user, url }) =>
         mailInBackground('verification', {
           to: user.email,
-          subject: 'Xác minh email Horsemoon',
-          text: `Chào bạn,\n\nMở liên kết sau để xác minh email của bạn:\n${url}\n\nNếu bạn không đăng ký Horsemoon, hãy bỏ qua email này.`,
+          subject: 'Xác minh email VietLens',
+          text: `Chào bạn,\n\nMở liên kết sau để xác minh email của bạn:\n${url}\n\nNếu bạn không đăng ký VietLens, hãy bỏ qua email này.`,
         }),
     },
     ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET

@@ -679,7 +679,7 @@ function Chrome({ data }: { data: LandingData }) {
       <line x1="0" y1="52" x2={W} y2="52" stroke={C.line} />
       <circle cx="30" cy="26" r="11" fill={C.lime} />
       <text x="50" y="31" fontSize="14" fill={C.muted} style={SANS}>
-        Horsemoon /{' '}
+        VietLens /{' '}
         <tspan fill={C.ink} fontWeight={600}>
           {tr('Kế hoạch tuần')}
         </tspan>
@@ -738,7 +738,7 @@ function Title({ t, asOf }: { t: number; asOf: string }) {
         opacity={a}
         style={MONO}
       >
-        {`HORSEMOON · ${tr('PHIÊN')} ${asOf}`}
+        {`VIETLENS · ${tr('PHIÊN')} ${asOf}`}
       </text>
       <text
         x="640"

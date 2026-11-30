@@ -74,7 +74,7 @@ export function buildFilm(ctx: FilmCtx, en = false): FilmChapter[] {
         label: 'Market',
         cap: [
           `${ctx.totalTickers ? `${fmtInt(ctx.totalTickers)} tickers` : 'Every ticker'}. Thousands of signals every minute.`,
-          'Most of it is noise. Horsemoon helps you hear the right rhythm.',
+          'Most of it is noise. VietLens helps you hear the right rhythm.',
         ],
       },
       {
@@ -124,7 +124,7 @@ export function buildFilm(ctx: FilmCtx, en = false): FilmChapter[] {
       label: 'Thị trường',
       cap: [
         `${ctx.totalTickers ? `${fmtInt(ctx.totalTickers)} mã` : 'Toàn bộ mã'}. Hàng nghìn tín hiệu mỗi phút.`,
-        'Phần lớn là tiếng ồn. Horsemoon giúp bạn nghe đúng nhịp.',
+        'Phần lớn là tiếng ồn. VietLens giúp bạn nghe đúng nhịp.',
       ],
     },
     {

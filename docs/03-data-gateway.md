@@ -1,6 +1,6 @@
 # 03 · Data Aggregation Gateway — Thiết kế chi tiết
 
-> Mục tiêu: **phần lõi của Horsemoon không bao giờ biết dữ liệu đến từ DNSE, SSI, VCI hay KBS.** Khi một nguồn free đổi API, chặn IP hoặc sập, chỉ một adapter bị ảnh hưởng và người dùng chỉ thấy nhãn "dữ liệu trễ".
+> Mục tiêu: **phần lõi của VietLens không bao giờ biết dữ liệu đến từ DNSE, SSI, VCI hay KBS.** Khi một nguồn free đổi API, chặn IP hoặc sập, chỉ một adapter bị ảnh hưởng và người dùng chỉ thấy nhãn "dữ liệu trễ".
 
 ```
  Request (BFF)                                                     Provider

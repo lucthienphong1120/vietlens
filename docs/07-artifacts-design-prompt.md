@@ -17,11 +17,11 @@ How to use:
 
 ```
 You are a Senior Product Designer and Front-end Engineer who specializes in financial terminals.
-Design the complete UI/UX for HORSEMOON, a Vietnamese stock-market analysis platform,
+Design the complete UI/UX for VIETLENS, a Vietnamese stock-market analysis platform,
 and output ONE React artifact (single file, Tailwind, lucide-react) where every screen is clickable.
 
 ## 1. Product
-Horsemoon helps Vietnamese retail investors follow one chain: "Sector wave → Leading stock → Entry point → Discipline".
+VietLens helps Vietnamese retail investors follow one chain: "Sector wave → Leading stock → Entry point → Discipline".
 - See which sectors are entering a wave (Relative Rotation Graph with 4 phases:
   "Khởi sóng" (Improving) / "Sóng mạnh" (Leading) / "Cuối sóng" (Weakening) / "Ngoài sóng" (Lagging)).
 - Analysis Desk ("Bàn phân tích"): each stock is scored 0–100 by 6 independent "analysts" — Technical, Fundamental & Valuation,
@@ -89,7 +89,7 @@ B. DATA FRESHNESS: a badge in the top bar and on individual panels:
    Also show market session state: "Đang giao dịch · Phiên chiều", "Nghỉ trưa", "Đã đóng cửa".
 
 ## 5. App shell
-- Left sidebar 232px (sidebar background), "Horsemoon" logo (glowing lime dot + Space Grotesk wordmark),
+- Left sidebar 232px (sidebar background), "VietLens" logo (glowing lime dot + Space Grotesk wordmark),
   navigation groups with mono headings:
   THỊ TRƯỜNG: Tổng quan · Chiến lược chỉ số · Sóng ngành · Vĩ mô
   CƠ HỘI: Bàn phân tích · Radar mua sớm · Bộ lọc · Bảng giá
@@ -151,7 +151,7 @@ B. DATA FRESHNESS: a badge in the top bar and on individual panels:
 - Subtle hover/interaction (150ms); gentle flash on value change (lime/coral background for 400ms) for real-time prices
   simulated with setInterval.
 - Responsive at 1440 / 1024 / 390px.
-- Do not copy the UI of TradingView, FireAnt, Vietstock or any other product; Horsemoon has its own style.
+- Do not copy the UI of TradingView, FireAnt, Vietstock or any other product; VietLens has its own style.
 
 ## 8. Output
 - A single React artifact with internal navigation state (no router needed); mock data at the top of the file, grouped by domain.
@@ -179,7 +179,7 @@ Continue in the same artifact, keeping the existing design system and components
    (e.g. RSI14 > 50, Price > MA50, EPS YoY > 20%, 5-session foreign net buying > 0), AND/OR groups, live-updating results,
    save/name filters, built-in presets ("Breakout chuẩn", "Tăng trưởng giá hợp lý", "Dòng tiền ngoại"). Saved-filter limit by tier.
 3) PRICE BOARD — "Bảng giá" (/dashboard/bang-gia): real-time board with tabs (My watchlist, VN30, by sector).
-   Price colors follow Horsemoon conventions (do not use the purple/blue of traditional Vietnamese price boards):
+   Price colors follow VietLens conventions (do not use the purple/blue of traditional Vietnamese price boards):
    ceiling = sky, floor = deep coral, reference = gold, up = lime, down = coral.
    Columns: Ticker, Ceiling, Reference, Floor, 3 bid levels (price/volume), Match (price, volume, %), 3 ask levels,
    Total volume, Foreign buy/sell.
@@ -204,7 +204,7 @@ Continue in the same artifact. Add:
    (e.g. rates ↓ → Real estate, Securities positive).
 3) NEWS — "Tin tức" (/dashboard/tin-tuc) + NEWS DETAIL: filterable list (ticker, sector, sentiment, impact level, source);
    news cards with sentiment pills ("Tích cực"/"Trung lập"/"Tiêu cực") and impact level ("Cao"/"TB"/"Thấp"), related tickers as chips.
-   Detail page: summary written by Horsemoon + "Vì sao quan trọng" (why it matters) + affected tickers +
+   Detail page: summary written by VietLens + "Vì sao quan trọng" (why it matters) + affected tickers +
    "Đọc bài gốc tại CafeF ↗" button (never republish the full original article).
    Free: news delayed 1 hour, clearly labeled.
 ```

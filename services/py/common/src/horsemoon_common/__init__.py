@@ -1,4 +1,4 @@
-"""Shared canonical contracts for Horsemoon Python services.
+"""Shared canonical contracts for VietLens Python services.
 
 `horsemoon_common.enums` is stdlib-only; `horsemoon_common.models` needs pydantic.
 """

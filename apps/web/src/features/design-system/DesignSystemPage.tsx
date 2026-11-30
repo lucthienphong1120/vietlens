@@ -213,7 +213,7 @@ export function DesignSystemPage() {
       <PageTitle
         eyebrow="00 / DESIGN SYSTEM · v1.0"
         title="Terminal theo phong cách biên tập."
-        desc="Nguồn sự thật cho Horsemoon: token màu, kiểu chữ và thành phần. Mọi góc vuông, đường kẻ 1px, số luôn mono và căn phải. Một khối panel-glow duy nhất cho mỗi trang."
+        desc="Nguồn sự thật cho VietLens: token màu, kiểu chữ và thành phần. Mọi góc vuông, đường kẻ 1px, số luôn mono và căn phải. Một khối panel-glow duy nhất cho mỗi trang."
       />
       <div className="hm-panel px-5 md:px-8">
         <DSBlock

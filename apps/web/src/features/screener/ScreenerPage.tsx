@@ -185,7 +185,7 @@ export function ScreenerPage({ data }: { data: View<ScreenResult> }) {
         eyebrow="Bộ lọc"
         title={t('Bộ lọc của riêng bạn.')}
         desc={t(
-          'Kết hợp tiêu chí kỹ thuật, cơ bản, dòng tiền và ngành. Lưu lại để Horsemoon báo khi có mã mới khớp.',
+          'Kết hợp tiêu chí kỹ thuật, cơ bản, dòng tiền và ngành. Lưu lại để VietLens báo khi có mã mới khớp.',
         )}
         right={
           <button
@@ -569,7 +569,7 @@ export function ScreenerPage({ data }: { data: View<ScreenResult> }) {
             </Field>
             <p className="text-[13px] c-muted">
               {active.length} {t('tiêu chí · hiện có')} <span className="num c-fg">{matched}</span>{' '}
-              {t('mã khớp. Horsemoon quét lại')}{' '}
+              {t('mã khớp. VietLens quét lại')}{' '}
               {tier === 'max'
                 ? t('mỗi 60 giây')
                 : tier === 'pro'

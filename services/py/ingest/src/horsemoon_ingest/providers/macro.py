@@ -21,7 +21,7 @@ from aiolimiter import AsyncLimiter
 VCB_URL = "https://www.vietcombank.com.vn/api/exchangerates"
 SBV_URL = "https://sbv.gov.vn/t%E1%BB%B7-gi%C3%A1"
 WB_URL = "https://api.worldbank.org/v2/country/VN/indicator/{}"
-UA = {"User-Agent": "Mozilla/5.0 (compatible; HorsemoonBot/0.1; +https://horsemoon.local)"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; VietLensBot/0.1; +https://github.com/lucthienphong1120/vietlens)"}
 
 WORLD_BANK = {
     "cpi_yoy_annual": "FP.CPI.TOTL.ZG",

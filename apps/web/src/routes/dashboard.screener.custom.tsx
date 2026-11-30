@@ -3,6 +3,6 @@ import { ScreenerPage, loadScreener } from '../features/screener/ScreenerPage'
 export const Route = createFileRoute('/dashboard/screener/custom')({
   // Default preset screened on the server (Gateway /internal/v1/screener).
   loader: () => loadScreener(),
-  head: () => ({ meta: [{ title: 'Bộ lọc · Horsemoon' }] }),
+  head: () => ({ meta: [{ title: 'Bộ lọc · VietLens' }] }),
   component: () => <ScreenerPage data={Route.useLoaderData()} />,
 })

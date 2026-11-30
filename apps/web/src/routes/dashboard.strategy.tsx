@@ -7,6 +7,6 @@ export const Route = createFileRoute('/dashboard/strategy')({
     const [data, regime] = await Promise.all([loadMarketContext(), getRegimeScreen()])
     return { data, history: regime.data.history }
   },
-  head: () => ({ meta: [{ title: 'Chiến lược chỉ số · Horsemoon' }] }),
+  head: () => ({ meta: [{ title: 'Chiến lược chỉ số · VietLens' }] }),
   component: () => <StrategyPage {...Route.useLoaderData()} />,
 })

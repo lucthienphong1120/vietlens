@@ -136,7 +136,7 @@ export function MotionFilm({ data, playSignal }: { data: LandingData; playSignal
       tabIndex={0}
       role="region"
       aria-label={tr(
-        'Phim giới thiệu Horsemoon, 30 giây. Phím cách để phát hoặc dừng, mũi tên để tua.',
+        'Phim giới thiệu VietLens, 30 giây. Phím cách để phát hoặc dừng, mũi tên để tua.',
       )}
       data-playing={playing ? 'true' : 'false'}
       data-scene={film[si].id}

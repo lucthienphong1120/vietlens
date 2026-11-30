@@ -364,7 +364,7 @@ export function AlertsPage({ data }: { data: PageData }) {
         eyebrow="Cảnh báo"
         title={t('Để tín hiệu tìm bạn.')}
         desc={t(
-          'Cảnh báo giá, khối lượng, điểm hội tụ, chuyển pha ngành và tin tác động cao, gửi qua kênh bạn chọn. Đặt một lần, Horsemoon báo khi điều kiện xảy ra.',
+          'Cảnh báo giá, khối lượng, điểm hội tụ, chuyển pha ngành và tin tác động cao, gửi qua kênh bạn chọn. Đặt một lần, VietLens báo khi điều kiện xảy ra.',
         )}
         right={
           <button type="button" className={cn(buttonVariants())} onClick={() => setDlg(true)}>

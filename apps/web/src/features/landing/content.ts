@@ -12,8 +12,8 @@ export const navLinks = (sections: boolean) =>
 
 export const FAQS: [q: string, a: string][] = [
   [
-    'Horsemoon có đặt lệnh hay giữ tiền của tôi không?',
-    'Không. Horsemoon là công cụ phân tích: không kết nối tài khoản chứng khoán, không đặt lệnh, không giữ tiền. Bạn tự quyết định và tự đặt lệnh ở công ty chứng khoán của mình.',
+    'VietLens có đặt lệnh hay giữ tiền của tôi không?',
+    'Không. VietLens là công cụ phân tích: không kết nối tài khoản chứng khoán, không đặt lệnh, không giữ tiền. Bạn tự quyết định và tự đặt lệnh ở công ty chứng khoán của mình.',
   ],
   [
     'Điểm hội tụ và kết luận được tính như thế nào?',
@@ -21,14 +21,11 @@ export const FAQS: [q: string, a: string][] = [
   ],
   [
     'Dữ liệu lấy từ đâu và cập nhật bao lâu một lần?',
-    // TODO(docs/05-roadmap.md Phase 0): chưa có hợp đồng data vendor. Sửa câu này (nêu
-    // tên nguồn) khi có kết quả xin phép DNSE/SSI hoặc ký vendor. Không được ghi là lấy
-    // trực tiếp từ sàn.
-    'Horsemoon tổng hợp giá, khối lượng của cổ phiếu niêm yết trên HOSE, HNX, UPCOM và báo cáo tài chính theo công bố thông tin của doanh nghiệp. Mỗi khối ghi rõ nguồn và nhãn độ tươi (Realtime, Trễ, Dữ liệu đóng cửa) để bạn biết mình đang nhìn số liệu của lúc nào.',
+    'Bản tự host hiện nạp dữ liệu ngày qua adapter VCI (nguồn không chính thức, không có SLA); giá realtime là tùy chọn qua DNSE nếu bạn tự cấu hình API Key/Secret. TCBS chưa được tích hợp. Mỗi nguồn chịu điều khoản sử dụng riêng.',
   ],
   [
-    'Horsemoon có miễn phí không?',
-    'Có. Horsemoon là mã nguồn mở và miễn phí: mọi tính năng mở cho mọi tài khoản.',
+    'VietLens có miễn phí không?',
+    'Ứng dụng mã nguồn mở và miễn phí. Quyền dùng dữ liệu thị trường vẫn theo điều khoản của từng nhà cung cấp.',
   ],
 ]
 

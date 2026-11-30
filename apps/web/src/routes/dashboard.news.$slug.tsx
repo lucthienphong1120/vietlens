@@ -9,7 +9,7 @@ export const Route = createFileRoute('/dashboard/news/$slug')({
     return article.data
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.title || 'Tin tức'} · Horsemoon` }],
+    meta: [{ title: `${loaderData?.title || 'Tin tức'} · VietLens` }],
   }),
   component: () => <NewsDetailPage article={Route.useLoaderData()} />,
 })

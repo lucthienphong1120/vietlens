@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Horsemoon Data Gateway (internal)
+  title: VietLens Data Gateway (internal)
   version: 0.1.0
   description: |
     Internal market-data API of services/gateway, called only by apps/web

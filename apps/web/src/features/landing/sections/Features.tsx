@@ -97,7 +97,7 @@ export function Features({ data }: { data: LandingData }) {
       className="bd-t mx-auto max-w-[1320px] scroll-mt-20 px-5 py-20 md:px-8 md:py-28"
     >
       <SectionTitle
-        title={t('Bên trong Horsemoon.')}
+        title={t('Bên trong VietLens.')}
         desc={
           en
             ? `The three screens below are running on figures from the ${data.asOf} session.`
