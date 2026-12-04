@@ -174,6 +174,8 @@ Các giá trị bắt buộc:
 - `BETTER_AUTH_SECRET`, `HM_INTERNAL_SECRET`: mỗi giá trị ≥ 32 ký tự, sinh bằng `openssl rand -hex 32`
 - `SMTP_URL`: `smtp://127.0.0.1:1025` nếu dùng Mailpit
 - `DEMO_EMAIL`, `DEMO_PASSWORD`: tài khoản demo tạo một lần
+- `HM_ADMIN_EMAILS`: email đã xác minh được làm admin (cách nhau bằng dấu phẩy); để trống nếu chưa cần
+- `HM_MARKET_SOURCE`: `snapshot` cho lần chạy đầu; đổi sang `gateway` sau khi dựng Go gateway và đặt `HM_GATEWAY_URL`
 
 Chạy migration (idempotent, ghi nhớ từng file trong `public.hm_migrations`):
 
@@ -310,6 +312,79 @@ curl -sS -o /dev/null -w '%{http_code}\n' -X POST "https://$APP_DOMAIN/api/auth/
   -d '{"email":"demo@example.com","password":"wrong"}'
 ```
 
+## Dữ liệu thật: ingest, gateway và realtime
+
+### 1. Dữ liệu ngày từ VCI (không cần key)
+
+```bash
+cd "$APP_DIR"
+uv sync --frozen
+cd services/py/ingest
+export INGEST_DATABASE_URL="postgres://$DB_USER:$(cat "$APP_DIR/.dbpw")@127.0.0.1:5433/$DB_NAME?sslmode=disable"
+
+uv run hm-ingest run symbols
+uv run hm-ingest run eod_bars                    # toàn bộ universe, có thể chạy nền
+uv run hm-ingest run all                         # backfill đầy đủ: nến, flows, tài chính, tin, vĩ mô (vài giờ, chạy tiếp được)
+```
+
+Sau khi có nến, tính chỉ báo và điểm:
+
+```bash
+cd ../analytics
+export ANALYTICS_DATABASE_URL="$INGEST_DATABASE_URL"
+uv run hm-analytics run daily
+uv run hm-analytics backfill                     # 260 phiên gần nhất, cần cho sóng ngành/lịch sử điểm
+```
+
+Để tự cập nhật hằng ngày, cài hai unit (chúng dùng `infra/vps/env.pipeline.example`):
+
+```bash
+sudo cp "$APP_DIR"/infra/vps/vietlens-ingest-schedule.service "$APP_DIR"/infra/vps/vietlens-analytics-watch.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now vietlens-ingest-schedule vietlens-analytics-watch
+```
+
+Lịch chạy theo `docs/04-data-sources.md` §2: EOD sau 16:40 và cửa sổ 02:00–04:30, flows 15:30/18:00, tin/vĩ mô theo lịch riêng.
+
+### 2. Go gateway
+
+```bash
+cd "$APP_DIR/services/gateway"
+CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o bin/api ./cmd/api
+sudo cp "$APP_DIR/infra/vps/vietlens-gateway.service" /etc/systemd/system/
+# tạo /opt/vietlens/.env.gateway từ infra/vps/env.gateway.example
+sudo systemctl daemon-reload
+sudo systemctl enable --now vietlens-gateway
+curl -sS http://127.0.0.1:8081/healthz
+```
+
+Trong `.env.runtime`, đặt:
+
+```dotenv
+HM_MARKET_SOURCE=gateway
+HM_GATEWAY_URL=http://127.0.0.1:8081
+HM_GATEWAY_TIMEOUT_MS=3000
+```
+
+rồi `sudo systemctl restart vietlens-web`.
+
+### 3. Realtime DNSE (tuỳ chọn)
+
+Cần tài khoản DNSE và LightSpeed API key/secret; cách lấy ở `docs/15-self-host-dnse.md`.
+
+```bash
+cd "$APP_DIR/services/gateway"
+CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o bin/ingest-rt ./cmd/ingest-rt
+sudo cp "$APP_DIR/infra/vps/vietlens-ingest-rt.service" /etc/systemd/system/
+# tạo /opt/vietlens/.env.rt từ infra/vps/env.rt.example và điền DNSE_API_KEY/DNSE_API_SECRET
+sudo systemctl daemon-reload
+sudo systemctl enable --now vietlens-ingest-rt
+```
+
+`ingest-rt` mở stream trong 08:45–15:15 các ngày giao dịch, ghi `mkt.quotes_snapshot`/`ohlcv_1m` và Redis; ngoài giờ stream đóng, app hiển thị giá đóng cửa. Thiếu key thì không bật service này; app vẫn chạy dữ liệu ngày.
+
+Điều khoản DNSE chỉ cho phép dùng dữ liệu cho hoạt động giao dịch của chính khách hàng; không phát lại cho bên thứ ba nếu chưa có văn bản đồng ý.
+
 ## Cập nhật phiên bản
 
 ```bash
@@ -348,6 +423,6 @@ sudo -u postgres pg_dump -p 5433 -Fc vietlens > /var/backups/vietlens-$(date +%F
 
 ## Ghi chú
 
-- Ứng dụng chạy với `HM_MARKET_SOURCE=snapshot`: dữ liệu phiên đóng gói sẵn trong bundle. Muốn dữ liệu thật, chạy pipeline ingest/analytics (`services/py`) rồi đổi sang `gateway` và dựng Go gateway.
-- Cấu hình này không chạy Go gateway, Redis hay các worker Python; đó là phần mở rộng riêng khi cần realtime và dữ liệu thị trường thật.
+- `HM_MARKET_SOURCE=snapshot` dùng dữ liệu đóng gói sẵn; đổi sang `gateway` sau khi dựng Go gateway để đọc dữ liệu thật.
+- Gateway, scheduler ingest/analytics và `ingest-rt` DNSE là các service riêng trong `infra/vps/`; xem mục "Dữ liệu thật" ở trên.
 - File `compose.yaml` chỉ dành cho một máy Docker đơn giản; nó không thay thế hướng dẫn native này.

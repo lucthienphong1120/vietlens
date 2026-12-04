@@ -33,6 +33,8 @@ Một phiên cuối ngày đi qua bốn bước: đầu vào và chỉ báo nề
 | ![Biểu đồ HPG](docs/assets/screenshots/chart-hpg.png) | ![Hỏi AI](docs/assets/screenshots/ask-ai.png) |
 | Nến ngày kèm MA, Bollinger, RSI, MACD và profile khối lượng. | Hỏi bằng tiếng Việt; câu trả lời dựa trên dữ liệu của phiên. |
 
+Cách dùng từng màn hình: [docs/19-user-guide.md](docs/19-user-guide.md).
+
 ## Tự host trong 15 phút
 
 > Trên VPS Linux đã có nginx, dùng hướng dẫn native (systemd + PostgreSQL/TimescaleDB + nginx, không Docker): [docs/18-vps-linux-setup.md](docs/18-vps-linux-setup.md).

@@ -1,0 +1,22 @@
+[Unit]
+Description=VietLens DNSE realtime ingest
+After=network.target postgresql@16-vietlens.service
+Wants=postgresql@16-vietlens.service
+
+# Needs DNSE_API_KEY / DNSE_API_SECRET in .env.rt; do not enable without them.
+[Service]
+Type=simple
+User=vietlens
+Group=vietlens
+WorkingDirectory=/opt/vietlens
+EnvironmentFile=/opt/vietlens/.env.rt
+ExecStart=/opt/vietlens/services/gateway/bin/ingest-rt
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -38,7 +38,14 @@ Template đi kèm trong `infra/vps/`:
 |---|---|
 | `vietlens-web.service` | systemd chạy `apps/web/server.mjs` trên loopback |
 | `vietlens-mailpit.service` | SMTP sink nội bộ |
+| `vietlens-gateway.service` | Go data gateway (API + WS hub) |
+| `vietlens-ingest-schedule.service` | Lịch ingest VCI hằng ngày |
+| `vietlens-analytics-watch.service` | Tính lại analytics khi có nến mới |
+| `vietlens-ingest-rt.service` | Stream realtime DNSE (chỉ bật khi có key) |
 | `nginx-site.conf` | vhost HTTP; certbot thêm block 443 sau khi có DNS |
 | `env.runtime.example` | mẫu `.env.runtime` (không chứa giá trị thật) |
+| `env.gateway.example` | mẫu `.env.gateway` cho Go gateway |
+| `env.rt.example` | mẫu `.env.rt` cho DNSE realtime |
+| `env.pipeline.example` | mẫu `.env.pipeline` cho scheduler/analytics |
 
 `compose.yaml` ở gốc repo là phương án container tuỳ chọn cho máy Docker đơn giản; nó đọc toàn bộ bí mật từ môi trường (`infra/preview.env.example`).

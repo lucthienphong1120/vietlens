@@ -1,0 +1,21 @@
+[Unit]
+Description=VietLens data gateway
+After=network.target postgresql@16-vietlens.service
+Wants=postgresql@16-vietlens.service
+
+[Service]
+Type=simple
+User=vietlens
+Group=vietlens
+WorkingDirectory=/opt/vietlens
+EnvironmentFile=/opt/vietlens/.env.gateway
+ExecStart=/opt/vietlens/services/gateway/bin/api
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

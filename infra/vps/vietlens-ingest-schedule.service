@@ -1,0 +1,19 @@
+[Unit]
+Description=VietLens ingest scheduler (VCI)
+After=network.target postgresql@16-vietlens.service
+Wants=postgresql@16-vietlens.service
+
+[Service]
+Type=simple
+User=vietlens
+Group=vietlens
+WorkingDirectory=/opt/vietlens/services/py/ingest
+EnvironmentFile=/opt/vietlens/.env.pipeline
+ExecStart=/usr/local/bin/uv run hm-ingest schedule
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
