@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -25,6 +26,10 @@ type TokenVerifier interface {
 }
 
 var symRe = regexp.MustCompile(`^[A-Z0-9]{3,10}$`)
+
+// realtimeEnabled is false on an end-of-day-only install (HM_REALTIME=0): the
+// badge then reads "closed" instead of "down" when no DNSE feed status exists.
+var realtimeEnabled = os.Getenv("HM_REALTIME") != "0"
 
 // maxSubsPerClient bounds one tab; past it the client gets {"type":"error","code":"sub_cap"}.
 const maxSubsPerClient = 1000
@@ -204,6 +209,9 @@ func (h *Hub) demandLoop(ctx context.Context) {
 
 // FreshnessFor maps the feed status to the badge a tier sees.
 func FreshnessFor(st FeedStatus, ent entitlement.Entitlements) domain.Freshness {
+	if !realtimeEnabled {
+		return domain.FreshClosed
+	}
 	if st.Session == "" {
 		return domain.FreshDown
 	}

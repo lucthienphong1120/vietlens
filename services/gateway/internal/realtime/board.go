@@ -198,7 +198,7 @@ func (h *BoardHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	meta := domain.Meta{Freshness: domain.FreshClosed, AsOf: asOf, Source: "dnse", Missing: []string{}}
-	if SessionAt(now, day).Live() {
+	if realtimeEnabled && SessionAt(now, day).Live() {
 		meta.Freshness = domain.FreshDown
 		if now.Sub(asOf) <= 2*time.Minute {
 			meta.Freshness = entitlement.Freshness(domain.FreshRealtime, ent)

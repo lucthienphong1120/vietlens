@@ -383,6 +383,8 @@ sudo systemctl enable --now vietlens-ingest-rt
 
 `ingest-rt` mở stream trong 08:45–15:15 các ngày giao dịch, ghi `mkt.quotes_snapshot`/`ohlcv_1m` và Redis; ngoài giờ stream đóng, app hiển thị giá đóng cửa. Thiếu key thì không bật service này; app vẫn chạy dữ liệu ngày.
 
+Nếu chỉ cần phân tích cuối ngày, bỏ qua mục này và đặt `HM_REALTIME=0` trong `.env.gateway` để trạng thái hiển thị "Dữ liệu đóng cửa" thay vì "Nguồn đang bảo trì" trong phiên.
+
 Điều khoản DNSE chỉ cho phép dùng dữ liệu cho hoạt động giao dịch của chính khách hàng; không phát lại cho bên thứ ba nếu chưa có văn bản đồng ý.
 
 ## Cập nhật phiên bản

@@ -238,6 +238,23 @@ func TestFreshnessFor(t *testing.T) {
 	}
 }
 
+// HM_REALTIME=0 marks an end-of-day-only install: even mid-session the badge is
+// "closed", never the maintenance state meant for a broken live feed.
+func TestFreshnessForEODOnly(t *testing.T) {
+	old := realtimeEnabled
+	realtimeEnabled = false
+	defer func() { realtimeEnabled = old }()
+
+	pro := entitlement.For(entitlement.Pro)
+	now := time.Now()
+	if got := string(FreshnessFor(FeedStatus{State: "ws", Session: SessionMorning, TS: now}, pro)); got != "closed" {
+		t.Fatalf("EOD-only freshness = %s, want closed", got)
+	}
+	if got := string(FreshnessFor(FeedStatus{}, pro)); got != "closed" {
+		t.Fatalf("EOD-only empty status = %s, want closed", got)
+	}
+}
+
 // Review R2: only realtime tiers count as demand (Free gets no push anyway).
 func TestHubDemandOnlyFromRealtimeTiers(t *testing.T) {
 	b, s, url := startHub(t)

@@ -22,9 +22,9 @@ Góc phải topbar hiển thị độ tươi dữ liệu:
 | `Realtime` | Giá đang cập nhật trong phiên qua DNSE |
 | `Trễ 15 phút` | Dữ liệu trong phiên nhưng chậm 15 phút |
 | `Dữ liệu đóng cửa` | Giá đóng cửa của phiên gần nhất (dữ liệu ngày) |
-| `Nguồn đang bảo trì` | Không có nguồn giá realtime trong phiên; số liệu vẫn là giá gần nhất |
+| `Nguồn đang bảo trì` | Có cấu hình realtime nhưng feed đang lỗi; số liệu vẫn là giá gần nhất |
 
-Dải đỏ "Nguồn giá đang bảo trì" xuất hiện khi đang trong giờ giao dịch mà chưa có nguồn realtime (chưa cấu hình DNSE). Ngoài giờ giao dịch, trạng thái chuyển thành "đóng cửa" và dải này biến mất. Phân tích, biểu đồ và kế hoạch vẫn dùng dữ liệu ngày bình thường.
+Dải đỏ "Nguồn giá đang bảo trì" chỉ xuất hiện khi hệ thống **có** cấu hình realtime mà feed lỗi. Nếu chạy chỉ-EOD (không DNSE, `HM_REALTIME=0`), trạng thái luôn là "Dữ liệu đóng cửa" và không có dải đỏ. Phân tích, biểu đồ và kế hoạch vẫn dùng dữ liệu ngày bình thường.
 
 ## 3. Tổng quan (`/dashboard`)
 
