@@ -27,3 +27,18 @@ Roles (created by the migration): `hm_gateway` reads `mkt`, has SELECT on `app.j
 Known issue: `docker compose up` fails to pull `minio/minio` (pull access denied), so `task infra:up` fails. Start only Postgres with `docker compose -f infra/docker-compose.yml up -d --wait postgres`. The image still needs fixing in `docker-compose.yml`.
 
 Deployment (`k8s/` or `fly/`) and Grafana dashboards come later.
+
+## Triển khai production trên VPS Linux
+
+Hướng dẫn native (systemd + nginx + PostgreSQL/TimescaleDB, không Docker): [docs/18-vps-linux-setup.md](../docs/18-vps-linux-setup.md).
+
+Template đi kèm trong `infra/vps/`:
+
+| Tệp | Dùng cho |
+|---|---|
+| `vietlens-web.service` | systemd chạy `apps/web/server.mjs` trên loopback |
+| `vietlens-mailpit.service` | SMTP sink nội bộ |
+| `nginx-site.conf` | vhost HTTP; certbot thêm block 443 sau khi có DNS |
+| `env.runtime.example` | mẫu `.env.runtime` (không chứa giá trị thật) |
+
+`compose.yaml` ở gốc repo là phương án container tuỳ chọn cho máy Docker đơn giản; nó đọc toàn bộ bí mật từ môi trường (`infra/preview.env.example`).

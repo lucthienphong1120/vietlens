@@ -14,7 +14,28 @@ Dữ liệu ngày hiện có thể nạp từ VCI mà không cần API key riên
 
 Một phiên cuối ngày đi qua bốn bước: đầu vào và chỉ báo nền, bối cảnh thị trường và ngành, chấm điểm từng mã, rồi ra kết luận kèm kế hoạch giao dịch. Số trên ảnh là số minh hoạ.
 
+## Giao diện
+
+Ảnh chụp từ bản chạy thử với dữ liệu phiên đóng gói sẵn (`HM_MARKET_SOURCE=snapshot`).
+
+| Landing | Bàn phân tích |
+|---|---|
+| ![Landing](docs/assets/screenshots/landing.png) | ![Bàn phân tích](docs/assets/screenshots/analysis-desk.png) |
+| Mở bằng câu hỏi thị trường đang ở đâu, rồi dẫn vào terminal. | Sáu nhà phân tích chấm điểm, điểm hội tụ và kết luận cho từng mã. |
+
+| Radar mua sớm | Cổ phiếu |
+|---|---|
+| ![Radar mua sớm](docs/assets/screenshots/radar.png) | ![Cổ phiếu HPG](docs/assets/screenshots/stock-hpg.png) |
+| Các mã gần pivot, chưa được chú ý, xếp theo điểm Early và pha ngành. | Kết luận, kế hoạch, sáu góc nhìn và vùng giá của một mã. |
+
+| Biểu đồ | Hỏi AI |
+|---|---|
+| ![Biểu đồ HPG](docs/assets/screenshots/chart-hpg.png) | ![Hỏi AI](docs/assets/screenshots/ask-ai.png) |
+| Nến ngày kèm MA, Bollinger, RSI, MACD và profile khối lượng. | Hỏi bằng tiếng Việt; câu trả lời dựa trên dữ liệu của phiên. |
+
 ## Tự host trong 15 phút
+
+> Trên VPS Linux đã có nginx, dùng hướng dẫn native (systemd + PostgreSQL/TimescaleDB + nginx, không Docker): [docs/18-vps-linux-setup.md](docs/18-vps-linux-setup.md).
 
 ### 1. Cài công cụ
 
