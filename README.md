@@ -16,17 +16,17 @@ Một phiên cuối ngày đi qua bốn bước: đầu vào và chỉ báo nề
 
 ## Giao diện
 
-Ảnh chụp từ bản chạy thử với dữ liệu phiên đóng gói sẵn (`HM_MARKET_SOURCE=snapshot`).
+Ảnh chụp từ bản chạy thật trên VPS: Go Gateway đọc dữ liệu ngày VCI, trạng thái "Dữ liệu đóng cửa" vì chưa bật realtime DNSE.
 
-| Landing | Bàn phân tích |
+| Landing | Tổng quan |
 |---|---|
-| ![Landing](docs/assets/screenshots/landing.png) | ![Bàn phân tích](docs/assets/screenshots/analysis-desk.png) |
-| Mở bằng câu hỏi thị trường đang ở đâu, rồi dẫn vào terminal. | Sáu nhà phân tích chấm điểm, điểm hội tụ và kết luận cho từng mã. |
+| ![Landing](docs/assets/screenshots/landing.png) | ![Tổng quan](docs/assets/screenshots/overview.png) |
+| Mở bằng câu hỏi thị trường đang ở đâu, rồi dẫn vào terminal. | Chỉ số, chế độ thị trường, độ rộng và cơ hội trong phiên. |
 
-| Radar mua sớm | Cổ phiếu |
+| Bàn phân tích | Cổ phiếu |
 |---|---|
-| ![Radar mua sớm](docs/assets/screenshots/radar.png) | ![Cổ phiếu HPG](docs/assets/screenshots/stock-hpg.png) |
-| Các mã gần pivot, chưa được chú ý, xếp theo điểm Early và pha ngành. | Kết luận, kế hoạch, sáu góc nhìn và vùng giá của một mã. |
+| ![Bàn phân tích](docs/assets/screenshots/analysis-desk.png) | ![Cổ phiếu HPG](docs/assets/screenshots/stock-hpg.png) |
+| Sáu nhà phân tích chấm điểm, điểm hội tụ và kết luận cho từng mã. | Kết luận, kế hoạch, sáu góc nhìn và vùng giá của một mã. |
 
 | Biểu đồ | Hỏi AI |
 |---|---|
