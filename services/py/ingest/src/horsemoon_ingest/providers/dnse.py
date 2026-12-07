@@ -61,6 +61,10 @@ class DnseClient:
             raise RuntimeError("DNSE_API_KEY / DNSE_API_SECRET are not set (infra/.env)")
         return cls(key, secret)
 
+    @classmethod
+    def credentials_present(cls) -> bool:
+        return bool(os.environ.get("DNSE_API_KEY")) and bool(os.environ.get("DNSE_API_SECRET"))
+
     async def __aenter__(self) -> Self:
         return self
 

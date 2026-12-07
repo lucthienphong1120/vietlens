@@ -41,21 +41,25 @@ def calendar_rows(sessions: Sequence[date], future: Sequence[date], *, today: da
 
 @job("trading_calendar", CALENDAR, sources=("dnse",))
 async def trading_calendar(ctx: JobContext, *, client: Any = None, engine: Any = None) -> JobResult:
-    """mkt.trading_calendar: history from VNINDEX sessions in ohlcv_daily, future from DNSE working dates."""
+    """mkt.trading_calendar: history from VNINDEX sessions in ohlcv_daily, future from DNSE working dates.
+
+    DNSE is optional: without credentials the job still records the history, and future weekdays stay
+    unknown (the scheduler's weekday rule covers them) until a key is configured."""
     if engine is None:
         engine = env_engine()  # needs the VNINDEX sessions even in a dry run
-    if client is None:
-        async with DnseClient.from_env() as c:
-            return await _calendar(ctx, c, engine)
-    return await _calendar(ctx, client, engine)
+    if client is not None:
+        return await _calendar(ctx, client, engine)
+    if not DnseClient.credentials_present():
+        return await _calendar(ctx, None, engine)
+    async with DnseClient.from_env() as c:
+        return await _calendar(ctx, c, engine)
 
 
-async def _calendar(ctx: JobContext, client: Any, engine: Any) -> JobResult:
+async def _calendar(ctx: JobContext, client: Any | None, engine: Any) -> JobResult:
     async def load() -> int:
         today = today_ict(ctx)
-        rows = calendar_rows(
-            db.session_dates(engine, "VNINDEX"), await client.working_dates(today), today=today
-        )
+        future = await client.working_dates(today) if client is not None else []
+        rows = calendar_rows(db.session_dates(engine, "VNINDEX"), future, today=today)
         return len(rows) if ctx.dry_run else db.upsert_rows(engine, db.trading_calendar, rows, ["d"])
 
     return await run_once(ctx, engine=engine, source="dnse", fn=load)

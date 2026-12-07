@@ -99,6 +99,36 @@ def test_calendar_job_writes_rows(monkeypatch: pytest.MonkeyPatch):
     assert res.rows == 5 and not res.failed  # 5, 6 (sessions), 7, 8 (weekend), 9 (DNSE)
 
 
+def test_calendar_job_writes_history_without_dnse_credentials(monkeypatch: pytest.MonkeyPatch):
+    # DNSE is optional (EOD-only installs): no key must still record the calendar history
+    monkeypatch.delenv("DNSE_API_KEY", raising=False)
+    monkeypatch.delenv("DNSE_API_SECRET", raising=False)
+    written: list[dict] = []
+    monkeypatch.setattr(db, "start_run", lambda engine, job, source: 1)
+    monkeypatch.setattr(db, "finish_run", lambda engine, run_id, **kw: None)
+    monkeypatch.setattr(db, "session_dates", lambda engine, symbol: [date(2026, 11, 5), date(2026, 11, 6)])
+
+    def upsert_rows(
+        engine: Any, table: Any, rows: list[dict], key: list[str], skip: Any = (), chunk: int = 1000
+    ):
+        written.extend(rows)
+        return len(rows)
+
+    monkeypatch.setattr(db, "upsert_rows", upsert_rows)
+
+    from horsemoon_ingest.registry import JobContext
+
+    ctx = JobContext(job="trading_calendar", started_at=datetime(2026, 11, 9, 1, tzinfo=UTC))
+    res = asyncio.run(cal_job.trading_calendar(ctx, engine=object()))
+    assert res.rows == 4 and not res.failed  # 5, 6 (sessions), 7, 8 (weekend); 9 is still unknown
+    assert {r["d"] for r in written} == {
+        date(2026, 11, 5),
+        date(2026, 11, 6),
+        date(2026, 11, 7),
+        date(2026, 11, 8),
+    }
+
+
 def test_weekday_today_without_a_session_yet_is_not_a_holiday():
     # review R2/S1: on Monday morning (or when EOD is behind) the missing bar is not a holiday
     sessions = [date(2026, 11, 5), date(2026, 11, 6)]
