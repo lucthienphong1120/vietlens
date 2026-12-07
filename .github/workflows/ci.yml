@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: Go (gateway, alerter, ingest-rt)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/gateway/go.mod
+          cache-dependency-path: services/gateway/go.sum
+      - name: gofmt
+        run: |
+          out="$(gofmt -l .)"
+          if [ -n "$out" ]; then echo "gofmt needed:"; echo "$out"; exit 1; fi
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  python:
+    name: Python (ingest, analytics)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: timescale/timescaledb:latest-pg16
+        env:
+          POSTGRES_USER: horsemoon
+          POSTGRES_PASSWORD: horsemoon
+          POSTGRES_DB: horsemoon
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U horsemoon"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      # test_db_integration.py creates and drops its own throwaway database
+      HM_TEST_DATABASE_URL: postgresql://horsemoon:horsemoon@localhost:5432/horsemoon
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv python install 3.12
+      - run: uv sync --locked
+      - run: uv run ruff check services/py
+      - run: uv run pytest
+
+  web:
+    name: Web + contracts
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: timescale/timescaledb:latest-pg16
+        env:
+          POSTGRES_USER: horsemoon
+          POSTGRES_PASSWORD: horsemoon
+          POSTGRES_DB: horsemoon
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U horsemoon"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      # vitest creates a per-run database from db/migrations (apps/web/scripts/test-db.mjs)
+      HM_TEST_ADMIN_URL: postgres://horsemoon:horsemoon@localhost:5432/horsemoon
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Contracts schemas
+        run: pnpm --filter @horsemoon/contracts check
+      - name: Contracts codegen is up to date
+        run: pnpm --filter @horsemoon/contracts test
+      - run: pnpm --filter @horsemoon/web typecheck
+      - run: pnpm --filter @horsemoon/web format:check
+      - run: pnpm --filter @horsemoon/web test
+      - run: pnpm --filter @horsemoon/web build
