@@ -1,0 +1,21 @@
+[Unit]
+Description=VietLens alert engine
+After=network.target postgresql@16-vietlens.service
+Wants=postgresql@16-vietlens.service
+
+[Service]
+Type=simple
+User=vietlens
+Group=vietlens
+WorkingDirectory=/opt/vietlens
+EnvironmentFile=/opt/vietlens/.env.alerter
+ExecStart=/opt/vietlens/services/gateway/bin/alerter
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
