@@ -275,4 +275,11 @@ export const landing: Record<string, string> = {
   // page title (routes/index.tsx) and desk caption fallback (desk3d/TraderDesk3D.tsx)
   'Đọc thị trường trước khi nó chạy': 'Read the market before it moves',
   'ngành dẫn dắt': 'the leading sector',
+  // footer + data-source notes (sections/Footer.tsx, content.ts)
+  'Tài liệu pháp lý sẽ được công bố sau khi rà soát.':
+    'Legal documents will be published after review.',
+  'Bản tự host hiện nạp dữ liệu ngày qua adapter VCI (nguồn không chính thức, không có SLA); giá realtime là tùy chọn qua DNSE nếu bạn tự cấu hình API Key/Secret. TCBS chưa được tích hợp. Mỗi nguồn chịu điều khoản sử dụng riêng.':
+    'The self-hosted build loads daily data through the VCI adapter (an unofficial source with no SLA); realtime prices are optional through DNSE if you configure your own API Key/Secret. TCBS is not integrated yet. Each source has its own terms of use.',
+  'Ứng dụng mã nguồn mở và miễn phí. Quyền dùng dữ liệu thị trường vẫn theo điều khoản của từng nhà cung cấp.':
+    "The app is open source and free. Rights to market data still follow each provider's terms.",
 }

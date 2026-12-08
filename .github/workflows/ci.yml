@@ -57,6 +57,13 @@ jobs:
       - run: uv python install 3.12
       - run: uv sync --locked
       - run: uv run ruff check services/py
+      # DB round-trip tests write to HM_TEST_DATABASE_URL, so it needs the schema: apply the
+      # goose Up part of every migration, as apps/web/scripts/test-db.mjs does for vitest.
+      - name: Apply db/migrations
+        run: |
+          for f in db/migrations/*.sql; do
+            sed '/^-- +goose Down/,$d' "$f" | psql -v ON_ERROR_STOP=1 -q "$HM_TEST_DATABASE_URL"
+          done
       - run: uv run pytest
 
   web:
