@@ -26,10 +26,10 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from horsemoon_analytics.screener import bounce
 
 from horsemoon_analytics.indicators import compute_symbol
 from horsemoon_analytics.pipeline import Bars
+from horsemoon_analytics.screener import bounce
 
 START = np.datetime64("2026-01-05")
 NAN = float("nan")
