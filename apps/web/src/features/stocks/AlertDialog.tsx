@@ -149,7 +149,7 @@ export function AlertDialog({
               {t('Các kênh này đã lưu nhưng chưa gửi trong MVP')}: {skipped.join(', ')}.
             </span>
           )}{' '}
-          {t('Quy tắc sẽ tự tạm dừng sau lần kích hoạt đầu tiên.')} {' '}
+          {t('Quy tắc sẽ tự tạm dừng sau lần kích hoạt đầu tiên.')}{' '}
           {lang === 'en'
             ? `The ${plan.name} plan allows up to ${plan.alerts} alerts.`
             : `Gói ${plan.name} đặt được tối đa ${plan.alerts} cảnh báo.`}

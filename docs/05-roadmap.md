@@ -40,7 +40,7 @@
 - [x] WS hub + bảng giá realtime (F-52), Tổng quan realtime (`internal/realtime/hub.go`, `GET /ws`, `/dashboard/price-board`). Chưa kiểm thử tải
 - [ ] Adapter thứ hai chỉ sau khi chọn provider và xác nhận quyền; SSI V3 / FHSC / TCBS / KBS là các ứng viên chưa tích hợp. Sau đó xây fallback chain, reconcile và kiểm tra chất lượng
 - [x] Alerter: rule engine (giá trên/dưới, vol, điểm, đổi pha, tin), dedupe, nhật ký `alert_deliveries`, hạn mức cảnh báo theo gói (`cmd/alerter`)
-- [ ] Notify: email + Telegram bot + Web Push. **Email + in-app xong** (SMTP STARTTLS, giờ yên lặng, `4230c95`); Telegram/Web Push chưa làm, alerter ghi `skipped`
+- [ ] Notify: email + Telegram bot + Web Push. **Email + in-app xong** (SMTP STARTTLS, giờ yên lặng, `4230c95`); **Telegram xong** (bot long-poll trong `cmd/alerter`, liên kết bằng mã một lần ở Cài đặt → Thông báo, migration `0020`); Web Push chưa làm, alerter ghi `skipped`
 - [ ] Radar intraday
 - [x] Tin tức: crawler RSS (3 phút/lần) + gắn mã + sentiment v1 theo luật (`news_rules.py`, chưa dùng LLM)
 - [x] Tách `alerts`/`notify` khỏi workspace blob thành bảng để alerter đọc được (`12` Q3): `app.alert_rules`, `alert_deliveries`, `notify_channels`, `notify_prefs` (`0004_app_mvp.sql`)

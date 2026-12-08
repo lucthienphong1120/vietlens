@@ -64,6 +64,8 @@ export interface NotifyView extends NotifySettings {
   /** Linked channels besides the account email (targets never leave the server). */
   linked: { channel: Channel; verified: boolean }[]
   email: string
+  /** Telegram bot username (without @) when the server has one configured, else null. */
+  telegramBot: string | null
 }
 
 /** Lowest tier that unlocks each channel (entitlements alerts.channels). */

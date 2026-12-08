@@ -25,15 +25,21 @@ func NewPGStore(ctx context.Context, url string) (*PGStore, error) {
 	return &PGStore{pool: pool}, nil
 }
 
+var (
+	_ Store     = (*PGStore)(nil)
+	_ LinkStore = (*PGStore)(nil)
+)
+
 func (s *PGStore) Close() { s.pool.Close() }
 
 func (s *PGStore) DueRules(ctx context.Context) ([]RuleCtx, error) {
 	rows, err := s.pool.Query(ctx, `
 SELECT r.id, r.owner_id, r.kind, r.target, r.value::float8, r.channels, r.once, r.fired, r.fired_at, r.created_at,
-       u.email, u.name, COALESCE(p.quiet_from, ''), COALESCE(p.quiet_to, '')
+       u.email, u.name, COALESCE(p.quiet_from, ''), COALESCE(p.quiet_to, ''), COALESCE(tg.target, '')
 FROM app.alert_rules r
 JOIN app.users u ON u.id = r.owner_id
 LEFT JOIN app.notify_prefs p ON p.owner_id = r.owner_id
+LEFT JOIN app.notify_channels tg ON tg.owner_id = r.owner_id AND tg.channel = 'telegram' AND tg.verified
 WHERE r.enabled AND (NOT r.fired OR NOT r.once)`)
 	if err != nil {
 		return nil, err
@@ -43,7 +49,7 @@ WHERE r.enabled AND (NOT r.fired OR NOT r.once)`)
 	for rows.Next() {
 		var rc RuleCtx
 		if err := rows.Scan(&rc.ID, &rc.OwnerID, &rc.Kind, &rc.Target, &rc.Value, &rc.Channels, &rc.Once, &rc.Fired,
-			&rc.FiredAt, &rc.CreatedAt, &rc.Email, &rc.Name, &rc.Prefs.QuietFrom, &rc.Prefs.QuietTo); err != nil {
+			&rc.FiredAt, &rc.CreatedAt, &rc.Email, &rc.Name, &rc.Prefs.QuietFrom, &rc.Prefs.QuietTo, &rc.TelegramChat); err != nil {
 			return nil, err
 		}
 		out = append(out, rc)
@@ -197,14 +203,17 @@ func (s *PGStore) MarkFired(ctx context.Context, ruleID string, at time.Time) er
 	return err
 }
 
-func (s *PGStore) QueuedEmails(ctx context.Context) ([]Queued, error) {
+// QueuedDeliveries returns email and Telegram deliveries held by quiet hours, with the
+// owner's current Telegram chat ("" if unlinked meanwhile).
+func (s *PGStore) QueuedDeliveries(ctx context.Context) ([]Queued, error) {
 	rows, err := s.pool.Query(ctx, `
 SELECT d.id, COALESCE(d.rule_id, ''), d.owner_id, d.channel, d.status, d.title, d.body, COALESCE(d.error, ''),
-       u.email, COALESCE(p.quiet_from, ''), COALESCE(p.quiet_to, '')
+       u.email, COALESCE(tg.target, ''), COALESCE(p.quiet_from, ''), COALESCE(p.quiet_to, '')
 FROM app.alert_deliveries d
 JOIN app.users u ON u.id = d.owner_id
 LEFT JOIN app.notify_prefs p ON p.owner_id = d.owner_id
-WHERE d.status = 'queued' AND d.channel = 'email' ORDER BY d.id`)
+LEFT JOIN app.notify_channels tg ON tg.owner_id = d.owner_id AND tg.channel = 'telegram' AND tg.verified
+WHERE d.status = 'queued' AND d.channel IN ('email', 'telegram') ORDER BY d.id`)
 	if err != nil {
 		return nil, err
 	}
@@ -213,7 +222,7 @@ WHERE d.status = 'queued' AND d.channel = 'email' ORDER BY d.id`)
 	for rows.Next() {
 		var q Queued
 		if err := rows.Scan(&q.ID, &q.RuleID, &q.OwnerID, &q.Channel, &q.Status, &q.Title, &q.Body, &q.Error,
-			&q.Email, &q.Prefs.QuietFrom, &q.Prefs.QuietTo); err != nil {
+			&q.Email, &q.TelegramChat, &q.Prefs.QuietFrom, &q.Prefs.QuietTo); err != nil {
 			return nil, err
 		}
 		out = append(out, q)
@@ -224,4 +233,24 @@ WHERE d.status = 'queued' AND d.channel = 'email' ORDER BY d.id`)
 func (s *PGStore) SetStatus(ctx context.Context, id int64, status, errText string) error {
 	_, err := s.pool.Exec(ctx, `UPDATE app.alert_deliveries SET status=$2, error=NULLIF($3, '') WHERE id=$1`, id, status, errText)
 	return err
+}
+
+// LinkTelegram binds chatID to the account whose pending one-time code (≤ 30 minutes old,
+// written by the web app) matches, and clears the code; false when nothing matches.
+func (s *PGStore) LinkTelegram(ctx context.Context, code, chatID string) (bool, error) {
+	tag, err := s.pool.Exec(ctx, `UPDATE app.notify_channels SET target = $2, secret = NULL, verified = TRUE
+		WHERE channel = 'telegram' AND secret = $1 AND NOT verified AND created_at > now() - interval '30 minutes'`, code, chatID)
+	if err != nil {
+		return false, err
+	}
+	return tag.RowsAffected() > 0, nil
+}
+
+// UnlinkTelegram removes every account link to chatID (the user sent /stop).
+func (s *PGStore) UnlinkTelegram(ctx context.Context, chatID string) (int64, error) {
+	tag, err := s.pool.Exec(ctx, `DELETE FROM app.notify_channels WHERE channel = 'telegram' AND verified AND target = $1`, chatID)
+	if err != nil {
+		return 0, err
+	}
+	return tag.RowsAffected(), nil
 }

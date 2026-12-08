@@ -1,6 +1,7 @@
 // Command alerter is the Signal & Alert engine (docs/02-architecture.md §5 Flow 3):
 // it evaluates user alert rules against Postgres market data, writes deliveries
-// and sends email. Passes run on a poll interval and on Redis quote:* wake-ups.
+// and sends email and Telegram messages. Passes run on a poll interval and on Redis
+// quote:* wake-ups. With TELEGRAM_BOT_TOKEN set it also long-polls the bot to link chats.
 package main
 
 import (
@@ -49,7 +50,13 @@ func main() {
 	}
 
 	eng := &alerter.Engine{Store: store, Mailer: mailer, Now: time.Now, Log: log}
-	log.Info("starting", "poll", poll.String())
+	// Assign only when configured: a nil *TelegramBot in the interface would not compare nil.
+	if token := os.Getenv("TELEGRAM_BOT_TOKEN"); token != "" {
+		bot := alerter.NewTelegramBot(token)
+		eng.Telegram = bot
+		go bot.Run(ctx, store, log)
+	}
+	log.Info("starting", "poll", poll.String(), "telegram", eng.Telegram != nil)
 	ticker := time.NewTicker(poll)
 	defer ticker.Stop()
 	var last time.Time

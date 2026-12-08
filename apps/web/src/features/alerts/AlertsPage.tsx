@@ -277,7 +277,7 @@ function NewAlertDialog({
           </div>
           {f.ch.some((c) => !CH_DELIVERED.has(c)) && (
             <p className="mt-2 text-[12px] c-muted">
-              {t("Telegram/Zalo/Push/Webhook: chưa gửi trong MVP (ghi nhận 'bỏ qua').")}
+              {t("Zalo/Push/Webhook: chưa gửi trong MVP (ghi nhận 'bỏ qua').")}
             </p>
           )}
         </fieldset>
@@ -586,7 +586,7 @@ export function AlertsPage({ data }: { data: PageData }) {
             })}
           </ul>
           <p className="bd-t px-4 py-3 text-[12px] c-muted md:px-5">
-            {t("Telegram/Zalo/Push/Webhook: chưa gửi trong MVP (ghi nhận 'bỏ qua').")}
+            {t("Zalo/Push/Webhook: chưa gửi trong MVP (ghi nhận 'bỏ qua').")}
           </p>
           <div className="bd-t px-4 py-4 md:px-5">
             <div className="text-[13px]">{t('Giờ yên lặng')}</div>

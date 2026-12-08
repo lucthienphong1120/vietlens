@@ -92,7 +92,7 @@ Dành cho việc tìm mã còn gần điểm mua:
 ## 10. Cảnh báo (`/dashboard/alerts`)
 
 - Tạo quy tắc theo giá, khối lượng, điểm số, pha ngành hoặc tin tức.
-- Chọn kênh nhận: email, in-app; các kênh Telegram/Push/Zalo/Webhook hiện ghi nhận nhưng chưa gửi.
+- Chọn kênh nhận: email, in-app, Telegram (gói Pro trở lên: vào Cài đặt → Thông báo → "Kết nối Telegram", bấm Start trong Telegram; gõ /stop để ngắt); các kênh Push/Zalo/Webhook hiện ghi nhận nhưng chưa gửi.
 - Có thể đặt giờ yên lặng và chỉ báo một lần.
 
 ## 11. Hỏi AI, Agents và So sánh

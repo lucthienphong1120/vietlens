@@ -10,6 +10,8 @@ type RuleCtx struct {
 	Rule
 	Email, Name string
 	Prefs       Prefs
+	// TelegramChat is the owner's verified Telegram chat id, "" when not linked.
+	TelegramChat string
 }
 
 type Delivery struct {
@@ -18,10 +20,12 @@ type Delivery struct {
 	Title, Body, Error               string
 }
 
+// Queued is an email or Telegram delivery held back by quiet hours.
 type Queued struct {
 	Delivery
-	Email string
-	Prefs Prefs
+	Email        string
+	TelegramChat string // "" when the owner unlinked Telegram after the delivery was queued
+	Prefs        Prefs
 }
 
 type Store interface {
@@ -29,7 +33,7 @@ type Store interface {
 	Facts(ctx context.Context, r Rule) (Facts, error)
 	InsertDelivery(ctx context.Context, d Delivery) (int64, error)
 	MarkFired(ctx context.Context, ruleID string, at time.Time) error
-	QueuedEmails(ctx context.Context) ([]Queued, error)
+	QueuedDeliveries(ctx context.Context) ([]Queued, error)
 	SetStatus(ctx context.Context, id int64, status, errText string) error
 }
 
@@ -37,14 +41,21 @@ type Mailer interface {
 	Send(to, subject, body string) error
 }
 
+// Messenger sends a plain-text message to a chat (TelegramBot implements it).
+type Messenger interface {
+	SendText(chatID, text string) error
+}
+
 type Engine struct {
 	Store  Store
 	Mailer Mailer
-	Now    func() time.Time
-	Log    *slog.Logger
+	// Telegram is nil when TELEGRAM_BOT_TOKEN is unset; telegram deliveries are then skipped.
+	Telegram Messenger
+	Now      func() time.Time
+	Log      *slog.Logger
 }
 
-// Pass flushes queued emails whose quiet window ended, then evaluates every due
+// Pass flushes queued emails and Telegram messages whose quiet window ended, then evaluates every due
 // rule. It returns how many rules fired; per-rule errors are logged, not returned.
 func (e *Engine) Pass(ctx context.Context) (int, error) {
 	now := e.Now()
@@ -99,6 +110,18 @@ func (e *Engine) deliver(ctx context.Context, rc RuleCtx, hit Hit, now time.Time
 			if id, err = add(ch, "queued", ""); err == nil && !InQuiet(rc.Prefs, now) {
 				err = e.sendEmail(ctx, id, rc.Email, hit.Title, hit.Body)
 			}
+		case "telegram":
+			switch {
+			case e.Telegram == nil:
+				_, err = add(ch, "skipped", msgTelegramNoBot)
+			case rc.TelegramChat == "":
+				_, err = add(ch, "skipped", msgTelegramUnlinked)
+			default:
+				var id int64
+				if id, err = add(ch, "queued", ""); err == nil && !InQuiet(rc.Prefs, now) {
+					err = e.sendTelegram(ctx, id, rc.TelegramChat, hit.Title, hit.Body)
+				}
+			}
 		default:
 			_, err = add(ch, "skipped", "Kênh chưa hỗ trợ trong MVP")
 		}
@@ -117,18 +140,45 @@ func (e *Engine) sendEmail(ctx context.Context, id int64, to, title, body string
 	return e.Store.SetStatus(ctx, id, "sent", "")
 }
 
+const (
+	msgTelegramNoBot    = "Máy chủ chưa cấu hình bot Telegram."
+	msgTelegramUnlinked = "Chưa kết nối Telegram."
+)
+
+func (e *Engine) sendTelegram(ctx context.Context, id int64, chat, title, body string) error {
+	if e.Telegram == nil {
+		return e.Store.SetStatus(ctx, id, "skipped", msgTelegramNoBot)
+	}
+	if chat == "" {
+		return e.Store.SetStatus(ctx, id, "skipped", msgTelegramUnlinked)
+	}
+	if err := e.Telegram.SendText(chat, TelegramText(title, body)); err != nil {
+		e.Log.Error("send telegram", "delivery", id, "err", err)
+		return e.Store.SetStatus(ctx, id, "failed", "Gửi Telegram thất bại.")
+	}
+	return e.Store.SetStatus(ctx, id, "sent", "")
+}
+
 func (e *Engine) flush(ctx context.Context, now time.Time) {
-	queued, err := e.Store.QueuedEmails(ctx)
+	queued, err := e.Store.QueuedDeliveries(ctx)
 	if err != nil {
-		e.Log.Error("queued emails", "err", err)
+		e.Log.Error("queued deliveries", "err", err)
 		return
 	}
 	for _, q := range queued {
 		if InQuiet(q.Prefs, now) {
 			continue
 		}
-		if err := e.sendEmail(ctx, q.ID, q.Email, q.Title, q.Body); err != nil {
-			e.Log.Error("flush", "delivery", q.ID, "err", err)
+		switch q.Channel {
+		case "email":
+			err = e.sendEmail(ctx, q.ID, q.Email, q.Title, q.Body)
+		case "telegram":
+			err = e.sendTelegram(ctx, q.ID, q.TelegramChat, q.Title, q.Body)
+		default:
+			continue
+		}
+		if err != nil {
+			e.Log.Error("flush", "delivery", q.ID, "channel", q.Channel, "err", err)
 		}
 	}
 }

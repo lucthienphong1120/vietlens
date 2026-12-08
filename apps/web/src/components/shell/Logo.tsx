@@ -28,13 +28,7 @@ export function VietLensMark({
     >
       <circle cx="32" cy="32" r="31" fill={BRAND.lime} />
       <circle cx="28" cy="28" r="14" fill="none" stroke={BRAND.ink} strokeWidth="5" />
-      <path
-        d="m38 38 14 14"
-        fill="none"
-        stroke={BRAND.ink}
-        strokeLinecap="round"
-        strokeWidth="6"
-      />
+      <path d="m38 38 14 14" fill="none" stroke={BRAND.ink} strokeLinecap="round" strokeWidth="6" />
       <circle cx="28" cy="28" r="3" fill={BRAND.ink} />
     </svg>
   )

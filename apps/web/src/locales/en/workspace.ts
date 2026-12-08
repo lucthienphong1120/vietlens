@@ -476,8 +476,22 @@ export const workspace: Record<string, string> = {
   'Chưa bật': 'Off',
   'Chỉnh trong Cài đặt': 'Change in Settings',
   'Chưa có cảnh báo nào được gửi.': 'No alerts sent yet.',
-  "Telegram/Zalo/Push/Webhook: chưa gửi trong MVP (ghi nhận 'bỏ qua').":
-    "Telegram/Zalo/Push/Webhook: not sent in the MVP (logged as 'skipped').",
+  "Zalo/Push/Webhook: chưa gửi trong MVP (ghi nhận 'bỏ qua').":
+    "Zalo/Push/Webhook: not sent in the MVP (logged as 'skipped').",
+  'Đã kết nối Telegram.': 'Telegram connected.',
+  'Đã ngắt kết nối Telegram.': 'Telegram disconnected.',
+  'Máy chủ chưa cấu hình bot Telegram (TELEGRAM_BOT_USERNAME).':
+    'The server has no Telegram bot configured (TELEGRAM_BOT_USERNAME).',
+  'Cần gói Pro để nhận cảnh báo qua Telegram.': 'Telegram alerts need the Pro plan.',
+  'Nâng cấp Pro': 'Upgrade to Pro',
+  'ĐÃ KẾT NỐI': 'CONNECTED',
+  'Kết nối chat khác': 'Use another chat',
+  'Ngắt kết nối': 'Disconnect',
+  'Đang chờ bạn bấm Start trong Telegram…': 'Waiting for you to press Start in Telegram…',
+  'Mã kết nối chưa được dùng. Bấm lại để lấy mã mới (hiệu lực 30 phút).':
+    'The link code was not used. Press again for a new one (valid 30 minutes).',
+  'Nhận cảnh báo qua bot @{bot}.': 'Get alerts from the @{bot} bot.',
+  'Kết nối Telegram': 'Connect Telegram',
   'Đã gửi': 'Sent',
   'Chờ gửi': 'Queued',
   'Bỏ qua': 'Skipped',

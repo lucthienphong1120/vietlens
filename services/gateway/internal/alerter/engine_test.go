@@ -40,15 +40,15 @@ func (s *fakeStore) MarkFired(_ context.Context, id string, at time.Time) error 
 	}
 	return nil
 }
-func (s *fakeStore) QueuedEmails(context.Context) ([]Queued, error) {
+func (s *fakeStore) QueuedDeliveries(context.Context) ([]Queued, error) {
 	var out []Queued
 	for _, d := range s.deliveries {
-		if d.Channel != "email" || d.Status != "queued" {
+		if (d.Channel != "email" && d.Channel != "telegram") || d.Status != "queued" {
 			continue
 		}
 		for _, r := range s.rules {
 			if r.ID == d.RuleID {
-				out = append(out, Queued{Delivery: d, Email: r.Email, Prefs: r.Prefs})
+				out = append(out, Queued{Delivery: d, Email: r.Email, TelegramChat: r.TelegramChat, Prefs: r.Prefs})
 			}
 		}
 	}

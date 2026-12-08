@@ -3,6 +3,7 @@
  * comes from the session in features/alerts/api.ts, never from the client. Limits follow
  * entitlements (alerts.max, alerts.channels). cmd/alerter evaluates the rules and writes deliveries.
  */
+import { randomBytes } from 'node:crypto'
 import { z } from 'zod'
 import { TIERS, type Tier } from '../lib/domain'
 import { ALERT_KIND_KEYS, CHANNELS, NOTIFY_EVENTS, type Channel } from '../lib/workspace'
@@ -168,7 +169,8 @@ export async function updateRule(who: Who, id: string, raw: RulePatch): Promise<
     )
     return { row: rows[0] }
   })
-  if ('quota' in result) throw new UserError(`Gói ${TIERS[who.tier].name} đặt được tối đa ${max} cảnh báo.`)
+  if ('quota' in result)
+    throw new UserError(`Gói ${TIERS[who.tier].name} đặt được tối đa ${max} cảnh báo.`)
   if ('missing' in result || !result.row) throw new UserError('Không tìm thấy cảnh báo.')
   return view(result.row)
 }
@@ -267,7 +269,41 @@ export async function getNotify(who: Who & { email?: string }): Promise<NotifyVi
     ) as NotifyView['routes'],
     linked: linked.rows.map((r) => ({ channel: fromKey(r.channel), verified: r.verified })),
     email: who.email ?? '',
+    telegramBot: telegramBot(),
   }
+}
+
+/** TELEGRAM_BOT_USERNAME without the @; the bot token itself lives only in the alerter. */
+export function telegramBot(): string | null {
+  const name = process.env.TELEGRAM_BOT_USERNAME?.trim().replace(/^@/, '')
+  return name && /^\w{5,32}$/.test(name) ? name : null
+}
+
+/**
+ * Starts Telegram linking: stores a one-time code (valid 30 minutes, checked by cmd/alerter)
+ * and returns the t.me deep link that sends "/start <code>" to the bot. Linking again
+ * replaces the previous chat.
+ */
+export async function startTelegramLink(who: Who): Promise<{ url: string }> {
+  checkChannels(who, ['Telegram'])
+  const bot = telegramBot()
+  if (!bot) throw new UserError('Máy chủ chưa cấu hình bot Telegram.')
+  const code = randomBytes(18).toString('base64url')
+  await getPool().query(
+    `INSERT INTO app.notify_channels(owner_id, channel, target, secret, verified, created_at)
+     VALUES ($1, 'telegram', '', $2, FALSE, now())
+     ON CONFLICT (owner_id, channel) DO UPDATE
+       SET target = '', secret = EXCLUDED.secret, verified = FALSE, created_at = now()`,
+    [who.id, code],
+  )
+  return { url: `https://t.me/${bot}?start=${code}` }
+}
+
+export async function unlinkTelegram(who: Who) {
+  await getPool().query(
+    "DELETE FROM app.notify_channels WHERE owner_id=$1 AND channel='telegram'",
+    [who.id],
+  )
 }
 
 export async function saveNotify(who: Who, raw: NotifySettings) {

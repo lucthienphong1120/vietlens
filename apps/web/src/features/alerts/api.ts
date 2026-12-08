@@ -103,6 +103,17 @@ export const saveNotifySettings = createServerFn({ method: 'POST' })
     return w.guard('notify save failed', async () => a.saveNotify(await w.requireWho(), data))
   })
 
+/** Cài đặt → Thông báo → Kết nối Telegram: returns the t.me deep link carrying a one-time code. */
+export const linkTelegram = createServerFn({ method: 'POST' }).handler(async () => {
+  const [a, w] = await load()
+  return w.guard('telegram link failed', async () => a.startTelegramLink(await w.requireWho()))
+})
+
+export const unlinkTelegram = createServerFn({ method: 'POST' }).handler(async () => {
+  const [a, w] = await load()
+  return w.guard('telegram unlink failed', async () => a.unlinkTelegram(await w.requireWho()))
+})
+
 /** Cài đặt → Xuất dữ liệu: alert rules, deliveries, channels, prefs, agents, runs. */
 export const exportAppData = createServerFn({ method: 'GET' }).handler(async () => {
   const [a, w] = await load()

@@ -11,7 +11,7 @@ import (
 //
 //	HM_TEST_DATABASE_URL=$ALERTER_DATABASE_URL go test ./internal/alerter -run TestPGStore
 //
-// It exercises every query (rules join, per-kind facts, queued emails) so a missing
+// It exercises every read query (rules join, per-kind facts, queued deliveries) so a missing
 // grant or column surfaces here; it inserts nothing.
 func TestPGStoreQueries(t *testing.T) {
 	url := os.Getenv("HM_TEST_DATABASE_URL")
@@ -29,8 +29,8 @@ func TestPGStoreQueries(t *testing.T) {
 	if _, err := s.DueRules(ctx); err != nil {
 		t.Fatalf("DueRules: %v", err)
 	}
-	if _, err := s.QueuedEmails(ctx); err != nil {
-		t.Fatalf("QueuedEmails: %v", err)
+	if _, err := s.QueuedDeliveries(ctx); err != nil {
+		t.Fatalf("QueuedDeliveries: %v", err)
 	}
 	for _, kind := range []string{"above", "below", "vol", "score", "phase", "news"} {
 		if _, err := s.Facts(ctx, Rule{Kind: kind, Target: "HPG"}); err != nil {

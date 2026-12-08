@@ -8,6 +8,8 @@ import {
   listRules,
   markRead,
   saveNotify,
+  startTelegramLink,
+  unlinkTelegram,
   updateRule,
 } from './alerts.server'
 import { seedSector, seedSymbol, seedUser, testPool } from './fixtures/mkt'
@@ -138,5 +140,42 @@ describe('deliveries, bell inbox and notify prefs', () => {
     await expect(
       saveNotify(free, { quietFrom: null, quietTo: null, routes: { alert: ['Zalo'] } }),
     ).rejects.toThrow(/Zalo/)
+  })
+
+  it('links Telegram with a one-time code the alerter can verify', async () => {
+    const prev = process.env.TELEGRAM_BOT_USERNAME
+    try {
+      delete process.env.TELEGRAM_BOT_USERNAME
+      expect((await getNotify(pro)).telegramBot).toBeNull()
+      await expect(startTelegramLink(pro)).rejects.toThrow(/cấu hình/)
+
+      process.env.TELEGRAM_BOT_USERNAME = '@vietlens_test_bot'
+      await expect(startTelegramLink(free)).rejects.toThrow(/Telegram/)
+      const { url } = await startTelegramLink(pro)
+      const code = new URL(url).searchParams.get('start')!
+      expect(url.startsWith('https://t.me/vietlens_test_bot?start=')).toBe(true)
+      expect(code).toMatch(/^[A-Za-z0-9_-]{16,64}$/)
+      expect((await getNotify(pro)).linked).toContainEqual({ channel: 'Telegram', verified: false })
+
+      // what cmd/alerter does on "/start <code>" (store.go LinkTelegram)
+      const linked = await pool.query(
+        `UPDATE app.notify_channels SET target='42', secret=NULL, verified=TRUE
+         WHERE channel='telegram' AND secret=$1 AND NOT verified AND created_at > now() - interval '30 minutes'`,
+        [code],
+      )
+      expect(linked.rowCount).toBe(1)
+      expect((await getNotify(pro)).linked).toContainEqual({ channel: 'Telegram', verified: true })
+
+      // a new link request issues a fresh code and resets verification
+      const again = new URL((await startTelegramLink(pro)).url).searchParams.get('start')
+      expect(again).not.toBe(code)
+      expect((await getNotify(pro)).linked).toContainEqual({ channel: 'Telegram', verified: false })
+
+      await unlinkTelegram(pro)
+      expect((await getNotify(pro)).linked.some((l) => l.channel === 'Telegram')).toBe(false)
+    } finally {
+      if (prev === undefined) delete process.env.TELEGRAM_BOT_USERNAME
+      else process.env.TELEGRAM_BOT_USERNAME = prev
+    }
   })
 })
