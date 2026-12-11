@@ -205,7 +205,9 @@ describe('market page mappers', () => {
 
   it('keeps only http(s) news links', () => {
     expect(toNews({ ...wireNews, url: 'javascript:alert(1)' }, NOW).url).toBe('')
-    expect(toNews({ ...wireNews, url: 'https://example.vn/x' }, NOW).url).toBe('https://example.vn/x')
+    expect(toNews({ ...wireNews, url: 'https://example.vn/x' }, NOW).url).toBe(
+      'https://example.vn/x',
+    )
   })
 })
 
