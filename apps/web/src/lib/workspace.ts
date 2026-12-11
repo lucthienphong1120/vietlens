@@ -25,7 +25,7 @@ export const noteSchema = z.object({
   body: z.string().max(30000),
   status: z.enum(['Đang theo dõi', 'Đã vào lệnh', 'Đã đóng']),
   tags: z.array(z.string().max(60)).max(20),
-  updatedAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime({ offset: true }),
   /* Thesis fields (prototype "Nhật ký luận điểm"). All default so plain notes saved before
      these existed still parse. Prices in nghìn ₫. */
   /** Điều kiện sai — when the thesis is invalidated. */
@@ -55,7 +55,7 @@ export const settingsSchema = z.object({
    still carry `alerts`, `notify`, `agents`, `agentRuns` are migrated once on read
    (server/workspace.ts) and the keys are stripped here. */
 const id = z.string().min(1).max(100)
-const stamp = z.iso.datetime()
+const stamp = z.iso.datetime({ offset: true })
 export const CHANNELS = ['Email', 'Telegram', 'Push', 'Zalo', 'Webhook'] as const
 export const channelSchema = z.enum(CHANNELS)
 export type Channel = z.infer<typeof channelSchema>
