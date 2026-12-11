@@ -25,7 +25,8 @@ export const savePushSubscription = createServerFn({ method: 'POST' })
       `INSERT INTO app.push_subscriptions(owner_id, endpoint, p256dh, auth)
        VALUES($1,$2,$3,$4)
        ON CONFLICT (endpoint) DO UPDATE SET
-         owner_id=EXCLUDED.owner_id, p256dh=EXCLUDED.p256dh, auth=EXCLUDED.auth`,
+         owner_id=EXCLUDED.owner_id, p256dh=EXCLUDED.p256dh, auth=EXCLUDED.auth
+       WHERE app.push_subscriptions.owner_id = EXCLUDED.owner_id`,
       [who.id, data.endpoint, data.keys.p256dh, data.keys.auth],
     )
     return { ok: true }
