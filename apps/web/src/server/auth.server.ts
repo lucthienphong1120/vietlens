@@ -88,12 +88,6 @@ export function createAuth(env: Env) {
       minPasswordLength: 8,
       maxPasswordLength: 72,
       revokeSessionsOnPasswordReset: true,
-      onExistingUserSignUp: async ({ user }) =>
-        mailInBackground('existing sign-up', {
-          to: user.email,
-          subject: 'Có người thử tạo tài khoản VietLens',
-          text: 'Ai đó vừa thử đăng ký VietLens bằng email này. Nếu không phải bạn, hãy bỏ qua email này; tài khoản hiện tại không thay đổi.',
-        }),
       sendResetPassword: async ({ user, url }) =>
         mailInBackground('password reset', {
           to: user.email,

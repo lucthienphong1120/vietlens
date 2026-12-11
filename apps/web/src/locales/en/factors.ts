@@ -36,6 +36,7 @@ export const factors: Record<string, string> = {
   'Tham số không hợp lệ.': 'Invalid parameters.',
   'Backtest tùy chỉnh cần gói Max.': 'Custom backtests need the Max plan.',
   'Bạn đang có một backtest chờ hoặc đang chạy.': 'You already have a backtest queued or running.',
+  'Bạn đã đạt giới hạn backtest trong ngày.': 'You have reached the daily backtest limit.',
   'Tham số quá lớn.': 'Parameters are too large.',
   'Máy chủ dữ liệu không phản hồi. Thử lại sau.':
     'The data server is not responding. Try again later.',
