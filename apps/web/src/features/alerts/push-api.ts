@@ -46,3 +46,31 @@ export const deletePushSubscription = createServerFn({ method: 'POST' })
     ])
     return { ok: true }
   })
+
+export const sendTestPush = createServerFn({ method: 'POST' }).handler(async () => {
+  const [{ requireWho }, { getPool }] = await Promise.all([
+    import('../../server/who.server'),
+    import('../../server/pg.server'),
+  ])
+  const who = await requireWho()
+  await getPool().query(
+    `INSERT INTO app.alert_deliveries(rule_id, owner_id, channel, status, title, body)
+     VALUES(NULL,$1,'push','queued','VietLens','Thông báo thử từ VietLens.')`,
+    [who.id],
+  )
+  return { ok: true }
+})
+
+export const getPushTestStatus = createServerFn({ method: 'GET' }).handler(async () => {
+  const [{ requireWho }, { getPool }] = await Promise.all([
+    import('../../server/who.server'),
+    import('../../server/pg.server'),
+  ])
+  const who = await requireWho()
+  const r = await getPool().query<{ status: string; error: string | null }>(
+    `SELECT status, error FROM app.alert_deliveries
+      WHERE owner_id=$1 AND channel='push' ORDER BY id DESC LIMIT 1`,
+    [who.id],
+  )
+  return r.rows[0] ?? { status: 'none', error: null }
+})

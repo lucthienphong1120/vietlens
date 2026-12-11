@@ -4,7 +4,13 @@ import { Button, Pill } from '../../components/ui'
 import { message, useApp } from '../../lib/AppProvider'
 import { useHm } from '../../lib/hm-state'
 import { useI18n } from '../../lib/i18n'
-import { deletePushSubscription, getPushConfig, savePushSubscription } from './push-api'
+import {
+  deletePushSubscription,
+  getPushConfig,
+  getPushTestStatus,
+  savePushSubscription,
+  sendTestPush,
+} from './push-api'
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 
@@ -25,6 +31,7 @@ export function PushToggle({ allowed }: { allowed: boolean }) {
   const [subscribed, setSubscribed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [testing, setTesting] = useState(false)
 
   useEffect(() => {
     if (!app.profile) return
@@ -88,6 +95,25 @@ export function PushToggle({ allowed }: { allowed: boolean }) {
     }
   }
 
+  async function test() {
+    setBusy(true)
+    setError('')
+    try {
+      await sendTestPush()
+      setTesting(true)
+      await new Promise((r) => setTimeout(r, 4000))
+      const s = await getPushTestStatus()
+      if (s.status === 'sent') app.notify(t('Đã gửi thông báo thử.'))
+      else if (s.status === 'failed') throw new Error(s.error || t('Gửi thông báo thử thất bại.'))
+      else app.notify(t('Đã xếp hàng; worker sẽ gửi khi tới lượt.'))
+    } catch (e) {
+      setError(message(e))
+    } finally {
+      setTesting(false)
+      setBusy(false)
+    }
+  }
+
   if (!app.profile || !supported) return null
 
   let status = subscribed
@@ -100,9 +126,14 @@ export function PushToggle({ allowed }: { allowed: boolean }) {
   )
   if (subscribed)
     action = (
-      <Button small ghost disabled={busy} onClick={() => void disable()}>
-        {t('Tắt')}
-      </Button>
+      <span className="flex gap-2">
+        <Button small ghost disabled={busy || testing} onClick={() => void test()}>
+          {testing ? t('Đang gửi…') : t('Gửi thử')}
+        </Button>
+        <Button small ghost disabled={busy} onClick={() => void disable()}>
+          {t('Tắt')}
+        </Button>
+      </span>
     )
   if (!allowed) {
     status = t('Cần gói Pro để nhận thông báo đẩy.')

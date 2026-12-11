@@ -40,6 +40,7 @@ COPY apps/web/src/lib/live/ws-proxy.mjs ./apps/web/src/lib/live/ws-proxy.mjs
 COPY db/migrations ./db/migrations
 COPY docker/web-entrypoint.sh /usr/local/bin/web-entrypoint.sh
 COPY apps/web/scripts/seed-demo.mjs ./apps/web/scripts/seed-demo.mjs
+COPY apps/web/scripts/push-worker.mjs ./apps/web/scripts/push-worker.mjs
 RUN chmod 0755 /usr/local/bin/web-entrypoint.sh \
  && useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin web \
  && chown -R web:web /app
