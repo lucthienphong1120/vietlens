@@ -10,7 +10,7 @@
 
 - [x] **SEC-1211-REVIEW** (11/12, review bảo mật bề mặt công khai, black-box): báo cáo Home Repo `reports/pentest-bao-mat-2026-12-11.md`, phần hạ tầng `ansible-inet/docs/security-review-2026-12-11.md`. ĐẠT, đừng kiểm lại: TLS 1.0/1.1 bị từ chối (`no protocols available`), HSTS `max-age=31536000; includeSubDomains`, HTTP→HTTPS 301, CORS không phản chiếu origin (chặn cả `null`), `/api/health` chỉ trả `{"status":"ok"}`, `/dashboard` công khai chỉ là tin tức thị trường (không rò rỉ dữ liệu tài khoản), port `3001`/`8443` không vào được từ ngoài (firewall `INPUT DROP` + test curl từ node-02), Vaultwarden signup đã tắt.
 
-- [ ] **SEC-1212-OPS-READ-ACCESS** [BACKLOG] (11/12): không review được white-box vì `/home/sysadmin` là `drwxr-x---` (chỉ `sysadmin`). Muốn agent đọc source trên Node 3 thì phải cấp quyền đọc (nhóm riêng + `chmod g+rX`) hoặc review trên laptop. **Chưa cần** — black-box đã đủ cho bề mặt hiện tại.
+- [x] **SEC-1212-OPS-READ-ACCESS** (11/12, DONE): user `claude` (OpenClaw) có ACL **chỉ đọc** `/home/sysadmin/vietlens` trên Node 3: `/home/sysadmin` chỉ `x` (đi qua, không liệt kê), cây mã nguồn `r-X` + default ACL cho file mới do `git pull`/build sinh; bỏ qua `node_modules`/`.venv`/cache/file env. Áp bằng ansible-inet `6bcae9d` (`ops_source_read_dirs`, `roles/ops_user/tasks/source_read.yml`); CI run 48746406831 node3 changed=2 failed=0, chạy lại check-only 48747048440 bước Grant skip (idempotent). Review white-box giờ làm được từ Node 2 qua SSH `claude`.
 
 ---
 
