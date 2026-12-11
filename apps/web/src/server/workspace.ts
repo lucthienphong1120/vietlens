@@ -303,17 +303,21 @@ async function readParts(owner: string, name: string): Promise<Workspace> {
           FROM app.trades x WHERE x.owner_id=$1) AS trades,
        (SELECT COALESCE(jsonb_agg(jsonb_build_object(
           'id', x.id, 'title', x.title, 'symbol', COALESCE(x.symbol, ''), 'body', x.body,
-          'status', x.status, 'tags', x.tags, 'updatedAt', x.updated_at, 'invalid', x.invalid,
+          'status', x.status, 'tags', x.tags,
+          'updatedAt', to_char(x.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+          'invalid', x.invalid,
           'entry', x.entry, 'stop', x.stop, 'target', x.target, 'outcome', x.outcome,
           'result', x.result, 'lesson', x.lesson, 'events', x.events) ORDER BY x.ord), '[]'::jsonb)
           FROM app.journal_notes x WHERE x.owner_id=$1) AS journal,
        (SELECT COALESCE(jsonb_agg(jsonb_build_object(
           'id', x.id, 'name', x.name, 'criteria', x.criteria, 'notify', x.notify,
-          'createdAt', x.created_at) ORDER BY x.ord), '[]'::jsonb)
+          'createdAt', to_char(x.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))
+          ORDER BY x.ord), '[]'::jsonb)
           FROM app.saved_screens x WHERE x.owner_id=$1) AS screens,
        (SELECT COALESCE(jsonb_agg(jsonb_build_object(
           'id', x.id, 'name', x.name, 'symbols', x.symbols,
-          'createdAt', x.created_at) ORDER BY x.ord), '[]'::jsonb)
+          'createdAt', to_char(x.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))
+          ORDER BY x.ord), '[]'::jsonb)
           FROM app.saved_comparisons x WHERE x.owner_id=$1) AS comparisons`,
     [owner],
   )
