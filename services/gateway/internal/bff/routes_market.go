@@ -664,9 +664,17 @@ func boolInt(v bool) int {
 }
 
 func (h *Handler) marketUniverse(w http.ResponseWriter, r *http.Request) {
-	h.market(w, r, "universe", func(ctx context.Context, ms store.MarketStore, ent entitlement.Entitlements, b *blocks) (any, error) {
+	rows := r.URL.Query().Get("rows") != "0"
+	key := "universe"
+	if !rows {
+		key = "universe:sectors"
+	}
+	h.market(w, r, key, func(ctx context.Context, ms store.MarketStore, ent entitlement.Entitlements, b *blocks) (any, error) {
 		u := universeView{Sectors: b.sectors(ms, ent, displayLevel), Indices: b.indices(ms, ent), Vnindex: b.vnindex(ms)}
-		u.Rows = b.universe(ms, u.Sectors, "rows")
+		u.Rows = []rowView{}
+		if rows {
+			u.Rows = b.universe(ms, u.Sectors, "rows")
+		}
 		u.Regime, _ = b.regime(ms, ent)
 		u.FtdIndex = ftdIndex(u.Regime, u.Vnindex)
 		return u, nil

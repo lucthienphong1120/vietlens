@@ -178,7 +178,7 @@ Thiết kế ACL + Adapter cho Go đã có (`03` §1.1–1.4) và khung code ở
 
 Việc nhỏ, giảm nhiễu khi refactor:
 
-- [ ] Bỏ phần dữ liệu trong `lib/market.ts`, chỉ giữ format (hoặc gộp vào `lib/format.ts`); chuyển Tin tức, Nhật ký, TradeForm sang `MarketSource` (`11` §4.4).
+- [x] Bỏ `lib/market.ts` và test; Tin tức, Nhật ký, TradeForm đọc qua server fn/Gateway (`11` §4.4).
 - [ ] Thêm `newsArticle(slug)` vào `MarketSource`; sửa `bff.openapi.yaml` cho khớp interface.
 - [x] Xoá `src/data/charts/*.json`, `index-chart.json` (không còn dùng, ~400k dòng) và phần tương ứng trong `scripts/fixture-methodology-v02.py`.
 - [x] Bỏ dependency không dùng (`openai`, `drizzle-orm`) hoặc ghi rõ lý do giữ.

@@ -25,7 +25,7 @@ Ký hiệu: ✅ đã thiết kế và đã port · ⬜ chưa có thiết kế. C
 | Chiến lược chỉ số | `/dashboard/chien-luoc` | F-12 | ✅ (Prompt B) | ✅ | S | — |
 | Sóng ngành (RRG có đuôi) | `/dashboard/song-nganh` | F-20, F-21 | ✅ | ✅ | S | Chọn cấp ICB khi có dữ liệu cấp 2–3 |
 | Vĩ mô | `/dashboard/vi-mo` | F-61 | ✅ (Prompt B) | ✅ | **F** | — |
-| Tin tức (danh sách + chi tiết) | `/dashboard/tin-tuc`, `/$slug` | F-60 | Giữ bố cục cũ, áp style mới | ✅ | legacy `lib/market.ts` | — |
+| Tin tức (danh sách + chi tiết) | `/dashboard/tin-tuc`, `/$slug` | F-60 | Giữ bố cục cũ, áp style mới | ✅ | G | — |
 | Bàn phân tích | `/dashboard/ban-phan-tich` | F-30, F-31 | ✅ | ✅ | S | Preset trọng số (F-31) |
 | Radar mua sớm (+ scatter) | `/dashboard/radar` | F-40 | ✅ (Prompt A) | ✅ | S | — |
 | Bộ lọc | `/dashboard/bo-loc` | F-41 | ✅ (Prompt A) | ✅ | S + W | — |
@@ -130,7 +130,7 @@ Quy tắc: Free trong phiên luôn hiển thị `delayed15` dù nguồn đang re
 
 - **Khả năng tiếp cận:** WCAG 2.1 AA cả hai theme; link "Bỏ qua tới nội dung"; `role="meter"` cho thanh tỷ trọng/điểm; mọi biểu đồ có bản tóm tắt dạng text (`aria-label` hoặc bảng ẩn); focus nhìn thấy được; không truyền nghĩa chỉ bằng màu (tăng/giảm có dấu `+`/`−`).
 - **Chuyển động:** tắt animation khi `prefers-reduced-motion`. Flash giá chỉ khi giá thực sự đổi.
-- **Số liệu:** `tabular-nums`, căn phải, dấu trừ là `−` (U+2212), định dạng số kiểu Việt Nam (`1.284,36`) theo hàm format trong `lib/market.ts`.
+- **Số liệu:** `tabular-nums`, căn phải, dấu trừ là `−` (U+2212), định dạng số kiểu Việt Nam (`1.284,36`) theo hàm format trong `lib/format.ts`.
 - **Bo góc = 0** ở mọi thành phần; không bóng đổ nặng, không emoji.
 - **Disclaimer** "Không phải khuyến nghị đầu tư." ở footer mọi màn dashboard và cạnh mọi kế hoạch giao dịch. Câu chữ cuối cùng chờ luật sư duyệt (`01-product-spec.md` §8).
 - **Kiểm thử:** mỗi màn port xong phải có Playwright cho: Free (khóa), Pro (mở), `down` (banner), khối lỗi (`ErrorState`), mobile 375px, light theme. Cập nhật `scripts/verify.mjs` khi thêm route.

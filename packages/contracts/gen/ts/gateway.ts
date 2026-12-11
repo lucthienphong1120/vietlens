@@ -2555,7 +2555,10 @@ export interface operations {
     };
     universe: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description 0 omits the universe rows (sectors/regime-only pages) */
+                rows?: 0 | 1;
+            };
             header?: never;
             path?: never;
             cookie?: never;

@@ -1,0 +1,47 @@
+# Model thresholds for services/py/analytics (docs/10-analytics-methodology.md).
+# Analytics constants are checked against this file; change both together.
+base:
+  min_len: 15
+  max_len: 65
+  max_depth: 0.35
+  prior_advance_min: null
+bo:
+  fail_pct: 0.02
+  fail_window: 10
+  window: 10
+  vol_min: 1.4
+dd:
+  min_drop: 0.002
+  window: 25
+  expire: 0.05
+ftd:
+  min_gain: 0.012
+  min_day: 4
+liq:
+  min_value: 5000000000
+  min_price: 5000
+sl:
+  min_pct: 0.03
+  max_pct:
+    base_early: 0.10
+    default: 0.08
+verdict:
+  early_min:
+    confirmed: 70
+    pressure: 72
+    correction: 75
+    downtrend: null
+  hysteresis: 3
+weights:
+  default:
+    tech: 0.25
+    fund: 0.15
+    flow: 0.20
+    macro: 0.15
+    news: 0.10
+    risk: 0.15
+flow:
+  window_short: 5
+  window_long: 20
+rrg:
+  hysteresis: 0.5

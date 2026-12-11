@@ -361,8 +361,13 @@ export async function loadNewsArticle(
 export async function loadMarketContextFrom(
   ctx: GatewayCtx,
   client: Client = gatewayClient(),
+  rows = true,
 ): Promise<MarketContext> {
-  const res = await call<S['Universe']>(client, '/internal/v1/universe', ctx)
+  const res = await call<S['Universe']>(
+    client,
+    `/internal/v1/universe${rows ? '' : '?rows=0'}`,
+    ctx,
+  )
   if (!res)
     return {
       rows: [],

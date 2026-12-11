@@ -222,6 +222,17 @@ for (const fx of fixtures) {
   })
 }
 
+// 5. model params ------------------------------------------------------------
+const modelParams = join(pkgDir, 'model-params.yaml')
+if (!existsSync(modelParams)) {
+  fail('model-params.yaml: missing')
+} else {
+  const text = readFileSync(modelParams, 'utf8')
+  for (const key of ['base', 'bo', 'dd', 'ftd', 'liq', 'sl', 'verdict', 'weights', 'flow', 'rrg']) {
+    if (!new RegExp(`^${key}:`, 'm').test(text)) fail(`model-params.yaml: missing "${key}:"`)
+  }
+}
+
 // Report ---------------------------------------------------------------------
 if (errors.length) {
   console.error(`contracts check FAILED (${errors.length} problem${errors.length > 1 ? 's' : ''}):`)

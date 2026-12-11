@@ -11,14 +11,14 @@
 | Framework | TanStack Start + React 19 + Tailwind v4 + Zod 4, pnpm, Vite 8, TS 7 | Giữ nguyên |
 | Route | 17 route | 24 route (19 trong `/dashboard`): thêm Vĩ mô, Bộ lọc, Bảng giá, Cảnh báo, Hỏi AI, Agents, So sánh mã, Design System (dev) |
 | UI kit | `components/ui.tsx`, `AppShell.tsx`, theme lime/ink | ✅ Đủ primitives của prototype (`Locked`, `Freshness`, `Skeleton`, `EmptyState`, `ErrorState`, `Dialog`, `Tabs`…); shell tách thành `components/shell/*`; theme sáng/tối |
-| Dữ liệu thị trường | `src/data/*.json` import tĩnh ở 13 file | ⚠ `MarketSource` + `snapshotSource` đã có; còn `lib/market.ts` (chỉ test dùng) và `lib/market/fundamentals.ts` đọc thẳng `data/company.json` (`11` §4.4) |
+| Dữ liệu thị trường | `src/data/*.json` import tĩnh ở 13 file | ⚠ `MarketSource` + `snapshotSource` đã có; `lib/market.ts` đã xoá, còn `lib/market/fundamentals.ts` đọc thẳng `data/company.json` (`11` §4.4) |
 | Biểu đồ | Hình học SVG vẽ sẵn, 20 mã | ✅ `CandleChart`/`ChartPage` đọc OHLCV từ Gateway (`getBars`). `data/charts/*.json` đã xoá ngày 07/11/2026 |
 | Radar | Dùng chung AnalysisPage | ✅ Mode radar riêng + `RadarScatter`, Free top 10 |
 | Sóng ngành | Nút tuyệt đối trong hộp | ✅ `RRGChart` có đuôi 0/4/12 tuần theo gói |
 | Chiến lược | Form phân bổ vốn | ✅ Thang regime, phân bổ theo ngành, quy mô vị thế cố định rủi ro |
 | Auth | Server functions + `node:sqlite`, bcrypt, `hm_session` | Đã chuyển sang Postgres (`app.users`/`app.sessions`, `0002`); thêm đăng xuất thiết bị khác, xuất dữ liệu, xoá tài khoản |
 | Workspace | 1 JSON blob/user + `revision` | Blob mở rộng: `screens`, `alerts`, `notify`, `agents`, `agentRuns`, `comparisons` (`11` §7.2) |
-| Gói | Ghi cứng "gói Free", Pricing USD | ⚠ Tier server-side (`tier.server.ts`, hiện `max`); landing không còn pricing. Chưa có subscription/billing |
+| Gói | Ghi cứng "gói Free", Pricing USD | Tier server-side (`tier.server.ts`): đọc `app.subscriptions`, mặc định `HM_DEFAULT_TIER=max`; landing không còn pricing. Chưa có billing |
 | Test | Vitest 15 + Playwright 9 + `verify.mjs` 69 URL | Vitest 48 · Playwright 23 · `verify.mjs` 76 URL |
 | Git | 1 commit, nhiều file chưa track | ✅ Monorepo đã commit |
 
@@ -62,7 +62,7 @@ mv horsemoon/.git ./.git && git mv <các file> apps/web/   # hoặc dùng script
 
 ### R2 · Tách nguồn dữ liệu: `MarketSource` (thay đổi quan trọng nhất) · 🟡 một phần
 
-> Đã có interface + `snapshotSource` và `api.ts` (server fn); phần lớn trang đọc qua loader. Chưa xong: `lib/market.ts` (chỉ test dùng) và `lib/market/fundamentals.ts` đọc thẳng `data/company.json` (`11` §4.4–4.5). Interface thực tế khác bản phác dưới đây: có thêm `quotes`, `symbolSearch`; chưa có `regime` (nằm trong `overview`), `newsArticle`, `macro`. Xem `11` §4.1.
+> Đã có interface + `snapshotSource` và `api.ts` (server fn); phần lớn trang đọc qua loader. Chưa xong: `lib/market/fundamentals.ts` đọc thẳng `data/company.json` (`11` §4.4–4.5). Interface thực tế khác bản phác dưới đây: có thêm `quotes`, `symbolSearch`; chưa có `regime` (nằm trong `overview`), `newsArticle`, `macro`. Xem `11` §4.1.
 
 Hiện tại các component gọi `stocks`, `sectors`, `news` một cách **đồng bộ**. Chuyển sang:
 
@@ -104,7 +104,7 @@ Mỗi trang chuyển sang **route loader + TanStack Query** (đã chốt, cách 
 | `features/news/NewsPage.tsx`, `routes/dashboard.tin-tuc.$slug.tsx` | `newsQuery`, `newsArticleQuery` |
 | `features/workspace/*` (Watchlist, Journal, TradeForm, Portfolio) | `quotesQuery(symbols)` để lấy giá; danh sách mã cho ô tìm kiếm dùng `symbolSearch` |
 | `components/AppShell.tsx` (tìm mã) | `symbolSearch(q)` có debounce |
-| `lib/market.ts` | Chỉ giữ hàm format (`price`, `percent`, `money`, `tone`, `normalize`) |
+| ~~`lib/market.ts`~~ | Đã xoá cùng test; format dùng `lib/format.ts` |
 
 **Thứ tự an toàn:** tạo `MarketSource` + `snapshotSource` → chuyển từng trang (Playwright phải xanh sau mỗi trang) → bật `gatewaySource` qua biến môi trường.
 
@@ -156,7 +156,7 @@ Thiết kế chuẩn của các trang nằm ở `prototype/HorseMoon.jsx`. Trạ
 | Sprint | Việc | Kết quả kiểm chứng | Trạng thái (11/12) |
 |---|---|---|---|
 | S1 (tuần 1–2) | R1 monorepo + commit; R3 contracts từ snapshot; R2 `MarketSource` + `snapshotSource`; chuyển `co-phieu/$symbol` và Tổng quan sang loader | `pnpm test`, `test:e2e`, `verify` vẫn xanh; UI không đổi | ✅ |
-| S2 (tuần 3–4) | Chuyển nốt các trang còn lại; `Locked`/`Freshness`/`Skeleton`; `CandleChart` đọc OHLCV từ snapshot | Không còn file nào import `src/data/*.json` ngoài `snapshotSource` | 🟡 UI xong (cả các màn mới của Prompt A–C); còn `lib/market.ts` và `lib/market/fundamentals.ts` (`11` §4.4) |
+| S2 (tuần 3–4) | Chuyển nốt các trang còn lại; `Locked`/`Freshness`/`Skeleton`; `CandleChart` đọc OHLCV từ snapshot | Không còn file nào import `src/data/*.json` ngoài `snapshotSource` | 🟡 UI xong (cả các màn mới của Prompt A–C); còn `lib/market/fundamentals.ts` (`11` §4.4) |
 | S3 (tuần 5–6) | **Lát cắt dọc đầu tiên** (`12` §4) → `docker-compose` (Postgres+Timescale, Redis); Python ingest EOD + analytics v1; Go gateway `/internal/v1/stock`, `/desk`, `/overview` | `HM_MARKET_SOURCE=gateway` → trang cổ phiếu chạy bằng dữ liệu thật | ✅ ADR 0001–0003; vertical slice và các route đã có |
 | S4 (tuần 7–8) | R4 Postgres cho tài khoản (+ tách bảng theo `12` Q3); Sóng ngành RRG thật; Regime + Chiến lược; thay `MarketContext` (`12` Q4) | Toàn bộ dashboard chạy bằng dữ liệu thật EOD | ✅ Users/sessions ở `0002`, bảng alert/notify ở `0004` |
 | S5+ | Realtime + WS, cảnh báo, Trợ lý AI/Agents thật, billing, SEO pages… theo Phase 2–5 trong `05-roadmap.md` | | 🟡 Realtime, WS, cảnh báo và Hỏi AI/Agents đã có; billing/SEO/public API chưa |

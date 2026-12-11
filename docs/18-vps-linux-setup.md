@@ -176,6 +176,7 @@ Các giá trị bắt buộc:
 - `DEMO_EMAIL`, `DEMO_PASSWORD`: tài khoản demo tạo một lần
 - `HM_ADMIN_EMAILS`: email đã xác minh được làm admin (cách nhau bằng dấu phẩy); để trống nếu chưa cần
 - `HM_MARKET_SOURCE`: `snapshot` cho lần chạy đầu; đổi sang `gateway` sau khi dựng Go gateway và đặt `HM_GATEWAY_URL`
+- `HM_DEFAULT_TIER`: `free`, `pro` hoặc `max` cho khách và user chưa có subscription (mặc định `max`)
 
 Chạy migration (idempotent, ghi nhớ từng file trong `public.hm_migrations`):
 

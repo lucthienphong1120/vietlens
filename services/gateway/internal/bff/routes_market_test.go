@@ -585,6 +585,14 @@ func TestUniverseCompactRowsCachedPerTier(t *testing.T) {
 	if n := f.universeCalls.Load(); n != 2 {
 		t.Errorf("universe cached per tier: want 2 loads (pro, free), got %d", n)
 	}
+	before := f.universeCalls.Load()
+	code, body = raw(t, h, s, entitlement.Pro, "/internal/v1/universe?rows=0")
+	if code != 200 {
+		t.Fatalf("universe rows=0: %d %s", code, body)
+	}
+	if n := f.universeCalls.Load(); n != before {
+		t.Errorf("rows=0 must not load the universe: calls %d -> %d", before, n)
+	}
 	_, freeBody := raw(t, h, s, entitlement.Free, "/internal/v1/universe")
 	if string(decode[envelope[wireUniverse]](t, freeBody).Data.Regime.Exposure) != lockedPro {
 		t.Errorf("free universe regime exposure locked")

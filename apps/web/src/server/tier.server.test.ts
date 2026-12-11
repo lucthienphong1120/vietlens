@@ -18,8 +18,10 @@ vi.mock('@tanstack/react-start/server', () => ({
 vi.mock('./session.server', () => ({ sessionUser: async () => state.user }))
 const getToken = vi.hoisted(() => vi.fn())
 vi.mock('./auth.server', () => ({ getAuth: () => ({ api: { getToken } }) }))
+const query = vi.hoisted(() => vi.fn())
+vi.mock('./pg.server', () => ({ getPool: () => ({ query }) }))
 
-import { currentTier, mintGatewayToken } from './tier.server'
+import { currentTier, mintGatewayToken, sessionTier } from './tier.server'
 
 const golden = JSON.parse(
   readFileSync(
@@ -33,7 +35,11 @@ beforeEach(() => {
   state.token = 'jwt.user.token'
   getToken.mockReset()
   getToken.mockImplementation(async () => ({ token: state.token }))
+  query.mockReset()
+  query.mockResolvedValue({ rows: [] })
   vi.stubEnv('HM_INTERNAL_SECRET', golden.secret)
+  vi.stubEnv('WEB_DATABASE_URL', '')
+  vi.stubEnv('HM_DEFAULT_TIER', '')
 })
 afterEach(() => vi.unstubAllEnvs())
 
@@ -60,6 +66,28 @@ describe('tier.server', () => {
     expect(await currentTier()).toMatchObject({ tier: 'max', user: 'u_7', admin: false })
     state.user = null
     expect(await currentTier()).toMatchObject({ tier: 'max', user: '', admin: false })
+  })
+
+  it('uses HM_DEFAULT_TIER when there is no active subscription', async () => {
+    vi.stubEnv('HM_DEFAULT_TIER', 'free')
+    expect(await currentTier()).toMatchObject({ tier: 'free', user: '' })
+    expect(await sessionTier()).toBe('free')
+  })
+
+  it('reads the active subscription for a signed-in user', async () => {
+    vi.stubEnv('WEB_DATABASE_URL', 'postgres://test')
+    vi.stubEnv('HM_DEFAULT_TIER', 'free')
+    state.user = { id: 'u_9' }
+    query.mockResolvedValue({ rows: [{ plan_code: 'pro' }] })
+    expect(await currentTier()).toMatchObject({ tier: 'pro', user: 'u_9' })
+    expect(query).toHaveBeenCalledWith(expect.stringContaining('app.subscriptions'), ['u_9'])
+  })
+
+  it('maps a team subscription to max', async () => {
+    vi.stubEnv('WEB_DATABASE_URL', 'postgres://test')
+    state.user = { id: 'u_team' }
+    query.mockResolvedValue({ rows: [{ plan_code: 'team' }] })
+    expect(await currentTier()).toMatchObject({ tier: 'max', user: 'u_team' })
   })
 
   it('currentTier carries the Better Auth JWT for a signed-in user and none for a guest', async () => {

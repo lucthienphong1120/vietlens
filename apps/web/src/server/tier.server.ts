@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto'
 import { getRequestHeaders } from '@tanstack/react-start/server'
 import { getAuth } from './auth.server'
 import { isAdmin } from './admins'
+import { getPool } from './pg.server'
 import { sessionUser } from './session.server'
 import type { Tier } from '../lib/domain'
 
@@ -42,6 +43,7 @@ export async function currentTier(): Promise<{
   const u = await sessionUser()
   const user = String(u?.id ?? '')
   const admin = !!u && isAdmin({ email: u.email, emailVerified: u.emailVerified, role: u.role })
+  const tier = await tierFor(user)
   let userJwt: string | undefined
   if (user) {
     try {
@@ -51,13 +53,43 @@ export async function currentTier(): Promise<{
       throw new Error('could not issue the gateway user token')
     }
   }
-  return { tier: TIER, user, admin, ...(userJwt && { userJwt }) }
+  return { tier, user, admin, ...(userJwt && { userJwt }) }
 }
 
-// VietLens is free and open source: every session, guest included, is Max.
-const TIER: Tier = 'max'
+const TIERS: readonly Tier[] = ['free', 'pro', 'max']
+
+/** Self-host default; VietLens ships `max` so the open-source install keeps every feature. */
+function defaultTier(): Tier {
+  const raw = (process.env.HM_DEFAULT_TIER ?? 'max').trim().toLowerCase()
+  return (TIERS as readonly string[]).includes(raw) ? (raw as Tier) : 'max'
+}
+
+/** The paid plan on record, or null when billing has not written one. */
+async function planTier(user: string): Promise<Tier | null> {
+  if (!user || !process.env.WEB_DATABASE_URL) return null
+  try {
+    const { rows } = await getPool().query<{ plan_code: string }>(
+      `SELECT plan_code FROM app.subscriptions
+        WHERE owner_id = $1 AND status = 'active'
+          AND (period_end IS NULL OR period_end > now())
+        ORDER BY period_end DESC NULLS FIRST
+        LIMIT 1`,
+      [user],
+    )
+    const plan = rows[0]?.plan_code
+    if (plan === 'free' || plan === 'pro' || plan === 'max') return plan
+    return plan === 'team' ? 'max' : null
+  } catch (e) {
+    console.error('could not resolve subscription tier', e)
+    return null
+  }
+}
+
+function tierFor(user: string): Promise<Tier> {
+  return planTier(user).then((tier) => tier ?? defaultTier())
+}
 
 /** The session's tier for the UI (no Gateway token minted). Same as currentTier(). */
 export async function sessionTier(): Promise<Tier> {
-  return TIER
+  return tierFor(String((await sessionUser())?.id ?? ''))
 }

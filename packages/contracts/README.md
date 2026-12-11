@@ -7,6 +7,7 @@ This package holds the contracts shared by web (TS), gateway (Go) and Python (do
 | `canonical/*.schema.json` | JSON Schema 2020-12: `labels` (enum keys + Vietnamese labels), `meta`, `locked`, `symbol`, `quote`, `ohlcv-bar`, `bars-columnar`, `stock-row`, `stock-view`, `sector-wave`, `news-item`, `market-regime` |
 | `bff.openapi.yaml` | OpenAPI 3.1 for the gateway's internal `/internal/v1/*` routes, matching the web `MarketSource` |
 | `entitlements.yaml` | Plans (VND prices) and per-tier entitlements from docs/01-product-spec.md §4 |
+| `model-params.yaml` | Thresholds for `services/py/analytics` from docs/10-analytics-methodology.md |
 | `scripts/gen-ts.mjs` | Generates `gen/ts/gateway.ts` (openapi-typescript); `--check` fails when it is stale |
 | `gen/ts/gateway.ts` | Generated TS types, imported as `@horsemoon/contracts/gateway` |
 | `fixtures/gateway/*.json` | Gateway `{data, meta}` responses, validated by `check.mjs` and used by web and Go tests |

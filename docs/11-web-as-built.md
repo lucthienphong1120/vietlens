@@ -9,7 +9,7 @@
 - **UI dashboard đã port xong toàn bộ từ `prototype/HorseMoon.jsx`**: 19 màn dashboard, landing mới (hero canvas + chuyện phương pháp cuộn-ghim), 3 trang auth, Design System nội bộ, theme sáng/tối.
 - **Dữ liệu thị trường mặc định đọc Go Gateway** qua loader server (`lib/market/pages.server.ts`, `market.server.ts`); snapshot `src/data/*.json` chỉ còn cho test/offline (`HM_MARKET_SOURCE=snapshot`).
 - **Tài khoản và workspace chạy thật** trên Postgres (schema `app`, driver `pg`), tài khoản do Better Auth xử lý qua `/api/auth/*`, workspace qua TanStack server functions. Workspace là **một JSON blob cho mỗi user**, có `revision` để khóa lạc quan. Blob này giờ chứa cả cảnh báo, agent, bộ lọc và so sánh.
-- **Gói (tier) do server quyết định** (`server/tier.server.ts`, hiện hardcode `max` cho mọi session). Chưa có subscription, billing hay entitlement theo gói đã thanh toán.
+- **Gói (tier) do server quyết định** (`server/tier.server.ts`): đọc `app.subscriptions`, mặc định `HM_DEFAULT_TIER=max`. Chưa có billing hay paywall theo gói đã thanh toán.
 - **Hỏi AI / Agents / So sánh mã không gọi LLM.** `features/ai/engine.ts` dựng câu trả lời theo kịch bản từ dữ liệu đã tính.
 - Backend (`services/gateway`, `services/py`) đã chạy; web gọi Gateway qua server function và đọc Postgres cho tài khoản/workspace.
 
@@ -149,7 +149,7 @@ export const market: MarketSource = snapshotSource
 
 ### 4.3 `MarketContext` (`lib/market/context.ts`)
 
-`loadMarketContext()` (chữ ký giữ nguyên) = server fn `getMarketContext()` → Gateway `/internal/v1/universe` → `{ rows, sectors, indices, regime, vnindex, meta }` (D5, `13` §1). Dùng cho 10 trang làm việc trên toàn bộ vũ trụ mã (Chiến lược, Vĩ mô, Bộ lọc, Bảng giá, Cảnh báo, Hỏi AI, Agents, So sánh, Danh mục, Nhật ký).
+`loadMarketContext()` = server fn `getMarketContext()` → Gateway `/internal/v1/universe` → `{ rows, sectors, indices, regime, vnindex, meta }` (D5, `13` §1). Hiện dùng cho 2 route: Chiến lược (cần `rows`) và Vĩ mô (`loadMarketContext({ rows: false })`, Gateway bỏ `rows` qua `?rows=0`). Các trang khác dùng loader riêng.
 - `rows`: hàng gọn (= `StockRow`) của mã đang niêm yết có nến và có dòng `scores_daily` đã chấm (verdict + stage); khoảng 335 mã trên DB chung ngày 08/11, payload ~140 KB. Mã chưa chấm điểm không có trong `rows`.
 - `sectors`: ngành cấp 2 (`symbols.sector_code`), đuôi RRG cắt theo gói. Tổng quan và universe dùng cấp 2 cho mọi gói (taxonomy hiển thị); trần cấp ICB theo gói chỉ áp ở Sóng ngành.
 - Khoá theo gói: Free nhận `regime.exposure = 0` kèm `regime.exposureLock`; dòng tiền ngành bị khoá thì bằng 0 kèm `sector.flowLock` ('pro' = không có dòng tiền, 'max' = không có khối ngoại). Trang tiêu thụ phải kiểm tra các dấu này và `meta.missing` (ví dụ `regime`) trước khi in số.
@@ -159,7 +159,7 @@ export const market: MarketSource = snapshotSource
 
 | File | Đọc gì | Việc cần làm |
 |---|---|---|
-| `lib/market.ts` (legacy) | `stocks.json`, `news.json`, `sectors.json` | Chỉ giữ hàm format, bỏ export dữ liệu |
+| ~~`lib/market.ts` (legacy)~~ | ~~`stocks.json`, `news.json`, `sectors.json`~~ | Đã xoá cùng test; Tin tức đọc qua `pages.server.ts` |
 | ~~`features/board/board.ts`~~ | ~~sổ lệnh giả~~ → xong (WS C): board từ Gateway + hub | — |
 | ~~`lib/hm-state.tsx`~~ | ~~giả lập giá live~~ → xong (WS C): `live`, freshness, phiên, ngày đóng cửa từ hub (`lib/live`) | — |
 | ~~`components/shell/CommandPalette.tsx`~~ | ~~`market.symbolSearch` từ client~~ | Xong 08/11/2026 (WS-E): server fn `searchSymbols` |
@@ -174,7 +174,7 @@ Loader của TanStack Router chạy **ở server khi SSR và ở client khi đi�
 
 | Khái niệm | Hiện trạng | Đích |
 |---|---|---|
-| Tier | Server quyết định (`sessionTier()`/`currentTier()` trong `server/tier.server.ts`): hiện trả `max` cho mọi session, kể cả khách. Root loader trả tier cùng workspace; `HmProvider` dùng nó cho hạn mức/khoá ở UI | Server đọc từ subscription → ký vào token nội bộ → Gateway shape |
+| Tier | Server quyết định (`sessionTier()`/`currentTier()` trong `server/tier.server.ts`): đọc `app.subscriptions`; không có subscription thì dùng `HM_DEFAULT_TIER` (mặc định `max`). Root loader trả tier cùng workspace; `HmProvider` dùng nó cho hạn mức/khoá ở UI | Server đọc từ subscription → ký vào token nội bộ → Gateway shape |
 | Hạn mức | Server: `limits.server.ts` + shaping ở `services/gateway/internal/entitlement`; UI dùng `LIMITS`/`TIERS` để khoá và hiển thị | Đọc từ `packages/contracts/entitlements.yaml` (một nguồn) |
 | Chặn số liệu bị khóa | Trang cổ phiếu: server shape theo tier của session (`useTierPage` đã bỏ). Các trang khác khóa bằng `<Locked>` ở UI | Server không gửi số thật (`03` §5.3) |
 | Đếm lượt | 5 mã/ngày: `app.usage_counters` metric `desk_views`; AI: metric `ai.questions` (`usage.server.ts`, `ai.server.ts`), theo ngày giờ VN. Khách dùng cookie `hm_anon` (xoá cookie thì lượt reset) | Cookie ký HMAC + đếm theo IP |
@@ -187,7 +187,7 @@ Loader của TanStack Router chạy **ở server khi SSR và ở client khi đi�
 
 | File | Nội dung | Ai dùng |
 |---|---|---|
-| `stocks.json` | 39 mã: giá, stage, verdict, 6 điểm, lead, kế hoạch, analysts, details | `snapshot.ts`, `lib/market.ts` (legacy), contracts check |
+| `stocks.json` | 39 mã: giá, stage, verdict, 6 điểm, lead, kế hoạch, analysts, details | `snapshot.ts`, contracts check |
 | `sectors.json` | 10 ngành: RS, momentum, pha, điểm, dòng tiền | như trên |
 | `news.json` | 16 tin có slug, sắc thái, mã liên quan | như trên |
 | `market.json` | `asOf`, chỉ số, regime (85%, ngưỡng phân phối 4), độ rộng, brief | `snapshot.ts` |
@@ -212,7 +212,7 @@ Snapshot đã khớp phương pháp v0.2 (`10` §12): không còn plan cho stage
 
 - `HM_ADMIN_EMAILS` (phân tách dấu phẩy, không phân biệt hoa thường) quyết định admin. Cột `role` được đồng bộ ở mỗi lần tạo phiên (email đã xác minh và có trong danh sách thì `admin`, ngược lại `user`); `isAdmin` còn kiểm lại danh sách trực tiếp nên gỡ email là mất quyền ngay, còn thêm email phải đăng nhập lại.
 - Plugin `admin()` chỉ lộ 5 endpoint qua `hooks.before`: `list-users`, `list-user-sessions`, `ban-user`, `unban-user`, `remove-user`. Mọi `/admin/*` khác trả 403, nên vai trò chỉ đổi qua env. Ban/xoá người có email trong danh sách trả 403 `PROTECTED_ADMIN`; người không phải admin (kể cả khách) trả 403 `NOT_ADMIN`.
-- Tier hiện là `max` cho mọi session (`currentTier()`), nên admin không có nguồn gói riêng.
+- Tier đọc từ `app.subscriptions`/`HM_DEFAULT_TIER`; admin không có nguồn gói riêng.
 - Trang `/dashboard/admin`: `getAdminUsers` (server fn GET) trả `null` cho người không phải admin và loader chuyển về `/dashboard`; tìm theo email, 20 mỗi trang, mới nhất trước. Ban, unban, xoá, xem phiên gọi `authClient.admin.*`.
 - `BETTER_AUTH_API_KEY` (tuỳ chọn) nạp `dash()` của `@better-auth/infra`; không có schema mới. Server chặn `/dash/execute-adapter` và `/dash/impersonate-user` (403 `DISABLED`). Sự kiện gửi ra `dash.better-auth.com` gồm id, email, tên và IP: xem `apps/web/README.md`.
 
@@ -264,12 +264,12 @@ Blob Zod `app.workspaces.data`, lưu nguyên khối, chỉ còn dữ liệu ch�
 ## 10. Nợ kỹ thuật cần biết trước khi thiết kế backend
 
 1. ~~Loader isomorphic + snapshot trong bundle client~~ — các trang chính đã đi server fn/Gateway (§4.5).
-2. Đường legacy `lib/market.ts` và validate mã bằng snapshot (§4.4).
-3. `MarketContext` gửi toàn bộ vũ trụ mã cho 10 trang (§4.3).
+2. ~~Đường legacy `lib/market.ts`~~ — đã xoá; còn validate mã bằng snapshot cho đường offline (§4.4).
+3. `MarketContext` vẫn gửi toàn bộ vũ trụ mã cho Chiến lược; Vĩ mô đã dùng `rows=0` (§4.3).
 4. Hạn mức đã gom ở `limits.server.ts` + `entitlements.yaml`; Bộ lọc còn lệch spec F-41 (entitlements 0/3/30 so với spec 1/10/50).
-5. Tier hardcode `max` ở server; trang cổ phiếu tải 2 lần cho gói trả phí (§5).
+5. Tier đọc `app.subscriptions`/`HM_DEFAULT_TIER`; trang cổ phiếu tải 2 lần cho gói trả phí (§5).
 6. Workspace blob chứa dữ liệu mà backend cần truy vấn (§7.2).
 7. `MarketSource` vẫn thiếu `regime`, `newsArticle`, `macro`; OpenAPI đã có các route này và các trang chính dùng `pages.server.ts`.
-8. `packages/contracts/model-params.yaml` được `10` tham chiếu nhưng chưa tồn tại.
+8. `packages/contracts/model-params.yaml` đã có; analytics chưa đọc runtime mà vẫn giữ hằng số tương ứng.
 9. ~~`charts/*.json`, `index-chart.json` không còn dùng; `drizzle-orm`, `openai` khai báo nhưng không import.~~ Đã xoá/gỡ ngày 07/11/2026.
 10. ~~`verify.mjs` thiếu 3 route AI~~ (đã thêm ngày 07/11/2026); `apps/web/README.md` còn mô tả các scene 3D cũ (đã sửa cùng đợt cập nhật docs này).

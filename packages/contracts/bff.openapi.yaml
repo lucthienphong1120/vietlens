@@ -379,6 +379,8 @@ paths:
     get:
       operationId: universe
       summary: Compact rows of every scored listed symbol + level-2 sectors, indices, regime, VNINDEX (MarketContext; cached per tier)
+      parameters:
+        - { name: rows, in: query, schema: { type: integer, enum: [0, 1] }, description: '0 omits the universe rows (sectors/regime-only pages)' }
       responses:
         '200':
           description: OK

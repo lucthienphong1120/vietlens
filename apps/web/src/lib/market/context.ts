@@ -29,6 +29,6 @@ export const isFlowLocked = (sector: SectorWave, flow: 'foreign' | 'prop' = 'for
 export const isRegimeMissing = (ctx: Pick<MarketContext, 'meta'>): boolean =>
   ctx.meta.missing.includes('regime')
 
-export function loadMarketContext(): Promise<MarketContext> {
-  return getMarketContext()
+export function loadMarketContext(opts: { rows?: boolean } = {}): Promise<MarketContext> {
+  return getMarketContext({ data: { rows: opts.rows !== false } })
 }

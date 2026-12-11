@@ -14,10 +14,12 @@ export const getOverview = createServerFn({ method: 'GET' }).handler(async () =>
   return m.loadOverview(await t.currentTier())
 })
 
-export const getMarketContext = createServerFn({ method: 'GET' }).handler(async () => {
-  const [m, t] = await server()
-  return m.loadMarketContextFrom(await t.currentTier())
-})
+export const getMarketContext = createServerFn({ method: 'GET' })
+  .validator(z.object({ rows: z.boolean().optional() }))
+  .handler(async ({ data }) => {
+    const [m, t] = await server()
+    return m.loadMarketContextFrom(await t.currentTier(), undefined, data.rows !== false)
+  })
 
 export const getSectorWaves = createServerFn({ method: 'GET' })
   .validator(z.object({ level: z.number().int().min(1).max(3).optional() }))
