@@ -58,14 +58,14 @@ set -a; . "$ENV"; set +a
 # carve out the tailscale interface. Without this, Postgres, Mailpit and the
 # gateway listen on every interface (host networking).
 log "firewall: default deny, data ports only on tailscale0"
-if command -v ufw >/dev/null 2>&1; then
-  ufw allow 22/tcp >/dev/null 2>&1 || true
-  ufw default deny incoming >/dev/null
-  ufw --force enable >/dev/null
-  for p in 5432 8081 8025 1025; do ufw allow in on tailscale0 to any port "$p" proto tcp >/dev/null; done
-else
-  log "ufw not found: 5432/8081/8025/1025 are NOT firewalled"
+if ! command -v ufw >/dev/null 2>&1; then
+  log "ufw is required to protect the host-networked data services"
+  exit 1
 fi
+ufw allow 22/tcp >/dev/null 2>&1 || true
+ufw default deny incoming >/dev/null
+ufw --force enable >/dev/null
+for p in 5432 8081 8025 1025; do ufw allow in on tailscale0 to any port "$p" proto tcp >/dev/null; done
 
 log "postgres, redis, mailpit"
 "${COMPOSE[@]}" up -d --wait

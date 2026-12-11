@@ -60,8 +60,9 @@ type Hub struct {
 	full    map[string][]byte // latest payload per key ("q:HPG", "i:VNINDEX"), with book
 	lean    map[string][]byte // same without the book
 
-	listedMu sync.RWMutex
-	listed   map[string]bool // mkt.symbols; empty means "not loaded yet", so accept all
+	listedMu     sync.RWMutex
+	listed       map[string]bool
+	listedLoaded bool
 
 	badPayloads atomic.Int64
 }
@@ -78,15 +79,20 @@ func NewHub(v TokenVerifier, b Broker, log *slog.Logger) *Hub {
 
 // SetListedSymbols replaces the set of symbols a client may subscribe to.
 func (h *Hub) SetListedSymbols(m map[string]bool) {
+	listed := make(map[string]bool, len(m))
+	for s, ok := range m {
+		listed[s] = ok
+	}
 	h.listedMu.Lock()
-	h.listed = m
+	h.listed = listed
+	h.listedLoaded = true
 	h.listedMu.Unlock()
 }
 
 func (h *Hub) isListed(s string) bool {
 	h.listedMu.RLock()
 	defer h.listedMu.RUnlock()
-	return len(h.listed) == 0 || h.listed[s]
+	return h.listedLoaded && h.listed[s]
 }
 
 type hubClient struct {

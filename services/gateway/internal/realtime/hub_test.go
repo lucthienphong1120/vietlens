@@ -54,6 +54,11 @@ func startHub(t *testing.T) (*memBroker, *auth.Signer, string) {
 	}
 	b := newMemBroker()
 	h := NewHub(signer, b, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	listed := map[string]bool{"HPG": true, "JUNK1": true}
+	for i := 0; i < maxSubsPerClient+5; i++ {
+		listed[fmt.Sprintf("S%04d", i)] = true
+	}
+	h.SetListedSymbols(listed)
 	h.Flush = 20 * time.Millisecond
 	h.DemandEvery = 30 * time.Millisecond
 	ctx, cancel := context.WithCancel(context.Background())
@@ -299,5 +304,20 @@ func TestSubscribeRejectsUnlisted(t *testing.T) {
 	}
 	if !cl.syms["HPG"] || cl.syms["ZZZ"] {
 		t.Fatalf("syms = %v, want only HPG", cl.syms)
+	}
+}
+
+func TestSubscribeFailsClosedUntilListedSymbolsLoad(t *testing.T) {
+	signer, err := auth.NewSigner([]byte(testSecret))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := NewHub(signer, newMemBroker(), slog.New(slog.NewTextHandler(io.Discard, nil)))
+	cl := &hubClient{ent: entitlement.For(entitlement.Max), syms: map[string]bool{}, pending: map[string][]byte{}}
+	if !h.subscribe(cl, clientMsg{Op: "sub", Symbols: []string{"ZZZ"}}) {
+		t.Fatal("unexpected cap result")
+	}
+	if len(cl.syms) != 0 {
+		t.Fatalf("syms = %v before list load, want none", cl.syms)
 	}
 }

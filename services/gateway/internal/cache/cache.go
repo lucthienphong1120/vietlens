@@ -12,9 +12,12 @@ import (
 )
 
 type entry[V any] struct {
-	val    V
-	expiry time.Time
+	val      V
+	expiry   time.Time
+	lastUsed time.Time
 }
+
+const defaultMaxEntries = 1024
 
 // Cache is a string-keyed TTL cache, safe for concurrent use.
 type Cache[V any] struct {
@@ -41,12 +44,17 @@ func WithClock(now func() time.Time) Option { return func(o *options) { o.now = 
 // caller's cancellation so one impatient client cannot fail the others.
 func WithLoadTimeout(d time.Duration) Option { return func(o *options) { o.loadTimeout = d } }
 
-// WithMaxEntries bounds the number of live keys; 0 keeps the cache unbounded.
-// The entry closest to expiry is evicted when a new key arrives at the cap.
-func WithMaxEntries(n int) Option { return func(o *options) { o.maxEntries = n } }
+// WithMaxEntries sets a positive maximum; otherwise the default maximum applies.
+func WithMaxEntries(n int) Option {
+	return func(o *options) {
+		if n > 0 {
+			o.maxEntries = n
+		}
+	}
+}
 
 func New[V any](opts ...Option) *Cache[V] {
-	o := options{now: time.Now, loadTimeout: 5 * time.Second}
+	o := options{now: time.Now, loadTimeout: 5 * time.Second, maxEntries: defaultMaxEntries}
 	for _, fn := range opts {
 		fn(&o)
 	}
@@ -61,11 +69,14 @@ func (c *Cache[V]) Get(key string) (V, bool) {
 		var zero V
 		return zero, false
 	}
-	if !c.now().Before(e.expiry) {
+	now := c.now()
+	if !now.Before(e.expiry) {
 		delete(c.items, key)
 		var zero V
 		return zero, false
 	}
+	e.lastUsed = now
+	c.items[key] = e
 	return e.val, true
 }
 
@@ -73,24 +84,37 @@ func (c *Cache[V]) Set(key string, v V, ttl time.Duration) {
 	if ttl <= 0 {
 		return
 	}
+	now := c.now()
 	c.mu.Lock()
 	if c.maxEntries > 0 && len(c.items) >= c.maxEntries {
 		if _, exists := c.items[key]; !exists {
-			c.evictOne()
+			c.evictExpired(now)
+			if len(c.items) >= c.maxEntries {
+				c.evictOne()
+			}
 		}
 	}
-	c.items[key] = entry[V]{val: v, expiry: c.now().Add(ttl)}
+	c.items[key] = entry[V]{val: v, expiry: now.Add(ttl), lastUsed: now}
 	c.mu.Unlock()
 }
 
-// evictOne drops the entry closest to expiry. Caller holds c.mu.
+// evictExpired drops expired entries. Caller holds c.mu.
+func (c *Cache[V]) evictExpired(now time.Time) {
+	for k, e := range c.items {
+		if !now.Before(e.expiry) {
+			delete(c.items, k)
+		}
+	}
+}
+
+// evictOne drops the least recently used entry. Caller holds c.mu.
 func (c *Cache[V]) evictOne() {
 	var oldest string
-	var at time.Time
+	var used time.Time
 	first := true
 	for k, e := range c.items {
-		if first || e.expiry.Before(at) {
-			oldest, at, first = k, e.expiry, false
+		if first || e.lastUsed.Before(used) {
+			oldest, used, first = k, e.lastUsed, false
 		}
 	}
 	if !first {

@@ -3,6 +3,7 @@ package cache
 import (
 	"context"
 	"errors"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -44,6 +45,35 @@ func TestMaxEntriesEvicts(t *testing.T) {
 	}
 	if v, ok := c.Get("c"); !ok || v != 3 {
 		t.Fatalf("new key must stay: %d %v", v, ok)
+	}
+}
+
+func TestDefaultMaxEntries(t *testing.T) {
+	c := New[int]()
+	for i := 0; i < 1025; i++ {
+		c.Set(strconv.Itoa(i), i, time.Hour)
+	}
+	if got := c.Len(); got > 1024 {
+		t.Fatalf("len = %d, want at most 1024", got)
+	}
+}
+
+func TestMaxEntriesEvictsLeastRecentlyUsed(t *testing.T) {
+	now := time.Unix(0, 0)
+	c := New[int](WithClock(func() time.Time { return now }), WithMaxEntries(2))
+	c.Set("a", 1, time.Hour)
+	c.Set("b", 2, 2*time.Hour)
+	now = now.Add(time.Second)
+	if _, ok := c.Get("a"); !ok {
+		t.Fatal("a should be present")
+	}
+	now = now.Add(time.Second)
+	c.Set("c", 3, time.Hour)
+	if _, ok := c.Get("a"); !ok {
+		t.Fatal("recently used a must stay")
+	}
+	if _, ok := c.Get("b"); ok {
+		t.Fatal("least recently used b must be evicted")
 	}
 }
 
