@@ -25,7 +25,7 @@ type SMTPMailer struct {
 func NewSMTPMailer(rawURL, from string) (*SMTPMailer, error) {
 	u, err := url.Parse(rawURL)
 	if err != nil || u.Scheme != "smtp" || u.Hostname() == "" {
-		return nil, fmt.Errorf("alerter: SMTP_URL must look like smtp://[user:pass@]host:port, got %q", rawURL)
+		return nil, fmt.Errorf("alerter: SMTP_URL must look like smtp://[user:pass@]host:port")
 	}
 	port := u.Port()
 	if port == "" {

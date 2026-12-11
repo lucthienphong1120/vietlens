@@ -154,7 +154,17 @@ export function toNews(w: WireNews, now: Date = new Date()): NewsArticle {
     source: w.source,
     symbols: w.symbols,
     publishedAt: w.publishedAt,
-    url: w.url,
+    url: safeHttpUrl(w.url),
+  }
+}
+
+/** News links come from external feeds; only http(s) may become an href. */
+export function safeHttpUrl(raw: string): string {
+  try {
+    const u = new URL(raw)
+    return u.protocol === 'http:' || u.protocol === 'https:' ? raw : ''
+  } catch {
+    return ''
   }
 }
 

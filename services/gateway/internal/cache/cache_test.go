@@ -32,6 +32,21 @@ func TestTTLExpiry(t *testing.T) {
 	}
 }
 
+func TestMaxEntriesEvicts(t *testing.T) {
+	now := time.Unix(0, 0)
+	c := New[int](WithClock(func() time.Time { return now }), WithMaxEntries(2))
+	c.Set("a", 1, time.Minute)
+	c.Set("b", 2, time.Minute)
+	now = now.Add(time.Second)
+	c.Set("c", 3, time.Minute)
+	if c.Len() != 2 {
+		t.Fatalf("len = %d, want 2", c.Len())
+	}
+	if v, ok := c.Get("c"); !ok || v != 3 {
+		t.Fatalf("new key must stay: %d %v", v, ok)
+	}
+}
+
 func TestGetOrLoadDedupes(t *testing.T) {
 	c := New[int]()
 	var calls atomic.Int32

@@ -244,14 +244,16 @@ export function NewsDetailPage({ article: n }: { article: NewsArticle }) {
           {n.source} · {fmtDateTime(n.publishedAt)}
         </p>
         <p className="mt-7 text-lg leading-relaxed text-foreground">{n.summary}</p>
-        <a
-          href={n.url}
-          target="_blank"
-          rel="noopener noreferrer nofollow"
-          className="mt-6 inline-flex items-center gap-2 text-sm text-lime hover:underline"
-        >
-          {t('Đọc bài gốc tại')} {n.source} <ExternalLink size={13} aria-hidden />
-        </a>
+        {n.url && (
+          <a
+            href={n.url}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="mt-6 inline-flex items-center gap-2 text-sm text-lime hover:underline"
+          >
+            {t('Đọc bài gốc tại')} {n.source} <ExternalLink size={13} aria-hidden />
+          </a>
+        )}
         <div className="mt-8 flex flex-wrap gap-3">
           {n.symbols.map((symbol) => (
             <Link

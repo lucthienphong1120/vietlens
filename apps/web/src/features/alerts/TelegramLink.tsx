@@ -60,6 +60,7 @@ export function TelegramLink({ allowed }: { allowed: boolean }) {
     setError('')
     // Open the tab synchronously so popup blockers allow it, then point it at the deep link.
     const tab = window.open('', '_blank')
+    if (tab) tab.opener = null
     try {
       const { url } = await linkTelegram()
       if (tab) tab.location.href = url

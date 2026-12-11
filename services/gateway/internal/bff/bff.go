@@ -80,6 +80,25 @@ func (h *Handler) Routes(authn func(http.Handler) http.Handler) http.Handler {
 	return root
 }
 
+// StartJanitors drops expired entries in the background; a cache also evicts at
+// its max entry count, so neither TTL nor unique criteria can grow it forever.
+func (h *Handler) StartJanitors(ctx context.Context) {
+	interval := 5 * time.Minute
+	for _, run := range []func(context.Context, time.Duration){
+		h.marketCache.RunJanitor,
+		h.stocks.RunJanitor,
+		h.bars.RunJanitor,
+		h.analysis.universe.RunJanitor,
+		h.analysis.symbols.RunJanitor,
+		h.analysis.history.RunJanitor,
+		h.analysis.backtests.RunJanitor,
+		h.screeners.RunJanitor,
+		h.factors.RunJanitor,
+	} {
+		go run(ctx, interval)
+	}
+}
+
 func (h *Handler) stock(w http.ResponseWriter, r *http.Request) {
 	sym := strings.ToUpper(r.PathValue("symbol"))
 	if !symbolRe.MatchString(sym) {

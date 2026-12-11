@@ -64,6 +64,7 @@ func run(log *slog.Logger) error {
 	defer stop()
 
 	h := bff.New(st, log)
+	h.StartJanitors(ctx)
 	var pool *pgxpool.Pool
 	if pg, ok := st.(*store.Postgres); ok {
 		pool = pg.Pool()
@@ -75,7 +76,7 @@ func run(log *slog.Logger) error {
 	}
 	handler := h.Routes(auth.Middleware(signer, users, log))
 
-	addr := envOr("HM_GATEWAY_ADDR", ":8081")
+	addr := envOr("HM_GATEWAY_ADDR", "127.0.0.1:8081")
 	srv := &http.Server{
 		Addr:              addr,
 		Handler:           recoverer(log, accessLog(log, handler)),
@@ -124,8 +125,39 @@ func realtimeHandlers(ctx context.Context, st store.Store, signer *auth.Signer, 
 	}
 	hub := realtime.NewHub(signer, broker, log)
 	go func() { _ = hub.Run(ctx) }()
+	if as, ok := st.(store.AnalysisStore); ok {
+		go watchListed(ctx, as, hub, log)
+	}
 	board := &realtime.BoardHandler{Store: &realtime.PgBoardStore{DB: pg.Pool()}, Log: log}
 	return hub, board, func() { _ = broker.Close() }
+}
+
+// watchListed gives the hub the mkt.symbols set, so a client cannot add a fake
+// symbol to the Redis demand set and take a stream slot from a real viewer.
+func watchListed(ctx context.Context, as store.AnalysisStore, hub *realtime.Hub, log *slog.Logger) {
+	load := func() {
+		syms, err := as.Symbols(ctx)
+		if err != nil {
+			log.Warn("listed symbols", "err", err)
+			return
+		}
+		m := make(map[string]bool, len(syms))
+		for _, s := range syms {
+			m[s.Symbol] = true
+		}
+		hub.SetListedSymbols(m)
+	}
+	load()
+	t := time.NewTicker(5 * time.Minute)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			load()
+		}
+	}
 }
 
 func openStore(ctx context.Context, log *slog.Logger) (store.Store, error) {

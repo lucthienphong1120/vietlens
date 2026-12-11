@@ -23,6 +23,7 @@ type Cache[V any] struct {
 	group       Group[V]
 	now         func() time.Time
 	loadTimeout time.Duration
+	maxEntries  int
 }
 
 type Option func(*options)
@@ -30,6 +31,7 @@ type Option func(*options)
 type options struct {
 	now         func() time.Time
 	loadTimeout time.Duration
+	maxEntries  int
 }
 
 // WithClock overrides time.Now (tests).
@@ -39,12 +41,16 @@ func WithClock(now func() time.Time) Option { return func(o *options) { o.now = 
 // caller's cancellation so one impatient client cannot fail the others.
 func WithLoadTimeout(d time.Duration) Option { return func(o *options) { o.loadTimeout = d } }
 
+// WithMaxEntries bounds the number of live keys; 0 keeps the cache unbounded.
+// The entry closest to expiry is evicted when a new key arrives at the cap.
+func WithMaxEntries(n int) Option { return func(o *options) { o.maxEntries = n } }
+
 func New[V any](opts ...Option) *Cache[V] {
 	o := options{now: time.Now, loadTimeout: 5 * time.Second}
 	for _, fn := range opts {
 		fn(&o)
 	}
-	return &Cache[V]{items: map[string]entry[V]{}, now: o.now, loadTimeout: o.loadTimeout}
+	return &Cache[V]{items: map[string]entry[V]{}, now: o.now, loadTimeout: o.loadTimeout, maxEntries: o.maxEntries}
 }
 
 func (c *Cache[V]) Get(key string) (V, bool) {
@@ -68,8 +74,28 @@ func (c *Cache[V]) Set(key string, v V, ttl time.Duration) {
 		return
 	}
 	c.mu.Lock()
+	if c.maxEntries > 0 && len(c.items) >= c.maxEntries {
+		if _, exists := c.items[key]; !exists {
+			c.evictOne()
+		}
+	}
 	c.items[key] = entry[V]{val: v, expiry: c.now().Add(ttl)}
 	c.mu.Unlock()
+}
+
+// evictOne drops the entry closest to expiry. Caller holds c.mu.
+func (c *Cache[V]) evictOne() {
+	var oldest string
+	var at time.Time
+	first := true
+	for k, e := range c.items {
+		if first || e.expiry.Before(at) {
+			oldest, at, first = k, e.expiry, false
+		}
+	}
+	if !first {
+		delete(c.items, oldest)
+	}
 }
 
 func (c *Cache[V]) Delete(key string) {

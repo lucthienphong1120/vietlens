@@ -5,6 +5,12 @@ Wants=network-online.target
 
 [Service]
 User=horsemoon
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+PrivateDevices=true
+RestrictSUIDSGID=true
 EnvironmentFile=/opt/horsemoon/.env
 WorkingDirectory=/opt/horsemoon/app
 Environment=UV_PROJECT_ENVIRONMENT=/opt/horsemoon/app/.venv

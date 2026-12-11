@@ -57,14 +57,19 @@ describe('tier.server', () => {
 
   it('is max for a guest and a signed-in user', async () => {
     state.user = { id: 'u_7' }
-    expect(await currentTier()).toMatchObject({ tier: 'max', user: 'u_7' })
+    expect(await currentTier()).toMatchObject({ tier: 'max', user: 'u_7', admin: false })
     state.user = null
-    expect(await currentTier()).toMatchObject({ tier: 'max', user: '' })
+    expect(await currentTier()).toMatchObject({ tier: 'max', user: '', admin: false })
   })
 
   it('currentTier carries the Better Auth JWT for a signed-in user and none for a guest', async () => {
     state.user = { id: 'u_7' }
-    expect(await currentTier()).toEqual({ tier: 'max', user: 'u_7', userJwt: 'jwt.user.token' })
+    expect(await currentTier()).toEqual({
+      tier: 'max',
+      user: 'u_7',
+      admin: false,
+      userJwt: 'jwt.user.token',
+    })
     expect(getToken).toHaveBeenCalledTimes(1)
     state.user = null
     getToken.mockClear()
@@ -88,6 +93,15 @@ describe('tier.server', () => {
   it('an admin is max too', async () => {
     vi.stubEnv('HM_ADMIN_EMAILS', 'admin@test.local')
     state.user = { id: 'u_admin', email: 'admin@test.local', emailVerified: true, role: 'admin' }
-    expect(await currentTier()).toMatchObject({ tier: 'max', user: 'u_admin' })
+    expect(await currentTier()).toMatchObject({ tier: 'max', user: 'u_admin', admin: true })
+  })
+
+  it('mints the adm claim only for an admin', () => {
+    const payload = (p: { user: string; tier: 'max'; admin?: boolean }) => {
+      const token = mintGatewayToken(p, golden.now * 1000, golden.ttlSeconds)
+      return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString())
+    }
+    expect(payload({ user: 'u_1', tier: 'max', admin: true }).adm).toBe(true)
+    expect(payload({ user: 'u_1', tier: 'max' }).adm).toBeUndefined()
   })
 })

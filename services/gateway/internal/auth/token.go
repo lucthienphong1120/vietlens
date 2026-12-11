@@ -38,8 +38,9 @@ var (
 // Principal is the caller identity the gateway trusts after verification.
 // An empty User means an anonymous (public page) request.
 type Principal struct {
-	User string
-	Tier entitlement.Tier
+	User  string
+	Tier  entitlement.Tier
+	Admin bool
 }
 
 type claims struct {
@@ -47,6 +48,7 @@ type claims struct {
 	Aud  string `json:"aud"`
 	Sub  string `json:"sub"`
 	Tier string `json:"tier"`
+	Adm  bool   `json:"adm,omitempty"`
 	Iat  int64  `json:"iat"`
 	Exp  int64  `json:"exp"`
 }
@@ -84,7 +86,7 @@ func (s *Signer) SignFor(p Principal, aud string, ttl time.Duration) (string, er
 	}
 	now := s.now()
 	body, err := json.Marshal(claims{
-		Iss: Issuer, Aud: aud, Sub: p.User, Tier: string(p.Tier),
+		Iss: Issuer, Aud: aud, Sub: p.User, Tier: string(p.Tier), Adm: p.Admin,
 		Iat: now.Unix(), Exp: now.Add(ttl).Unix(),
 	})
 	if err != nil {
@@ -135,7 +137,7 @@ func (s *Signer) VerifyFor(token, aud string) (Principal, error) {
 	if err != nil {
 		return Principal{}, ErrClaims
 	}
-	return Principal{User: c.Sub, Tier: tier}, nil
+	return Principal{User: c.Sub, Tier: tier, Admin: c.Adm}, nil
 }
 
 func (s *Signer) mac(msg string) []byte {

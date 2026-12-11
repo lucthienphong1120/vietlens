@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto'
 import { getRequestHeaders } from '@tanstack/react-start/server'
 import { getAuth } from './auth.server'
+import { isAdmin } from './admins'
 import { sessionUser } from './session.server'
 import type { Tier } from '../lib/domain'
 
@@ -8,7 +9,7 @@ const MIN_SECRET_LEN = 32
 const b64 = (s: string | Buffer) => Buffer.from(s).toString('base64url')
 
 export function mintGatewayToken(
-  p: { user: string; tier: Tier },
+  p: { user: string; tier: Tier; admin?: boolean },
   nowMs = Date.now(),
   ttlSeconds = 60,
   secret = process.env.HM_INTERNAL_SECRET ?? '',
@@ -23,6 +24,7 @@ export function mintGatewayToken(
       aud: 'hm-gateway',
       sub: p.user,
       tier: p.tier,
+      ...(p.admin ? { adm: true } : {}),
       iat,
       exp: iat + ttlSeconds,
     }),
@@ -31,9 +33,15 @@ export function mintGatewayToken(
   return `${header}.${payload}.${b64(sig)}`
 }
 
-export async function currentTier(): Promise<{ tier: Tier; user: string; userJwt?: string }> {
+export async function currentTier(): Promise<{
+  tier: Tier
+  user: string
+  userJwt?: string
+  admin: boolean
+}> {
   const u = await sessionUser()
   const user = String(u?.id ?? '')
+  const admin = !!u && isAdmin({ email: u.email, emailVerified: u.emailVerified, role: u.role })
   let userJwt: string | undefined
   if (user) {
     try {
@@ -43,7 +51,7 @@ export async function currentTier(): Promise<{ tier: Tier; user: string; userJwt
       throw new Error('could not issue the gateway user token')
     }
   }
-  return { tier: TIER, user, ...(userJwt && { userJwt }) }
+  return { tier: TIER, user, admin, ...(userJwt && { userJwt }) }
 }
 
 // VietLens is free and open source: every session, guest included, is Max.

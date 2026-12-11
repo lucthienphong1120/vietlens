@@ -24,7 +24,7 @@ log "env file"
 if [[ ! -f $ENV ]]; then
   cp "$APP/infra/prod/env.example" "$ENV"
   for v in POSTGRES_PASSWORD GATEWAY_DB_PASSWORD INGEST_DB_PASSWORD WEB_DB_PASSWORD \
-           ANALYTICS_DB_PASSWORD RT_DB_PASSWORD ALERTER_DB_PASSWORD HM_INTERNAL_SECRET; do
+           ANALYTICS_DB_PASSWORD RT_DB_PASSWORD ALERTER_DB_PASSWORD HM_INTERNAL_SECRET REDIS_PASSWORD; do
     sed -i "s/@@$v@@/$(openssl rand -hex 24)/g" "$ENV"
   done
   echo "created $ENV with fresh passwords"
@@ -37,11 +37,35 @@ if [[ -f $ROOT/.handover ]]; then
   done < "$ROOT/.handover"
   rm -f "$ROOT/.handover"
 fi
+# Existing installs predate REDIS_PASSWORD: add one and point REDIS_URL at it.
+if ! grep -q '^REDIS_PASSWORD=' "$ENV"; then
+  rp=$(openssl rand -hex 24)
+  printf '\nREDIS_PASSWORD=%s\n' "$rp" >> "$ENV"
+  sed -i "s#^REDIS_URL=.*#REDIS_URL=redis://:$rp@127.0.0.1:6379/0#" "$ENV"
+else
+  rp=$(grep '^REDIS_PASSWORD=' "$ENV" | cut -d= -f2-)
+  if [ -z "$rp" ]; then
+    rp=$(openssl rand -hex 24)
+    sed -i "s#^REDIS_PASSWORD=.*#REDIS_PASSWORD=$rp#" "$ENV"
+  fi
+  grep -q '^REDIS_URL=redis://:[^@]*@' "$ENV" || \
+    sed -i "s#^REDIS_URL=.*#REDIS_URL=redis://:$rp@127.0.0.1:6379/0#" "$ENV"
+fi
 chown root:horsemoon "$ENV"; chmod 640 "$ENV"
 set -a; . "$ENV"; set +a
 
-log "firewall: data ports only on tailscale0"
-for p in 5432 8081 8025 1025; do ufw allow in on tailscale0 to any port "$p" proto tcp >/dev/null; done
+# ufw must be enabled with a deny-by-default policy; the allow rules below only
+# carve out the tailscale interface. Without this, Postgres, Mailpit and the
+# gateway listen on every interface (host networking).
+log "firewall: default deny, data ports only on tailscale0"
+if command -v ufw >/dev/null 2>&1; then
+  ufw allow 22/tcp >/dev/null 2>&1 || true
+  ufw default deny incoming >/dev/null
+  ufw --force enable >/dev/null
+  for p in 5432 8081 8025 1025; do ufw allow in on tailscale0 to any port "$p" proto tcp >/dev/null; done
+else
+  log "ufw not found: 5432/8081/8025/1025 are NOT firewalled"
+fi
 
 log "postgres, redis, mailpit"
 "${COMPOSE[@]}" up -d --wait

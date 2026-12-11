@@ -41,6 +41,24 @@ func TestSignVerifyRoundTrip(t *testing.T) {
 	}
 }
 
+func TestSignVerifyAdminClaim(t *testing.T) {
+	now := time.Date(2026, 11, 7, 2, 0, 0, 0, time.UTC)
+	s := newSigner(t, now)
+	tok, err := s.Sign(Principal{User: "u_admin", Tier: entitlement.Max, Admin: true}, time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := s.Verify(tok)
+	if err != nil || !p.Admin || p.User != "u_admin" {
+		t.Fatalf("got %+v, %v", p, err)
+	}
+	user, _ := s.Sign(Principal{User: "u", Tier: entitlement.Max}, time.Minute)
+	p, err = s.Verify(user)
+	if err != nil || p.Admin {
+		t.Fatalf("a non-admin token must not carry admin: %+v, %v", p, err)
+	}
+}
+
 func TestVerifyRejects(t *testing.T) {
 	now := time.Date(2026, 11, 7, 2, 0, 0, 0, time.UTC)
 	s := newSigner(t, now)

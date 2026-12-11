@@ -202,6 +202,11 @@ describe('market page mappers', () => {
     expect(relTime('2026-11-05T09:00:00Z', NOW)).toBe('05/11')
     expect(toNews({ ...wireNews, impact: '' }, NOW).impact).toBe('')
   })
+
+  it('keeps only http(s) news links', () => {
+    expect(toNews({ ...wireNews, url: 'javascript:alert(1)' }, NOW).url).toBe('')
+    expect(toNews({ ...wireNews, url: 'https://example.vn/x' }, NOW).url).toBe('https://example.vn/x')
+  })
 })
 
 describe('market page loaders', () => {

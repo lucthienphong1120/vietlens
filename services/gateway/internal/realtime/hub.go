@@ -32,7 +32,11 @@ var symRe = regexp.MustCompile(`^[A-Z0-9]{3,10}$`)
 var realtimeEnabled = os.Getenv("HM_REALTIME") != "0"
 
 // maxSubsPerClient bounds one tab; past it the client gets {"type":"error","code":"sub_cap"}.
-const maxSubsPerClient = 1000
+// A real screen watches far fewer symbols, so a low cap keeps fake symbols out of the feed.
+const maxSubsPerClient = 200
+
+// maxClients bounds the whole hub; past it new sockets are closed with an error.
+const maxClients = 5000
 
 // Hub fans Redis quote/index messages out to browser connections, per tier
 // (docs/03 §5.4): Free gets status only, Pro quotes without the book, Max all.
@@ -56,6 +60,9 @@ type Hub struct {
 	full    map[string][]byte // latest payload per key ("q:HPG", "i:VNINDEX"), with book
 	lean    map[string][]byte // same without the book
 
+	listedMu sync.RWMutex
+	listed   map[string]bool // mkt.symbols; empty means "not loaded yet", so accept all
+
 	badPayloads atomic.Int64
 }
 
@@ -65,7 +72,21 @@ func NewHub(v TokenVerifier, b Broker, log *slog.Logger) *Hub {
 		AuthTimeout: 5 * time.Second, Flush: 250 * time.Millisecond, DemandEvery: 10 * time.Second,
 		StatusEvery: 15 * time.Second, PingEvery: 25 * time.Second, Now: time.Now,
 		clients: map[*hubClient]struct{}{}, full: map[string][]byte{}, lean: map[string][]byte{},
+		listed: map[string]bool{},
 	}
+}
+
+// SetListedSymbols replaces the set of symbols a client may subscribe to.
+func (h *Hub) SetListedSymbols(m map[string]bool) {
+	h.listedMu.Lock()
+	h.listed = m
+	h.listedMu.Unlock()
+}
+
+func (h *Hub) isListed(s string) bool {
+	h.listedMu.RLock()
+	defer h.listedMu.RUnlock()
+	return len(h.listed) == 0 || h.listed[s]
 }
 
 type hubClient struct {
@@ -307,6 +328,12 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.mu.Lock()
+	if len(h.clients) >= maxClients {
+		h.mu.Unlock()
+		_ = write([]byte(`{"type":"error","code":"server_full"}`))
+		c.Close(4429, "server full")
+		return
+	}
 	h.clients[cl] = struct{}{}
 	h.mu.Unlock()
 	defer func() {
@@ -352,6 +379,9 @@ func (h *Hub) subscribe(cl *hubClient, m clientMsg) bool {
 	for _, s := range m.Symbols {
 		s = strings.ToUpper(strings.TrimSpace(s))
 		if !symRe.MatchString(s) {
+			continue
+		}
+		if !h.isListed(s) {
 			continue
 		}
 		if len(cl.syms) >= maxSubsPerClient && !cl.syms[s] {

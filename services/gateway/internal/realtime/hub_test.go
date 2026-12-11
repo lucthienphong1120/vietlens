@@ -284,3 +284,20 @@ func TestHubSubCap(t *testing.T) {
 		t.Errorf("got %v, want sub_cap error", m)
 	}
 }
+
+// A symbol outside mkt.symbols must never enter the demand set.
+func TestSubscribeRejectsUnlisted(t *testing.T) {
+	signer, err := auth.NewSigner([]byte(testSecret))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := NewHub(signer, newMemBroker(), slog.New(slog.NewTextHandler(io.Discard, nil)))
+	h.SetListedSymbols(map[string]bool{"HPG": true})
+	cl := &hubClient{ent: entitlement.For(entitlement.Max), syms: map[string]bool{}, pending: map[string][]byte{}}
+	if !h.subscribe(cl, clientMsg{Op: "sub", Symbols: []string{"HPG", "ZZZ"}}) {
+		t.Fatal("unexpected cap result")
+	}
+	if !cl.syms["HPG"] || cl.syms["ZZZ"] {
+		t.Fatalf("syms = %v, want only HPG", cl.syms)
+	}
+}

@@ -1,6 +1,7 @@
 package analysis
 
 import (
+	"math"
 	"testing"
 
 	"github.com/horsemoon/gateway/internal/entitlement"
@@ -27,6 +28,10 @@ func TestParseCriteria(t *testing.T) {
 	}
 	if c, err := ParseCriteria(""); err != nil || len(c) != 0 {
 		t.Errorf("empty: %+v %v", c, err)
+	}
+	c, err = ParseCriteria("pe:18.123456789")
+	if err != nil || len(c) != 1 || math.Abs(c[0].Value-18.123457) > 1e-9 {
+		t.Fatalf("criteria values must be quantized: %+v %v", c, err)
 	}
 }
 

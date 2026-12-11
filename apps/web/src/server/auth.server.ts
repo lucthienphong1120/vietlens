@@ -35,6 +35,10 @@ export function createAuth(env: Env) {
   if (!env.BETTER_AUTH_URL) throw new Error('BETTER_AUTH_URL is not set (see infra/.env.example).')
   if (!env.SMTP_URL) throw new Error('SMTP_URL is not set (see infra/.env.example).')
   const apiKey = env.BETTER_AUTH_API_KEY?.trim()
+  const trustedProxies = (env.TRUSTED_PROXIES ?? '127.0.0.1,::1')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
   return betterAuth({
     baseURL: env.BETTER_AUTH_URL,
     secret,
@@ -113,7 +117,12 @@ export function createAuth(env: Env) {
     rateLimit: { enabled: true },
     // Rate limits key on X-Forwarded-For. A public deployment MUST sit behind a reverse proxy that
     // overwrites this header with the real client IP, or clients can spoof it (docs/15-self-host-dnse.md §6).
-    advanced: { ipAddress: { ipAddressHeaders: ['x-forwarded-for'] } },
+    advanced: {
+      ipAddress: {
+        ipAddressHeaders: ['x-forwarded-for'],
+        trustedProxies,
+      },
+    },
     databaseHooks: {
       session: {
         create: {
@@ -171,7 +180,9 @@ export function createAuth(env: Env) {
         },
       }),
       // Hosted dashboard: only with a key, so tests and keyless installs never contact better-auth.com.
-      ...(apiKey ? [dash({ apiKey })] : []),
+      ...(apiKey && (env.NODE_ENV !== 'production' || env.BETTER_AUTH_DASH === '1')
+        ? [dash({ apiKey })]
+        : []),
       tanstackStartCookies(),
     ],
   })

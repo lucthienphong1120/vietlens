@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/horsemoon/gateway/internal/auth"
 	"github.com/horsemoon/gateway/internal/entitlement"
 )
 
@@ -18,7 +19,8 @@ func (h *Handler) SetInfra(f InfraFunc) { h.infra = f }
 // (apps/web/src/server/infra.server.ts). Every caller already holds a web-minted token.
 func (h *Handler) routesInfra(api *http.ServeMux) {
 	api.HandleFunc("GET /internal/v1/admin/infra", func(w http.ResponseWriter, r *http.Request) {
-		if entitlementFrom(r.Context()).Tier != entitlement.Max { // admins are Max; fail closed
+		p, _ := auth.FromContext(r.Context())
+		if !p.Admin || p.Tier != entitlement.Max { // the web's session decides who is an admin
 			writeJSON(w, http.StatusForbidden, map[string]string{"error": "forbidden"})
 			return
 		}

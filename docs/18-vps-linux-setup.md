@@ -169,7 +169,7 @@ sudo chmod 600 "$APP_DIR/.env.runtime"
 
 Các giá trị bắt buộc:
 
-- `WEB_DATABASE_URL`: `postgres://$DB_USER:<mật khẩu>@127.0.0.1:5433/$DB_NAME?sslmode=disable`
+- `WEB_DATABASE_URL`: `postgres://hm_web:<mật khẩu trong .webdbpw>@127.0.0.1:5433/$DB_NAME?sslmode=disable`
 - `BETTER_AUTH_URL`: đúng origin công khai, ví dụ `https://vietlens.example.com`
 - `BETTER_AUTH_SECRET`, `HM_INTERNAL_SECRET`: mỗi giá trị ≥ 32 ký tự, sinh bằng `openssl rand -hex 32`
 - `SMTP_URL`: `smtp://127.0.0.1:1025` nếu dùng Mailpit
@@ -195,11 +195,25 @@ for f in db/migrations/*.sql; do
 done
 ```
 
+Sau khi migration tạo các role dịch vụ, đặt mật khẩu đăng nhập cho `hm_web` và
+cho web dùng role này thay vì role superuser ở trên:
+
+```bash
+WEB_DB_PASSWORD=$(openssl rand -hex 24)
+sudo -u postgres psql -p 5433 -v ON_ERROR_STOP=1 \
+  -c "ALTER ROLE hm_web LOGIN PASSWORD '$WEB_DB_PASSWORD'"
+printf '%s' "$WEB_DB_PASSWORD" | sudo tee "$APP_DIR/.webdbpw" >/dev/null
+sudo chmod 600 "$APP_DIR/.webdbpw"
+```
+
+Migration vẫn chạy bằng role quản trị; web chỉ có quyền của `hm_web`
+(`app.*` theo 0002/0004, `mkt.*` chỉ đọc, sequence theo 0021).
+
 Tạo tài khoản demo (chạy trong `apps/web` để resolve `pg` và `better-auth`):
 
 ```bash
 cd "$APP_DIR/apps/web"
-WEB_DATABASE_URL="$DB" \
+WEB_DATABASE_URL="postgres://hm_web:$(cat "$APP_DIR/.webdbpw")@127.0.0.1:5433/$DB_NAME?sslmode=disable" \
 DEMO_EMAIL=demo@example.com \
 DEMO_PASSWORD='change-this-demo-password' \
 node scripts/seed-demo.mjs

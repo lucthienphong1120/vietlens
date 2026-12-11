@@ -82,7 +82,7 @@ export function toGatewayFields(w: WireStockView): GatewayFields {
   }
 }
 
-export type GatewayCtx = { tier: Tier; user: string; userJwt?: string }
+export type GatewayCtx = { tier: Tier; user: string; userJwt?: string; admin?: boolean }
 type Opts = {
   baseUrl?: string
   fetch?: typeof globalThis.fetch

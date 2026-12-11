@@ -69,8 +69,8 @@ func newAnalysisCaches() analysisCaches {
 	return analysisCaches{
 		universe:  cache.New[universeSnap](),
 		symbols:   cache.New[[]analysis.Symbol](),
-		history:   cache.New[historySnap](cache.WithLoadTimeout(30 * time.Second)),
-		backtests: cache.New[analysis.BacktestResult](),
+		history:   cache.New[historySnap](cache.WithLoadTimeout(30*time.Second), cache.WithMaxEntries(64)),
+		backtests: cache.New[analysis.BacktestResult](cache.WithMaxEntries(2048)),
 	}
 }
 

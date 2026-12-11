@@ -57,6 +57,9 @@ func ParseCriteria(s string) ([]Criterion, error) {
 		if err != nil || math.IsNaN(f) || math.IsInf(f, 0) {
 			return nil, errors.New("criterion value must be a number")
 		}
+		// Six decimals keep the screener/backtest cache key bounded while staying
+		// well inside the precision of every criterion.
+		f = math.Round(f*1e6) / 1e6
 		seen[k] = true
 		out = append(out, Criterion{Key: k, Value: f})
 	}
