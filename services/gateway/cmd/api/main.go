@@ -124,30 +124,46 @@ func realtimeHandlers(ctx context.Context, st store.Store, signer *auth.Signer, 
 		return nil, nil, nil
 	}
 	hub := realtime.NewHub(signer, broker, log)
-	go func() { _ = hub.Run(ctx) }()
 	if as, ok := st.(store.AnalysisStore); ok {
+		// Load the allow-list before /ws is mounted: the hub fails closed, so an
+		// unloaded list would silently drop every subscription.
+		if !loadListed(ctx, as, hub, log) {
+			log.Error("realtime disabled: cannot load mkt.symbols")
+			_ = broker.Close()
+			return nil, nil, nil
+		}
 		go watchListed(ctx, as, hub, log)
 	}
+	go func() { _ = hub.Run(ctx) }()
 	board := &realtime.BoardHandler{Store: &realtime.PgBoardStore{DB: pg.Pool()}, Log: log}
 	return hub, board, func() { _ = broker.Close() }
 }
 
-// watchListed gives the hub the mkt.symbols set, so a client cannot add a fake
+// loadListed refreshes the hub's mkt.symbols allow-list; false leaves the
+// previous list (or the fail-closed state) in place.
+func loadListed(ctx context.Context, as store.AnalysisStore, hub *realtime.Hub, log *slog.Logger) bool {
+	qctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	syms, err := as.Symbols(qctx)
+	cancel()
+	if err != nil {
+		log.Warn("listed symbols", "err", err)
+		return false
+	}
+	if len(syms) == 0 {
+		log.Warn("listed symbols: empty mkt.symbols")
+		return false
+	}
+	m := make(map[string]bool, len(syms))
+	for _, s := range syms {
+		m[s.Symbol] = true
+	}
+	hub.SetListedSymbols(m)
+	return true
+}
+
+// watchListed keeps the hub's allow-list fresh so a client cannot add a fake
 // symbol to the Redis demand set and take a stream slot from a real viewer.
 func watchListed(ctx context.Context, as store.AnalysisStore, hub *realtime.Hub, log *slog.Logger) {
-	load := func() {
-		syms, err := as.Symbols(ctx)
-		if err != nil {
-			log.Warn("listed symbols", "err", err)
-			return
-		}
-		m := make(map[string]bool, len(syms))
-		for _, s := range syms {
-			m[s.Symbol] = true
-		}
-		hub.SetListedSymbols(m)
-	}
-	load()
 	t := time.NewTicker(5 * time.Minute)
 	defer t.Stop()
 	for {
@@ -155,7 +171,7 @@ func watchListed(ctx context.Context, as store.AnalysisStore, hub *realtime.Hub,
 		case <-ctx.Done():
 			return
 		case <-t.C:
-			load()
+			loadListed(ctx, as, hub, log)
 		}
 	}
 }

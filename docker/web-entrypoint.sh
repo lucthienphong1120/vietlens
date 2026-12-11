@@ -29,4 +29,6 @@ if [ -n "${DEMO_EMAIL:-}" ] && [ -n "${DEMO_PASSWORD:-}" ]; then
   node /app/apps/web/scripts/seed-demo.mjs || echo "demo seed failed; continuing without it"
 fi
 
+# The long-running app must not inherit the migration role's credentials.
+unset MIGRATE_DATABASE_URL WEB_DB_PASSWORD
 exec node server.mjs

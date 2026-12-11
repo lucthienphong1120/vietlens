@@ -92,6 +92,7 @@ func (h *Hub) SetListedSymbols(m map[string]bool) {
 func (h *Hub) isListed(s string) bool {
 	h.listedMu.RLock()
 	defer h.listedMu.RUnlock()
+	// Fail closed until the startup load fills the list; /ws is not mounted before it.
 	return h.listedLoaded && h.listed[s]
 }
 
@@ -329,10 +330,6 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	ent := entitlement.For(p.Tier)
 	cl := &hubClient{ent: ent, syms: map[string]bool{}, pending: map[string][]byte{}}
-	hello, _ := json.Marshal(map[string]any{"type": "hello", "tier": ent.Tier, "live": ent.RealtimeQuotes, "depth": ent.BoardDepth})
-	if write(hello) != nil || write(statusMsg(h.status(ctx), ent)) != nil {
-		return
-	}
 	h.mu.Lock()
 	if len(h.clients) >= maxClients {
 		h.mu.Unlock()
@@ -347,6 +344,10 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		delete(h.clients, cl)
 		h.mu.Unlock()
 	}()
+	hello, _ := json.Marshal(map[string]any{"type": "hello", "tier": ent.Tier, "live": ent.RealtimeQuotes, "depth": ent.BoardDepth})
+	if write(hello) != nil || write(statusMsg(h.status(ctx), ent)) != nil {
+		return
+	}
 
 	go h.writeLoop(ctx, cancel, c, cl, write)
 
