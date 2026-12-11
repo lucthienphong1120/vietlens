@@ -268,6 +268,31 @@ curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3002/
 
 Nếu lỗi, xem log: `journalctl -u vietlens-web -n 80 --no-pager`.
 
+### Web Push worker
+
+Tạo cặp khóa VAPID và đặt public key vào `.env.runtime`, private key vào `.env.push`:
+
+```bash
+cd "$APP_DIR/apps/web"
+npx web-push generate-vapid-keys
+```
+
+```bash
+sudo tee "$APP_DIR/.env.push" >/dev/null <<EOF
+WEB_DATABASE_URL=postgres://hm_web:$(cat "$APP_DIR/.webdbpw")@127.0.0.1:5433/$DB_NAME?sslmode=disable
+VAPID_PUBLIC_KEY=<public key>
+VAPID_PRIVATE_KEY=<private key>
+VAPID_SUBJECT=mailto:admin@$APP_DOMAIN
+EOF
+sudo chown "$APP_USER:$APP_USER" "$APP_DIR/.env.push"
+sudo chmod 600 "$APP_DIR/.env.push"
+sudo cp "$APP_DIR/infra/vps/vietlens-push.service" /etc/systemd/system/
+sudo sed -i "s#/opt/vietlens#$APP_DIR#g; s/User=vietlens/User=$APP_USER/; s/Group=vietlens/Group=$APP_USER/" \
+  /etc/systemd/system/vietlens-push.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now vietlens-push
+```
+
 ## 7. nginx
 
 ```bash

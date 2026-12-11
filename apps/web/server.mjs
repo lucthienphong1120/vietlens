@@ -22,7 +22,7 @@ const server = serve({
     } catch {
       return new Response('Bad request', { status: 400 })
     }
-    if (path.startsWith('/assets/') || path === '/favicon.svg') {
+    if (path.startsWith('/assets/') || path === '/favicon.svg' || path === '/sw.js') {
       if (!['GET', 'HEAD'].includes(request.method))
         return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
       const file = resolve(root, '.' + path)
@@ -33,7 +33,7 @@ const server = serve({
           headers: {
             'content-type': types[extname(file)] || 'application/octet-stream',
             'content-length': String(body.byteLength),
-            'cache-control': 'public, max-age=3600',
+            'cache-control': path === '/sw.js' ? 'no-cache' : 'public, max-age=3600',
             'x-content-type-options': 'nosniff',
           },
         })
