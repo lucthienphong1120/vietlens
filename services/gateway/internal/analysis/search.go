@@ -9,6 +9,9 @@ import (
 // prefix (A→Z), then accent-insensitive name match (A→Z). An empty query
 // suggests VN30 symbols.
 func Search(list []Symbol, q string, limit int) []Symbol {
+	if limit < 0 {
+		limit = 0
+	}
 	f := Fold(q)
 	out := []Symbol{}
 	if f == "" {

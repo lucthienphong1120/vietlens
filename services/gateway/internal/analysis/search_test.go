@@ -66,3 +66,11 @@ func TestSearchLimitAndEmpty(t *testing.T) {
 		t.Errorf("empty → %v", got)
 	}
 }
+
+func TestSearchNegativeLimitReturnsNoResults(t *testing.T) {
+	for _, query := range []string{"hp", ""} {
+		if got := Search(symbols(), query, -1); len(got) != 0 {
+			t.Errorf("Search(%q, -1) returned %d results", query, len(got))
+		}
+	}
+}
