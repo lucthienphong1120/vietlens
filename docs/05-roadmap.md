@@ -92,6 +92,8 @@ Review **chỉ đọc source** @ `d11072b` theo `cloudflare/security-audit-skill
   **Còn:** bỏ quyền `systemd-journal`, RLS `app.jobs`, quota job, trần response VCI, Actions SHA, tách secret WS, WS proxy allowlist, `onExistingUserSignUp`, quota AI khách theo IP.
 - [ ] **VL-DEMO-ENUM** (Low): seed demo + ví dụ `DEMO_PASSWORD` cố định trong `docs/18`, và sign-up trả `USER_ALREADY_EXISTS` cho phép liệt kê email. Bỏ demo khỏi prod, dùng mật khẩu ngẫu nhiên, trả lời chung cho sign-up.
 - [ ] **VL-CI-AUDIT** (Low): thêm `pnpm audit --prod`, `govulncheck` và OSV-Scanner vào CI; hiện chỉ lint/test.
+- [ ] **VL-ENTITLEMENT** (Medium, design): `apps/web/src/server/tier.server.ts:49-50` hardcode `max` cho mọi session, kể cả khách; gateway chỉ áp tier đó. Claim admin đã tách khỏi tier, nhưng paywall vẫn chưa có hiệu lực. Trước khi bán gói: đọc `app.subscriptions`, thêm `HM_DEFAULT_TIER` cho self-host, và kiểm lại shaping/limit ở gateway.
+- [ ] **VL-QUOTA-GUEST** (Low): `hm_anon` cookie là 32 hex do client tự đặt; xoay cookie là vượt quota AI khách. Khi quota còn có nghĩa, đếm theo IP + cookie ký HMAC.
 
 ## Rủi ro chính & phương án
 
