@@ -29,6 +29,7 @@ import { CHANNELS, NOTIFY_EVENTS, type Channel, type NotifyEvent } from '../../l
 import { exportAppData, getNotifySettings, saveNotifySettings } from '../alerts/api'
 import { CH_TIER, type NotifySettings } from '../alerts/meta'
 import { TelegramLink } from '../alerts/TelegramLink'
+import { PushToggle } from '../alerts/PushToggle'
 
 const EVENT_LABEL: Record<NotifyEvent, string> = {
   brief: 'Bản tin sáng 08:15',
@@ -411,10 +412,11 @@ export function SettingsPage() {
             </p>
           )}
           <TelegramLink allowed={allowed.includes('Telegram')} />
+          <PushToggle allowed={allowed.includes('Push')} />
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 md:px-5">
             <p className="text-[12px] c-muted">
               {tier !== 'max' && t('Kênh có khoá cần gói cao hơn.')}{' '}
-              {t("Zalo/Push/Webhook: chưa gửi trong MVP (ghi nhận 'bỏ qua').")}
+              {t("Zalo/Webhook: chưa gửi trong MVP (ghi nhận 'bỏ qua').")}
             </p>
             <Button
               small

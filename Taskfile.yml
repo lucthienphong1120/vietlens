@@ -42,6 +42,12 @@ tasks:
     cmds:
       - ALERTER_DATABASE_URL="${ALERTER_DATABASE_URL:-}" SMTP_URL="${SMTP_URL:-smtp://localhost:1025}" REDIS_URL="${REDIS_URL:-}" go run ./cmd/alerter
 
+  dev:push:
+    desc: Run the Web Push worker (needs VAPID keys in apps/web/.env)
+    dir: apps/web
+    cmds:
+      - node scripts/push-worker.mjs
+
   smoke:gateway:
     desc: Gateway-mode SSR smoke against a running web (WEB_URL, default :3000); pass -- --expect-down with the Gateway stopped
     cmds:

@@ -5,10 +5,12 @@ const req = vi.hoisted(() => ({
   user: null as { id: string } | null,
   cookies: {} as Record<string, string>,
   set: [] as { name: string; value: string; opts: Record<string, unknown> }[],
+  headers: new Headers(),
 }))
 vi.mock('../../server/session.server', () => ({ sessionUser: async () => req.user }))
 vi.mock('@tanstack/react-start/server', () => ({
   getCookie: (n: string) => req.cookies[n],
+  getRequestHeaders: () => req.headers,
   setCookie: (name: string, value: string, opts: Record<string, unknown>) => {
     req.cookies[name] = value
     req.set.push({ name, value, opts })
@@ -25,6 +27,7 @@ beforeEach(async () => {
   req.user = null
   req.cookies = {}
   req.set = []
+  req.headers = new Headers()
 })
 
 describe('vnDate', () => {
@@ -77,16 +80,16 @@ describe('quotaOwner', () => {
     expect(req.set).toEqual([])
   })
 
-  it('gives a guest a random httpOnly cookie once and reuses it', async () => {
+  it('keys a guest by client IP, not a rotatable cookie', async () => {
+    req.headers = new Headers({ 'x-forwarded-for': '203.0.113.7, 10.0.0.1' })
     const a = await quotaOwner()
-    expect(a).toMatch(/^a:[A-Za-z0-9_-]{22,}$/)
-    expect(req.set).toHaveLength(1)
-    expect(req.set[0].opts).toMatchObject({ httpOnly: true, sameSite: 'lax', path: '/' })
+    expect(a).toMatch(/^a:[a-f0-9]{32}$/)
     expect(await quotaOwner()).toBe(a)
-    expect(req.set).toHaveLength(1)
+    req.headers = new Headers({ 'x-forwarded-for': '203.0.113.8' })
+    expect(await quotaOwner()).not.toBe(a)
   })
 
-  it('ignores a forged guest cookie that is not a token', async () => {
+  it('ignores a forged guest cookie', async () => {
     req.cookies.hm_anon = "x' OR 1=1"
     expect(await quotaOwner()).not.toContain('OR')
   })

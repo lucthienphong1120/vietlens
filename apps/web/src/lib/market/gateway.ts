@@ -93,7 +93,7 @@ type Opts = {
 }
 
 /** Statuses a POST caller handles as a result; anything else not 2xx is an outage. */
-const POST_RESULT_STATUSES = [400, 401, 403, 409, 413]
+const POST_RESULT_STATUSES = [400, 401, 403, 409, 413, 429]
 export type PostResult<T> =
   { ok: true; data: T; meta: Meta } | { ok: false; status: number; code: string }
 

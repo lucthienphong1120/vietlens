@@ -34,6 +34,9 @@ pnpm start          # server.mjs (srvx)
 | `HM_MARKET_SOURCE`                         | `snapshot`              | `gateway`: trang cổ phiếu đọc nến và kế hoạch từ Gateway (đọc mỗi request)                     |
 | `HM_GATEWAY_URL`                           | `http://localhost:8081` | Địa chỉ Gateway, chỉ dùng ở server                                                             |
 | `HM_INTERNAL_SECRET`                       | —                       | Secret ký token nội bộ gửi Gateway (≥ 32 byte, cùng giá trị với Gateway)                       |
+| `HM_WS_SECRET`                             | —                       | Secret riêng cho token WebSocket (≥ 32 byte, cùng giá trị với Gateway)                         |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`   | —                       | Cặp khóa Web Push (`npx web-push generate-vapid-keys`); worker dùng cả hai, web chỉ cần public |
+| `VAPID_SUBJECT`                            | `mailto:…`              | Liên hệ gửi trong VAPID                                                                        |
 
 Gateway cần thêm `HM_AUTH_JWKS_URL` (`{BETTER_AUTH_URL}/api/auth/jwks`) và `HM_AUTH_ISSUER` (đúng bằng `BETTER_AUTH_URL`) để xác minh token người dùng Ed25519 mà web gửi trong `X-HM-User-Token`. Mẫu ở `infra/.env.example`.
 

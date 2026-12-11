@@ -122,6 +122,9 @@ func (e *Engine) deliver(ctx context.Context, rc RuleCtx, hit Hit, now time.Time
 					err = e.sendTelegram(ctx, id, rc.TelegramChat, hit.Title, hit.Body)
 				}
 			}
+		case "push":
+			// The Node push worker owns VAPID and sends queued push deliveries.
+			_, err = add(ch, "queued", "")
 		default:
 			_, err = add(ch, "skipped", "Kênh chưa hỗ trợ trong MVP")
 		}

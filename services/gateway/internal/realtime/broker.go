@@ -37,6 +37,8 @@ type Broker interface {
 	Subscribe(ctx context.Context) (<-chan BrokerMsg, error)
 	ReportDemand(ctx context.Context, symbols []string, at time.Time) error
 	Status(ctx context.Context) (FeedStatus, error)
+	// ConsumeToken marks a WS jti as used; false means it was already replayed.
+	ConsumeToken(ctx context.Context, jti string, ttl time.Duration) (bool, error)
 }
 
 // RedisBroker implements Broker for the hub and Publisher plus the demand and
@@ -128,4 +130,11 @@ func (b *RedisBroker) Status(ctx context.Context) (FeedStatus, error) {
 	}
 	var st FeedStatus
 	return st, json.Unmarshal(p, &st)
+}
+
+func (b *RedisBroker) ConsumeToken(ctx context.Context, jti string, ttl time.Duration) (bool, error) {
+	if jti == "" || ttl <= 0 {
+		return false, nil
+	}
+	return b.R.SetNX(ctx, "ws:jti:"+jti, "1", ttl).Result()
 }

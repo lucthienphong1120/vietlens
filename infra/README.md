@@ -4,11 +4,11 @@
 
 | Service | Image | Ports | Purpose |
 |---|---|---|---|
-| postgres | `timescale/timescaledb:latest-pg16` | 5432 | Source of truth; `ohlcv_daily` and `ohlcv_1m` are hypertables |
+| postgres | `timescale/timescaledb:2.32.2-pg16` | 5432 | Source of truth; `ohlcv_daily` and `ohlcv_1m` are hypertables |
 | redis | `redis:7-alpine` | 6379 | L3 cache, quote snapshots, pub/sub, dedupe |
 | nats | `nats:2-alpine` (`-js`) | 4222, 8222 (monitor) | Event bus: `ticks.*`, `signals.*`, `ingest.completed` |
-| minio | `minio/minio` | 9000, 9001 (console) | Raw zone `s3://raw/{provider}/{dataset}/…` |
-| mailpit | `axllent/mailpit` | 1025 (SMTP), 8025 (UI) | Captures dev email |
+| minio | `minio/minio:RELEASE.2024-12-18T13-15-44Z` | 9000, 9001 (console) | Raw zone `s3://raw/{provider}/{dataset}/…` |
+| mailpit | `axllent/mailpit:v1.21.8` | 1025 (SMTP), 8025 (UI) | Captures dev email |
 
 Every service has a named volume and a healthcheck.
 

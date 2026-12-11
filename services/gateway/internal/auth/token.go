@@ -7,8 +7,10 @@ package auth
 import (
 	"bytes"
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -41,6 +43,8 @@ type Principal struct {
 	User  string
 	Tier  entitlement.Tier
 	Admin bool
+	JTI   string
+	Exp   int64
 }
 
 type claims struct {
@@ -49,6 +53,7 @@ type claims struct {
 	Sub  string `json:"sub"`
 	Tier string `json:"tier"`
 	Adm  bool   `json:"adm,omitempty"`
+	Jti  string `json:"jti,omitempty"`
 	Iat  int64  `json:"iat"`
 	Exp  int64  `json:"exp"`
 }
@@ -85,9 +90,17 @@ func (s *Signer) SignFor(p Principal, aud string, ttl time.Duration) (string, er
 		return "", err
 	}
 	now := s.now()
+	jti := p.JTI
+	if jti == "" && aud == AudienceWS {
+		var b [16]byte
+		if _, err := rand.Read(b[:]); err != nil {
+			return "", err
+		}
+		jti = hex.EncodeToString(b[:])
+	}
 	body, err := json.Marshal(claims{
 		Iss: Issuer, Aud: aud, Sub: p.User, Tier: string(p.Tier), Adm: p.Admin,
-		Iat: now.Unix(), Exp: now.Add(ttl).Unix(),
+		Jti: jti, Iat: now.Unix(), Exp: now.Add(ttl).Unix(),
 	})
 	if err != nil {
 		return "", err
@@ -137,7 +150,7 @@ func (s *Signer) VerifyFor(token, aud string) (Principal, error) {
 	if err != nil {
 		return Principal{}, ErrClaims
 	}
-	return Principal{User: c.Sub, Tier: tier, Admin: c.Adm}, nil
+	return Principal{User: c.Sub, Tier: tier, Admin: c.Adm, JTI: c.Jti, Exp: c.Exp}, nil
 }
 
 func (s *Signer) mac(msg string) []byte {

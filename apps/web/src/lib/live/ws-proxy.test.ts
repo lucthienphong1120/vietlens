@@ -80,11 +80,15 @@ describe('attachWsProxy', () => {
       Origin: `http://127.0.0.1:${port}`,
       Cookie: 'better-auth.session_token=secret',
       Authorization: 'Bearer x',
+      'X-Forwarded-For': '203.0.113.9',
+      'X-Evil': 'drop-me',
     })
     expect(head).toMatch(/^HTTP\/1\.1 101/)
     expect(gw.seen[0].url).toBe('/ws')
     expect(gw.seen[0].headers.cookie).toBeUndefined()
     expect(gw.seen[0].headers.authorization).toBeUndefined()
+    expect(gw.seen[0].headers['x-evil']).toBeUndefined()
+    expect(gw.seen[0].headers['x-forwarded-for']).toBe('127.0.0.1')
     expect(gw.seen[0].headers['sec-websocket-key']).toBe('dGhlIHNhbXBsZSBub25jZQ==')
     const echoed = await new Promise<string>((r) => {
       sock.once('data', (d) => r(d.toString()))

@@ -46,6 +46,10 @@ func run(log *slog.Logger) error {
 	if *mint != "" {
 		return mintToken(signer, *mint)
 	}
+	wsSigner, err := auth.NewSigner([]byte(os.Getenv("HM_WS_SECRET")))
+	if err != nil {
+		return fmt.Errorf("HM_WS_SECRET: %w", err)
+	}
 
 	jwksURL, issuer := os.Getenv("HM_AUTH_JWKS_URL"), os.Getenv("HM_AUTH_ISSUER")
 	if jwksURL == "" || issuer == "" {
@@ -70,7 +74,7 @@ func run(log *slog.Logger) error {
 		pool = pg.Pool()
 	}
 	h.SetInfra(func(ctx context.Context) any { return infra.Collect(ctx, pool) })
-	if hub, board, closeRT := realtimeHandlers(ctx, st, signer, log); hub != nil {
+	if hub, board, closeRT := realtimeHandlers(ctx, st, wsSigner, log); hub != nil {
 		defer closeRT()
 		h.WithRealtime(hub, board)
 	}

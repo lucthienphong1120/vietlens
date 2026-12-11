@@ -7,6 +7,7 @@ Wants=postgresql@16-vietlens.service
 Type=simple
 User=vietlens
 Group=vietlens
+SupplementaryGroups=systemd-journal
 WorkingDirectory=/opt/vietlens
 EnvironmentFile=/opt/vietlens/.env.gateway
 ExecStart=/opt/vietlens/services/gateway/bin/api
@@ -15,6 +16,7 @@ RestartSec=3
 KillSignal=SIGTERM
 TimeoutStopSec=10
 NoNewPrivileges=true
+ProtectSystem=full
 PrivateTmp=true
 
 [Install]

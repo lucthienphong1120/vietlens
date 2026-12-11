@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"regexp"
@@ -37,6 +38,8 @@ const maxSubsPerClient = 200
 
 // maxClients bounds the whole hub; past it new sockets are closed with an error.
 const maxClients = 5000
+const maxClientsPerIP = 20
+const maxSubsPerSecond = 20
 
 // Hub fans Redis quote/index messages out to browser connections, per tier
 // (docs/03 §5.4): Free gets status only, Pro quotes without the book, Max all.
@@ -57,6 +60,7 @@ type Hub struct {
 
 	mu      sync.Mutex
 	clients map[*hubClient]struct{}
+	ips     map[string]int
 	full    map[string][]byte // latest payload per key ("q:HPG", "i:VNINDEX"), with book
 	lean    map[string][]byte // same without the book
 
@@ -73,6 +77,7 @@ func NewHub(v TokenVerifier, b Broker, log *slog.Logger) *Hub {
 		AuthTimeout: 5 * time.Second, Flush: 250 * time.Millisecond, DemandEvery: 10 * time.Second,
 		StatusEvery: 15 * time.Second, PingEvery: 25 * time.Second, Now: time.Now,
 		clients: map[*hubClient]struct{}{}, full: map[string][]byte{}, lean: map[string][]byte{},
+		ips:    map[string]int{},
 		listed: map[string]bool{},
 	}
 }
@@ -102,6 +107,18 @@ type hubClient struct {
 	syms    map[string]bool
 	indices bool
 	pending map[string][]byte
+
+	subWindow time.Time
+	subCount  int
+}
+
+func (c *hubClient) allowSub(now time.Time) bool {
+	if now.Sub(c.subWindow) >= time.Second {
+		c.subWindow = now
+		c.subCount = 0
+	}
+	c.subCount++
+	return c.subCount <= maxSubsPerSecond
 }
 
 func (c *hubClient) wants(key string) bool {
@@ -328,8 +345,23 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		fail()
 		return
 	}
+	if p.JTI == "" || p.Exp == 0 {
+		fail()
+		return
+	}
+	ttl := time.Until(time.Unix(p.Exp, 0))
+	if ttl <= 0 {
+		fail()
+		return
+	}
+	used, err := h.broker.ConsumeToken(ctx, p.JTI, ttl)
+	if err != nil || !used {
+		fail()
+		return
+	}
 	ent := entitlement.For(p.Tier)
 	cl := &hubClient{ent: ent, syms: map[string]bool{}, pending: map[string][]byte{}}
+	ip := clientIP(r)
 	h.mu.Lock()
 	if len(h.clients) >= maxClients {
 		h.mu.Unlock()
@@ -337,13 +369,32 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		c.Close(4429, "server full")
 		return
 	}
+	if ip != "" && h.ips[ip] >= maxClientsPerIP {
+		h.mu.Unlock()
+		_ = write([]byte(`{"type":"error","code":"ip_full"}`))
+		c.Close(4429, "too many connections from this address")
+		return
+	}
 	h.clients[cl] = struct{}{}
+	if ip != "" {
+		h.ips[ip]++
+	}
 	h.mu.Unlock()
 	defer func() {
 		h.mu.Lock()
 		delete(h.clients, cl)
+		if ip != "" {
+			h.ips[ip]--
+			if h.ips[ip] <= 0 {
+				delete(h.ips, ip)
+			}
+		}
 		h.mu.Unlock()
 	}()
+	timer := time.AfterFunc(time.Until(time.Unix(p.Exp, 0)), func() {
+		c.Close(4401, "token expired")
+	})
+	defer timer.Stop()
 	hello, _ := json.Marshal(map[string]any{"type": "hello", "tier": ent.Tier, "live": ent.RealtimeQuotes, "depth": ent.BoardDepth})
 	if write(hello) != nil || write(statusMsg(h.status(ctx), ent)) != nil {
 		return
@@ -362,6 +413,10 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		switch m.Op {
 		case "sub":
+			if !cl.allowSub(time.Now()) {
+				_ = write([]byte(`{"type":"error","code":"rate_limited"}`))
+				continue
+			}
 			if !h.subscribe(cl, m) {
 				_ = write([]byte(`{"type":"error","code":"sub_cap","cap":` + strconv.Itoa(maxSubsPerClient) + `}`))
 			}
@@ -376,6 +431,22 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			cl.mu.Unlock()
 		}
 	}
+}
+
+func clientIP(r *http.Request) string {
+	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+		if ip := strings.TrimSpace(strings.Split(xff, ",")[0]); ip != "" {
+			return ip
+		}
+	}
+	if ip := strings.TrimSpace(r.Header.Get("X-Real-IP")); ip != "" {
+		return ip
+	}
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err == nil {
+		return host
+	}
+	return ""
 }
 
 // subscribe adds symbols; false when some were refused by the per-client cap.

@@ -10,7 +10,8 @@ describe('mintLiveToken', () => {
     const tok = mintLiveToken({ tier: 'max' }, 1_800_000_000_000, SECRET)
     const [h, p, s] = tok.split('.')
     expect(decode(h)).toEqual({ alg: 'HS256', typ: 'JWT' })
-    expect(decode(p)).toEqual({
+    const body = decode(p)
+    expect(body).toMatchObject({
       iss: 'hm-web',
       aud: 'hm-ws',
       sub: '',
@@ -18,10 +19,11 @@ describe('mintLiveToken', () => {
       iat: 1_800_000_000,
       exp: 1_800_000_060,
     })
+    expect(body.jti).toMatch(/^[0-9a-f-]{36}$/)
     expect(s).toBe(createHmac('sha256', SECRET).update(`${h}.${p}`).digest('base64url'))
   })
 
   it('refuses a short secret', () => {
-    expect(() => mintLiveToken({ tier: 'pro' }, Date.now(), 'short')).toThrow(/HM_INTERNAL_SECRET/)
+    expect(() => mintLiveToken({ tier: 'pro' }, Date.now(), 'short')).toThrow(/HM_WS_SECRET/)
   })
 })

@@ -14,8 +14,6 @@ log() { printf '\n== %s\n' "$*"; }
 
 log "service user"
 id horsemoon >/dev/null 2>&1 || useradd --system --home "$ROOT" --shell /usr/sbin/nologin horsemoon
-# The Gateway's admin infra page reads the hm-* journals.
-usermod -aG systemd-journal horsemoon
 
 log "uv"
 command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin INSTALLER_NO_MODIFY_PATH=1 sh
@@ -24,10 +22,14 @@ log "env file"
 if [[ ! -f $ENV ]]; then
   cp "$APP/infra/prod/env.example" "$ENV"
   for v in POSTGRES_PASSWORD GATEWAY_DB_PASSWORD INGEST_DB_PASSWORD WEB_DB_PASSWORD \
-           ANALYTICS_DB_PASSWORD RT_DB_PASSWORD ALERTER_DB_PASSWORD HM_INTERNAL_SECRET REDIS_PASSWORD; do
+           ANALYTICS_DB_PASSWORD RT_DB_PASSWORD ALERTER_DB_PASSWORD HM_INTERNAL_SECRET \
+           HM_WS_SECRET REDIS_PASSWORD; do
     sed -i "s/@@$v@@/$(openssl rand -hex 24)/g" "$ENV"
   done
   echo "created $ENV with fresh passwords"
+fi
+if ! grep -q '^HM_WS_SECRET=' "$ENV"; then
+  printf '\nHM_WS_SECRET=%s\n' "$(openssl rand -hex 24)" >> "$ENV"
 fi
 sed -i "s#^HM_AUTH_JWKS_URL=.*#HM_AUTH_JWKS_URL=http://$WEB_IP:3000/api/auth/jwks#; s/@@WEB_TAILSCALE_IP@@/$WEB_IP/g" "$ENV"
 # Optional secrets handed over by deploy.sh (KEY=VALUE lines); fill only the ones still empty.

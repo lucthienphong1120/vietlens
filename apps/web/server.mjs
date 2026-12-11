@@ -14,7 +14,7 @@ const types = {
 }
 const server = serve({
   port: Number(process.env.PORT || 3000),
-  hostname: process.env.HOST || '0.0.0.0',
+  hostname: process.env.HOST || '127.0.0.1',
   fetch: async (request) => {
     let path
     try {

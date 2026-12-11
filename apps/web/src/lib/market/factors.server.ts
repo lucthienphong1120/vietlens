@@ -40,6 +40,7 @@ export const JOB_ERRORS = {
   401: SIGN_IN,
   403: 'Backtest tùy chỉnh cần gói Max.',
   409: 'Bạn đang có một backtest chờ hoặc đang chạy.',
+  429: 'Bạn đã đạt giới hạn backtest trong ngày.',
   413: 'Tham số quá lớn.',
   outage: 'Máy chủ dữ liệu không phản hồi. Thử lại sau.',
   submitOutage: 'Chưa nhận được phản hồi; backtest có thể đã được xếp hàng. Bấm Làm mới để xem.',
@@ -290,5 +291,7 @@ export async function submitBacktestJob(
   if (r.ok) return toJob(r.data)
   if (r.status === 400 || r.status === 401 || r.status === 413)
     console.warn(`gateway job submit rejected status=${r.status} code=${r.code}`)
-  throw new UserError(JOB_ERRORS[r.status as 400 | 401 | 403 | 409 | 413] ?? JOB_ERRORS.outage)
+  throw new UserError(
+    JOB_ERRORS[r.status as 400 | 401 | 403 | 409 | 413 | 429] ?? JOB_ERRORS.outage,
+  )
 }

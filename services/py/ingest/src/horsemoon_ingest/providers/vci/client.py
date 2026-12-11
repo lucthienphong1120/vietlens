@@ -31,6 +31,7 @@ HEADERS = {
 }
 SECTIONS = ("BALANCE_SHEET", "INCOME_STATEMENT", "CASH_FLOW")
 PRICE_HISTORY_PAGE = 1000  # live API returns at most 1000 rows whatever `size` asks
+MAX_RESPONSE_BYTES = 8 * 1024 * 1024  # reject an oversized answer before parsing it
 
 
 class VciError(RuntimeError):
@@ -113,6 +114,8 @@ class VciClient:
         if r.status_code in BLOCK_STATUSES:
             self._blocked.add(host)
             raise HostBlocked(f"{host} answered {r.status_code}")
+        if len(r.content) > MAX_RESPONSE_BYTES:
+            raise VciError(f"{path}: response over {MAX_RESPONSE_BYTES} bytes")
         r.raise_for_status()
         return r.json()
 

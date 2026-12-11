@@ -1,0 +1,22 @@
+[Unit]
+Description=VietLens Web Push worker
+After=network.target postgresql@16-vietlens.service
+Wants=postgresql@16-vietlens.service
+
+[Service]
+Type=simple
+User=vietlens
+Group=vietlens
+WorkingDirectory=/opt/vietlens/apps/web
+EnvironmentFile=/opt/vietlens/.env.push
+ExecStart=/usr/bin/node scripts/push-worker.mjs
+Restart=always
+RestartSec=10
+KillSignal=SIGTERM
+TimeoutStopSec=10
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -25,10 +25,15 @@ type memBroker struct {
 	mu     sync.Mutex
 	demand []string
 	status FeedStatus
+	used   map[string]bool
 }
 
 func newMemBroker() *memBroker {
-	return &memBroker{ch: make(chan BrokerMsg, 64), status: FeedStatus{State: "ws", Session: SessionMorning, TS: time.Now()}}
+	return &memBroker{
+		ch:     make(chan BrokerMsg, 64),
+		status: FeedStatus{State: "ws", Session: SessionMorning, TS: time.Now()},
+		used:   map[string]bool{},
+	}
 }
 func (b *memBroker) Subscribe(context.Context) (<-chan BrokerMsg, error) { return b.ch, nil }
 func (b *memBroker) ReportDemand(_ context.Context, s []string, _ time.Time) error {
@@ -38,6 +43,15 @@ func (b *memBroker) ReportDemand(_ context.Context, s []string, _ time.Time) err
 	return nil
 }
 func (b *memBroker) Status(context.Context) (FeedStatus, error) { return b.status, nil }
+func (b *memBroker) ConsumeToken(_ context.Context, jti string, _ time.Duration) (bool, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.used[jti] {
+		return false, nil
+	}
+	b.used[jti] = true
+	return true, nil
+}
 func (b *memBroker) demanded() []string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -127,6 +141,23 @@ func TestHubRejectsGatewayAudience(t *testing.T) {
 	c.send(map[string]any{"op": "auth", "token": gw})
 	if m := c.next("error", 2*time.Second); m == nil || m["code"] != "unauthorized" {
 		t.Fatalf("got %v, want error unauthorized", m)
+	}
+}
+
+func TestHubRejectsReplayedToken(t *testing.T) {
+	_, s, url := startHub(t)
+	tok := token(t, s, entitlement.Pro, auth.AudienceWS)
+	first := dial(t, url)
+	first.send(map[string]any{"op": "auth", "token": tok})
+	if hello := first.next("hello", 2*time.Second); hello == nil {
+		t.Fatal("first connection was not authenticated")
+	}
+	first.c.Close(websocket.StatusNormalClosure, "")
+
+	second := dial(t, url)
+	second.send(map[string]any{"op": "auth", "token": tok})
+	if m := second.next("error", 2*time.Second); m == nil || m["code"] != "unauthorized" {
+		t.Fatalf("replayed token got %v, want error unauthorized", m)
 	}
 }
 

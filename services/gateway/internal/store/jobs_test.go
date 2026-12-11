@@ -86,6 +86,20 @@ INSERT INTO app.jobs (owner_id, kind, params, status, attempts, started_at, fini
   ('u_5', 'custom_backtest', '{"nav": 5}', 'failed', 2, now(), now(), NULL, 'grid too big');
 `
 
+func TestEnqueueJobDailyQuota(t *testing.T) {
+	pg, ctx := openStoreDB(t, jobUsers+`
+INSERT INTO app.jobs (owner_id, kind, params, status, finished_at)
+SELECT 'u_1', 'custom_backtest', '{}'::jsonb, 'ok', now()
+FROM generate_series(1, 20);
+`)
+	if _, err := pg.EnqueueJob(ctx, "u_1", json.RawMessage(`{}`)); !errors.Is(err, ErrJobQuota) {
+		t.Fatalf("enqueue at the daily quota = %v, want ErrJobQuota", err)
+	}
+	if _, err := pg.EnqueueJob(ctx, "u_2", json.RawMessage(`{}`)); err != nil {
+		t.Fatalf("another owner must still enqueue: %v", err)
+	}
+}
+
 func TestLatestJobOwnerScopedAndCapped(t *testing.T) {
 	pg, ctx := openStoreDB(t, latestSeed)
 

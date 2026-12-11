@@ -130,6 +130,18 @@ func TestPassOnceAndQuiet(t *testing.T) {
 		}
 	})
 
+	t.Run("push is queued for the push worker", func(t *testing.T) {
+		rc := newRule(true, Prefs{})
+		rc.Channels = []string{"push"}
+		s := &fakeStore{rules: []RuleCtx{rc}, facts: Facts{Price: fp(29)}}
+		if _, err := newEngine(s, &fakeMailer{}, day).Pass(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if d, _ := s.byChannel("push"); d.Status != "queued" || d.Error != "" {
+			t.Fatalf("push delivery = %+v, want queued", d)
+		}
+	})
+
 	t.Run("quiet hours queue then flush", func(t *testing.T) {
 		s := &fakeStore{rules: []RuleCtx{newRule(true, quiet)}, facts: Facts{Price: fp(29)}}
 		m := &fakeMailer{}

@@ -12,10 +12,14 @@ import (
 
 // ErrJobActive: the owner already has a queued or running job (unique index, SQLSTATE 23505).
 // ErrUnknownOwner: the owner is not in app.users (foreign key, SQLSTATE 23503).
+// ErrJobQuota: the owner reached the daily custom-backtest quota.
 var (
 	ErrJobActive    = errors.New("store: owner already has an active job")
 	ErrUnknownOwner = errors.New("store: unknown job owner")
+	ErrJobQuota     = errors.New("store: daily job quota reached")
 )
+
+const maxJobsPerDay = 20
 
 // JobStore enqueues user jobs and reads the owner's latest one. The Gateway has only column INSERT
 // (owner_id, kind, params) on app.jobs.
@@ -41,9 +45,26 @@ func scanJob(row pgx.Row) (domain.Job, error) {
 }
 
 func (p *Postgres) EnqueueJob(ctx context.Context, owner string, params json.RawMessage) (domain.Job, error) {
-	j, err := scanJob(p.pool.QueryRow(ctx,
-		`INSERT INTO app.jobs (owner_id, kind, params) VALUES ($1, 'custom_backtest', $2) RETURNING `+jobCols,
-		owner, []byte(params)))
+	var j domain.Job
+	err := p.withJobOwner(ctx, owner, func(tx pgx.Tx) error {
+		var today int
+		if err := tx.QueryRow(ctx,
+			`SELECT count(*) FROM app.jobs
+			  WHERE owner_id = $1
+			    AND (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+			      = (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date`,
+			owner).Scan(&today); err != nil {
+			return err
+		}
+		if today >= maxJobsPerDay {
+			return ErrJobQuota
+		}
+		var err error
+		j, err = scanJob(tx.QueryRow(ctx,
+			`INSERT INTO app.jobs (owner_id, kind, params) VALUES ($1, 'custom_backtest', $2) RETURNING `+jobCols,
+			owner, []byte(params)))
+		return err
+	})
 	var pe *pgconn.PgError
 	if errors.As(err, &pe) {
 		switch pe.Code {
@@ -57,13 +78,39 @@ func (p *Postgres) EnqueueJob(ctx context.Context, owner string, params json.Raw
 }
 
 func (p *Postgres) LatestJob(ctx context.Context, owner string) (*domain.Job, error) {
-	j, err := scanJob(p.pool.QueryRow(ctx,
-		`SELECT `+jobCols+` FROM app.jobs WHERE owner_id = $1 ORDER BY id DESC LIMIT 1`, owner))
+	var j *domain.Job
+	err := p.withJobOwner(ctx, owner, func(tx pgx.Tx) error {
+		got, err := scanJob(tx.QueryRow(ctx,
+			`SELECT `+jobCols+` FROM app.jobs WHERE owner_id = $1 ORDER BY id DESC LIMIT 1`, owner))
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		j = &got
+		return nil
+	})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	return &j, nil
+	return j, nil
+}
+
+func (p *Postgres) withJobOwner(ctx context.Context, owner string, fn func(pgx.Tx) error) error {
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	if _, err := tx.Exec(ctx, `SELECT set_config('hm.owner_id', $1, true)`, owner); err != nil {
+		return err
+	}
+	if err := fn(tx); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }

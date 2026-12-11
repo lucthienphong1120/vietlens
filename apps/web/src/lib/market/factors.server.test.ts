@@ -499,6 +499,11 @@ describe('factors.server', () => {
       expect(msg).toBe('Bạn đang có một backtest chờ hoặc đang chạy.')
     })
 
+    it('429 job_quota becomes the daily-limit message', async () => {
+      const msg = await userError(submit(429, 'job_quota').run())
+      expect(msg).toBe('Bạn đã đạt giới hạn backtest trong ngày.')
+    })
+
     it('403 becomes the Max message', async () => {
       expect(await userError(submit(403, 'forbidden').run())).toBe(
         'Backtest tùy chỉnh cần gói Max.',

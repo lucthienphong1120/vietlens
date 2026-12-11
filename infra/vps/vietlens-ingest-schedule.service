@@ -13,6 +13,7 @@ ExecStart=/usr/local/bin/uv run hm-ingest schedule
 Restart=always
 RestartSec=10
 NoNewPrivileges=true
+ProtectSystem=full
 PrivateTmp=true
 
 [Install]

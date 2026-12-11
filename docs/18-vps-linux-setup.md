@@ -171,12 +171,13 @@ Các giá trị bắt buộc:
 
 - `WEB_DATABASE_URL`: `postgres://hm_web:<mật khẩu trong .webdbpw>@127.0.0.1:5433/$DB_NAME?sslmode=disable`
 - `BETTER_AUTH_URL`: đúng origin công khai, ví dụ `https://vietlens.example.com`
-- `BETTER_AUTH_SECRET`, `HM_INTERNAL_SECRET`: mỗi giá trị ≥ 32 ký tự, sinh bằng `openssl rand -hex 32`
+- `BETTER_AUTH_SECRET`, `HM_INTERNAL_SECRET`, `HM_WS_SECRET`: mỗi giá trị ≥ 32 ký tự, sinh bằng `openssl rand -hex 32`
 - `SMTP_URL`: `smtp://127.0.0.1:1025` nếu dùng Mailpit
 - `DEMO_EMAIL`, `DEMO_PASSWORD`: tài khoản demo tạo một lần
 - `HM_ADMIN_EMAILS`: email đã xác minh được làm admin (cách nhau bằng dấu phẩy); để trống nếu chưa cần
 - `HM_MARKET_SOURCE`: `snapshot` cho lần chạy đầu; đổi sang `gateway` sau khi dựng Go gateway và đặt `HM_GATEWAY_URL`
 - `HM_DEFAULT_TIER`: `free`, `pro` hoặc `max` cho khách và user chưa có subscription (mặc định `max`)
+- `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT`: public key và liên hệ cho Web Push; private key đặt trong `.env.push` của worker
 
 Chạy migration (idempotent, ghi nhớ từng file trong `public.hm_migrations`):
 
@@ -434,7 +435,7 @@ sudo -u postgres pg_dump -p 5433 -Fc vietlens > /var/backups/vietlens-$(date +%F
 - Không commit `.env.runtime`, `.dbpw` hay bất kỳ file chứa mật khẩu.
 - Database và Mailpit chỉ nghe `127.0.0.1`; không mở cổng 5433/1025/8025 ra ngoài.
 - Đổi `DEMO_PASSWORD` hoặc xoá tài khoản demo trước khi public.
-- `BETTER_AUTH_SECRET` và `HM_INTERNAL_SECRET` mỗi giá trị ≥ 32 ký tự; đổi cả hai khi nghi ngờ lộ.
+- `BETTER_AUTH_SECRET`, `HM_INTERNAL_SECRET` và `HM_WS_SECRET` mỗi giá trị ≥ 32 ký tự; đổi cả ba khi nghi ngờ lộ.
 - Giữ `limit_req` ở nginx và cân nhắc giới hạn số request đăng nhập.
 - Cấp chứng chỉ HTTPS trước khi cho người dùng đăng nhập thật.
 

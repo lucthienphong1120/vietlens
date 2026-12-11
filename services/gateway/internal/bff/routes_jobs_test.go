@@ -101,6 +101,7 @@ func TestPostBacktestJobStatuses(t *testing.T) {
 		{"invalid JSON is 400", "u_1", entitlement.Max, `{"nav":`, nil, 400, "bad_params", 0},
 		{"non-object is 400", "u_1", entitlement.Max, `[]`, nil, 400, "bad_params", 0},
 		{"active job is 409", "u_1", entitlement.Max, `{}`, store.ErrJobActive, 409, "job_active", 1},
+		{"daily quota is 429", "u_1", entitlement.Max, `{}`, store.ErrJobQuota, 429, "job_quota", 1},
 		{"unknown owner is 401", "u_1", entitlement.Max, `{}`, store.ErrUnknownOwner, 401, "unauthorized", 1},
 		{"other store error is 503", "u_1", entitlement.Max, `{}`, errors.New("db down"), 503, "unavailable", 1},
 		{"max accepted", "u_1", entitlement.Max, `{}`, nil, 202, "", 1},

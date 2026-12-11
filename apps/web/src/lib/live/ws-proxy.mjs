@@ -2,12 +2,20 @@
 // Plain .mjs so server.mjs (production, srvx) can import it without a build step;
 // dev uses Vite's own `server.proxy['/ws']`.
 //
-// It forwards the upgrade request byte-for-byte after the headers, so the gateway
-// does the WebSocket handshake. It drops cookies and credentials (the hub
-// authenticates in-band with a 60 s token) and refuses cross-origin upgrades.
+// It forwards only the WebSocket handshake headers, drops cookies/credentials
+// (the hub authenticates in-band with a one-time token), rewrites the client IP
+// and refuses cross-origin upgrades.
 import { connect } from 'node:net'
 
-const DROP = new Set(['host', 'cookie', 'authorization', 'proxy-authorization', 'x-forwarded-for'])
+const ALLOW = new Set([
+  'upgrade',
+  'connection',
+  'sec-websocket-key',
+  'sec-websocket-version',
+  'sec-websocket-protocol',
+  'sec-websocket-extensions',
+  'origin',
+])
 
 function reply(socket, status, text) {
   socket.end(`HTTP/1.1 ${status} ${text}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`)
@@ -49,7 +57,7 @@ export function attachWsProxy(server, { target, path = '/ws' }) {
       open = true
       const lines = [`GET ${path} HTTP/1.1`, `Host: ${t.host}`]
       for (const [k, v] of Object.entries(req.headers)) {
-        if (DROP.has(k) || k.startsWith('x-hm-') || v === undefined) continue
+        if (!ALLOW.has(k) || v === undefined) continue
         for (const one of Array.isArray(v) ? v : [v]) lines.push(`${k}: ${one}`)
       }
       lines.push(`x-forwarded-for: ${socket.remoteAddress ?? ''}`)

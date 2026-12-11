@@ -60,6 +60,8 @@ func (h *Handler) postBacktestJob(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case errors.Is(err, store.ErrJobActive):
 		writeError(w, http.StatusConflict, "job_active", "đang có một backtest chạy hoặc chờ chạy")
+	case errors.Is(err, store.ErrJobQuota):
+		writeError(w, http.StatusTooManyRequests, "job_quota", "đã đạt giới hạn backtest trong ngày")
 	case errors.Is(err, store.ErrUnknownOwner):
 		writeError(w, http.StatusUnauthorized, "unauthorized", "unknown user")
 	case err != nil:

@@ -48,6 +48,7 @@ services:
       dockerfile: docker/web.Dockerfile
     environment:
       PORT: "3000"
+      HOST: 0.0.0.0
       NODE_ENV: production
       # Migrations need the owner role; the app runs as hm_web (see 0002/0021).
       MIGRATE_DATABASE_URL: postgres://vietlens:${POSTGRES_PASSWORD}@postgres:5432/vietlens?sslmode=disable
