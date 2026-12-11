@@ -74,6 +74,18 @@ const legacySchema = z
 const LEGACY_KEYS = ['alerts', 'notify', 'agents', 'agentRuns'] as const
 const hasLegacy = (raw: unknown) =>
   !!raw && typeof raw === 'object' && LEGACY_KEYS.some((k) => k in (raw as object))
+const WORKSPACE_KEYS = [
+  'watchlist',
+  'trades',
+  'journal',
+  'settings',
+  'screens',
+  'comparisons',
+] as const
+const hasWorkspace = (raw: unknown) =>
+  !!raw && typeof raw === 'object' && WORKSPACE_KEYS.some((k) => k in (raw as object))
+const hasBlobData = (raw: unknown) =>
+  !!raw && typeof raw === 'object' && Object.keys(raw as object).length > 0
 
 const num = (v: unknown) => {
   const n = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(',', '.'))
@@ -170,8 +182,154 @@ async function migrateLegacy(client: pg.PoolClient, owner: string, raw: unknown)
   }
 }
 
-/** Moves legacy keys into app tables and rewrites the blob without them, in one transaction. */
-async function migrateBlob(owner: string): Promise<{ revision: number; data: unknown } | null> {
+/** Replaces the owner's rows with `data`; deletes are bounded to ids no longer present. */
+async function writeParts(client: pg.PoolClient, owner: string, data: Workspace) {
+  await client.query(
+    `INSERT INTO app.workspace_settings(owner_id,name,style,capital) VALUES($1,$2,$3,$4)
+     ON CONFLICT (owner_id) DO UPDATE SET name=EXCLUDED.name, style=EXCLUDED.style,
+       capital=EXCLUDED.capital, updated_at=now()`,
+    [owner, data.settings.name, data.settings.style, data.settings.capital],
+  )
+
+  const watchlist = data.watchlist.map((x, ord) => ({ ...x, ord }))
+  await client.query(
+    'DELETE FROM app.watchlist_items WHERE owner_id=$1 AND symbol <> ALL($2::text[])',
+    [owner, data.watchlist.map((x) => x.symbol)],
+  )
+  await client.query(
+    `INSERT INTO app.watchlist_items(owner_id,symbol,target,note,ord)
+     SELECT $1, x.symbol, x.target, x.note, x.ord
+     FROM jsonb_to_recordset($2::jsonb) AS x(symbol text, target numeric, note text, ord int)
+     ON CONFLICT (owner_id,symbol) DO UPDATE SET
+       target=EXCLUDED.target, note=EXCLUDED.note, ord=EXCLUDED.ord`,
+    [owner, JSON.stringify(watchlist)],
+  )
+
+  const trades = data.trades.map((x, ord) => ({ ...x, ord }))
+  await client.query('DELETE FROM app.trades WHERE owner_id=$1 AND id <> ALL($2::text[])', [
+    owner,
+    data.trades.map((x) => x.id),
+  ])
+  await client.query(
+    `INSERT INTO app.trades(owner_id,id,symbol,side,quantity,price,fees,trade_date,note,ord)
+     SELECT $1, x.id, x.symbol, x.side, x.quantity, x.price, x.fees, x."date", x.note, x.ord
+     FROM jsonb_to_recordset($2::jsonb) AS x(id text, symbol text, side text, quantity bigint,
+       price numeric, fees numeric, "date" date, note text, ord int)
+     ON CONFLICT (owner_id,id) DO UPDATE SET
+       symbol=EXCLUDED.symbol, side=EXCLUDED.side, quantity=EXCLUDED.quantity,
+       price=EXCLUDED.price, fees=EXCLUDED.fees, trade_date=EXCLUDED.trade_date,
+       note=EXCLUDED.note, ord=EXCLUDED.ord`,
+    [owner, JSON.stringify(trades)],
+  )
+
+  const journal = data.journal.map((x, ord) => ({
+    ...x,
+    symbol: x.symbol || null,
+    ord,
+  }))
+  await client.query('DELETE FROM app.journal_notes WHERE owner_id=$1 AND id <> ALL($2::text[])', [
+    owner,
+    data.journal.map((x) => x.id),
+  ])
+  await client.query(
+    `INSERT INTO app.journal_notes(owner_id,id,title,symbol,body,status,tags,updated_at,invalid,
+       entry,stop,target,outcome,result,lesson,events,ord)
+     SELECT $1, x.id, x.title, x.symbol, x.body, x.status, x.tags, x."updatedAt", x.invalid,
+       x.entry, x.stop, x.target, x.outcome, x.result, x.lesson, x.events, x.ord
+     FROM jsonb_to_recordset($2::jsonb) AS x(id text, title text, symbol text, body text,
+       status text, tags jsonb, "updatedAt" timestamptz, invalid text, entry numeric,
+       stop numeric, target numeric, outcome text, result numeric, lesson text,
+       events jsonb, ord int)
+     ON CONFLICT (owner_id,id) DO UPDATE SET
+       title=EXCLUDED.title, symbol=EXCLUDED.symbol, body=EXCLUDED.body,
+       status=EXCLUDED.status, tags=EXCLUDED.tags, updated_at=EXCLUDED.updated_at,
+       invalid=EXCLUDED.invalid, entry=EXCLUDED.entry, stop=EXCLUDED.stop,
+       target=EXCLUDED.target, outcome=EXCLUDED.outcome, result=EXCLUDED.result,
+       lesson=EXCLUDED.lesson, events=EXCLUDED.events, ord=EXCLUDED.ord`,
+    [owner, JSON.stringify(journal)],
+  )
+
+  const screens = data.screens.map((x, ord) => ({ ...x, ord }))
+  await client.query('DELETE FROM app.saved_screens WHERE owner_id=$1 AND id <> ALL($2::text[])', [
+    owner,
+    data.screens.map((x) => x.id),
+  ])
+  await client.query(
+    `INSERT INTO app.saved_screens(owner_id,id,name,criteria,notify,created_at,ord)
+     SELECT $1, x.id, x.name, x.criteria, x.notify, x."createdAt", x.ord
+     FROM jsonb_to_recordset($2::jsonb) AS x(id text, name text, criteria jsonb,
+       notify boolean, "createdAt" timestamptz, ord int)
+     ON CONFLICT (owner_id,id) DO UPDATE SET
+       name=EXCLUDED.name, criteria=EXCLUDED.criteria, notify=EXCLUDED.notify,
+       created_at=EXCLUDED.created_at, ord=EXCLUDED.ord`,
+    [owner, JSON.stringify(screens)],
+  )
+
+  const comparisons = data.comparisons.map((x, ord) => ({ ...x, ord }))
+  await client.query(
+    'DELETE FROM app.saved_comparisons WHERE owner_id=$1 AND id <> ALL($2::text[])',
+    [owner, data.comparisons.map((x) => x.id)],
+  )
+  await client.query(
+    `INSERT INTO app.saved_comparisons(owner_id,id,name,symbols,created_at,ord)
+     SELECT $1, x.id, x.name, x.symbols, x."createdAt", x.ord
+     FROM jsonb_to_recordset($2::jsonb) AS x(id text, name text, symbols jsonb,
+       "createdAt" timestamptz, ord int)
+     ON CONFLICT (owner_id,id) DO UPDATE SET
+       name=EXCLUDED.name, symbols=EXCLUDED.symbols,
+       created_at=EXCLUDED.created_at, ord=EXCLUDED.ord`,
+    [owner, JSON.stringify(comparisons)],
+  )
+}
+
+async function readParts(owner: string, name: string): Promise<Workspace> {
+  const { rows } = await getPool().query<{
+    settings: unknown
+    watchlist: unknown
+    trades: unknown
+    journal: unknown
+    screens: unknown
+    comparisons: unknown
+  }>(
+    `SELECT
+       (SELECT jsonb_build_object('name', s.name, 'style', s.style, 'capital', s.capital)
+          FROM app.workspace_settings s WHERE s.owner_id=$1) AS settings,
+       (SELECT COALESCE(jsonb_agg(jsonb_build_object(
+          'symbol', x.symbol, 'target', x.target, 'note', x.note) ORDER BY x.ord), '[]'::jsonb)
+          FROM app.watchlist_items x WHERE x.owner_id=$1) AS watchlist,
+       (SELECT COALESCE(jsonb_agg(jsonb_build_object(
+          'id', x.id, 'symbol', x.symbol, 'side', x.side, 'quantity', x.quantity,
+          'price', x.price, 'fees', x.fees, 'date', x.trade_date, 'note', x.note) ORDER BY x.ord), '[]'::jsonb)
+          FROM app.trades x WHERE x.owner_id=$1) AS trades,
+       (SELECT COALESCE(jsonb_agg(jsonb_build_object(
+          'id', x.id, 'title', x.title, 'symbol', COALESCE(x.symbol, ''), 'body', x.body,
+          'status', x.status, 'tags', x.tags, 'updatedAt', x.updated_at, 'invalid', x.invalid,
+          'entry', x.entry, 'stop', x.stop, 'target', x.target, 'outcome', x.outcome,
+          'result', x.result, 'lesson', x.lesson, 'events', x.events) ORDER BY x.ord), '[]'::jsonb)
+          FROM app.journal_notes x WHERE x.owner_id=$1) AS journal,
+       (SELECT COALESCE(jsonb_agg(jsonb_build_object(
+          'id', x.id, 'name', x.name, 'criteria', x.criteria, 'notify', x.notify,
+          'createdAt', x.created_at) ORDER BY x.ord), '[]'::jsonb)
+          FROM app.saved_screens x WHERE x.owner_id=$1) AS screens,
+       (SELECT COALESCE(jsonb_agg(jsonb_build_object(
+          'id', x.id, 'name', x.name, 'symbols', x.symbols,
+          'createdAt', x.created_at) ORDER BY x.ord), '[]'::jsonb)
+          FROM app.saved_comparisons x WHERE x.owner_id=$1) AS comparisons`,
+    [owner],
+  )
+  const r = rows[0]
+  return workspaceSchema.parse({
+    settings: r?.settings ?? { name, style: 'medium', capital: 0 },
+    watchlist: r?.watchlist ?? [],
+    trades: r?.trades ?? [],
+    journal: r?.journal ?? [],
+    screens: r?.screens ?? [],
+    comparisons: r?.comparisons ?? [],
+  })
+}
+
+/** Moves an old blob into app tables and clears it, in one transaction. */
+async function migrateBlob(owner: string): Promise<{ revision: number } | null> {
   const client = await getPool().connect()
   let broken: Error | undefined
   try {
@@ -181,18 +339,20 @@ async function migrateBlob(owner: string): Promise<{ revision: number; data: unk
       [owner],
     )
     const row = rows[0] as { revision: number; data: unknown } | undefined
-    if (!row || !hasLegacy(row.data)) {
+    if (!row || !hasBlobData(row.data)) {
       await client.query('COMMIT')
-      return row ?? null
+      return row ? { revision: row.revision } : null
     }
-    await migrateLegacy(client, owner, row.data)
-    const data = workspaceSchema.parse(row.data)
+    const legacy = hasLegacy(row.data)
+    if (hasWorkspace(row.data) || !legacy)
+      await writeParts(client, owner, workspaceSchema.parse(row.data))
+    if (legacy) await migrateLegacy(client, owner, row.data)
     await client.query(
-      'UPDATE app.workspaces SET data=$1,revision=revision+1,updated_at=now() WHERE owner_id=$2',
-      [JSON.stringify(data), owner],
+      "UPDATE app.workspaces SET data='{}'::jsonb,revision=revision+1,updated_at=now() WHERE owner_id=$1",
+      [owner],
     )
     await client.query('COMMIT')
-    return { revision: row.revision + 1, data }
+    return { revision: row.revision + 1 }
   } catch (error) {
     await client.query('ROLLBACK').catch((e: unknown) => {
       broken = e instanceof Error ? e : new Error(String(e))
@@ -212,7 +372,11 @@ export async function readWorkspace() {
       [user.id],
     )
     let row = rows[0] as { revision: number; data: unknown } | undefined
-    if (row && hasLegacy(row.data)) row = (await migrateBlob(user.id)) ?? undefined
+    if (row && hasBlobData(row.data)) {
+      const migrated = await migrateBlob(user.id)
+      if (migrated) row = { ...row, revision: migrated.revision }
+    }
+    const data = row ? await readParts(user.id, user.name) : emptyWorkspace(user.name)
     // The agents worker lives in this process; the first signed-in read starts it.
     void import('./agents-worker.server')
       .then((m) => m.ensureAgentsWorker())
@@ -220,7 +384,7 @@ export async function readWorkspace() {
     return {
       profile: { name: user.name, email: user.email, isAdmin: isAdmin(user) },
       revision: row?.revision || 0,
-      data: row ? workspaceSchema.parse(row.data) : emptyWorkspace(user.name),
+      data,
     }
   } catch (error) {
     throw generic('workspace read failed', 'Không thể tải dữ liệu.', error)
@@ -263,14 +427,15 @@ export async function writeWorkspace(data: Workspace, revision: number) {
   try {
     await client.query('BEGIN')
     await client.query(
-      'INSERT INTO app.workspaces(owner_id,data,revision) VALUES($1,$2,0) ON CONFLICT DO NOTHING',
-      [user.id, JSON.stringify(emptyWorkspace(user.name))],
+      "INSERT INTO app.workspaces(owner_id,data,revision) VALUES($1,'{}'::jsonb,0) ON CONFLICT DO NOTHING",
+      [user.id],
     )
     const result = await client.query(
-      'UPDATE app.workspaces SET data=$1,revision=revision+1,updated_at=now() WHERE owner_id=$2 AND revision=$3',
-      [JSON.stringify(data), user.id, revision],
+      "UPDATE app.workspaces SET data='{}'::jsonb,revision=revision+1,updated_at=now() WHERE owner_id=$1 AND revision=$2",
+      [user.id, revision],
     )
     if (result.rowCount !== 1) throw new Error(CONFLICT)
+    await writeParts(client, user.id, data)
     await client.query('UPDATE app.users SET name=$1, updated_at=now() WHERE id=$2', [
       data.settings.name,
       user.id,

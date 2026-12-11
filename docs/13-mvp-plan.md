@@ -11,7 +11,7 @@
 | D1 | **Realtime = DNSE LightSpeed V2 WebSocket** (`DNSE_API_KEY/SECRET` trong `infra/.env`). Fallback: poll REST DNSE. Chỉ dùng nội bộ/dev cho tới khi có văn bản DNSE (`08` §1.5) | Q5 |
 | D2 | Đường realtime tới browser: `ingest-rt` (Go) → Redis pub/sub → WS hub trong Gateway → web proxy `/ws` cùng origin, token ngắn hạn do web ký. Free không nhận đẩy realtime (trễ 15 phút theo `entitlements.yaml`) | Q5 |
 | D3 | **Hỏi AI / Agents = engine quy tắc chạy phía server** (TypeScript, `features/ai/engine.ts` chuyển sang server, đọc dữ liệu thật qua Gateway). Không gọi LLM | Q7, Q8 |
-| D4 | Workspace tách theo người tiêu thụ (`12` Q3): `alerts`, `notify`, `agents`, `agentRuns` sang bảng `app.*` (0004); phần còn lại giữ blob | Q3 |
+| D4 | Workspace tách theo người tiêu thụ (`12` Q3): `alerts`, `notify`, `agents`, `agentRuns` sang bảng `app.*` (0004); watchlist/trades/journal/settings/screens/comparisons sang `app.workspace_*` (0022) | Q3 |
 | D5 | `MarketContext` thay bằng endpoint riêng cho từng trang; trang cần toàn vũ trụ dùng `/internal/v1/universe` (hàng gọn, cache theo tier) | Q4 |
 | D6 | Hạn mức gói đọc từ `entitlements.yaml`; bộ đếm (Free 5 mã/ngày, AI 10 câu/ngày) ở `app.usage_counters` | Q9 (một phần) |
 | D7 | Nguồn EOD/BCTC/hồ sơ/tin: VCI clean-room (đã có) + DNSE REST. Vĩ mô: nguồn công khai (SBV, GSO, Vietcombank tỷ giá). Tin: summary + link nguồn, không đăng lại toàn văn | K7 |

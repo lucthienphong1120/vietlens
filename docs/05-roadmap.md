@@ -12,7 +12,7 @@
 - [x] Tạo monorepo: `apps/web` (move frontend hiện có), `services/gateway`, `services/py`, `packages/contracts`, `infra/docker-compose.yml`
 - [x] `Taskfile.yml`: `task infra:up` (postgres+timescale, redis, nats, minio, mailpit), `task dev` (web + gateway), `task test`, `task lint`. Chưa chạy thử `infra:up` trên máy dev
 - [ ] Contracts + codegen (Go/Py/TS) cho `Symbol, Bar, Quote`: schema xong (12 schema + OpenAPI + `entitlements.yaml`, có `contracts:check`). **Codegen TS xong** (`openapi-typescript` → `gen/ts/gateway.ts`, web import `@horsemoon/contracts/gateway`, ADR 0003). Go/Pydantic vẫn viết tay
-- [x] Migrations: `symbols, ohlcv_daily, trading_calendar, users, sessions`: bảng thị trường ở `0001_init.sql`, bảng người dùng/phiên ở `0002_app_auth.sql` (ADR 0002). Hiện có 19 file migration, mới nhất `0021_app_role_grants.sql`
+- [x] Migrations: `symbols, ohlcv_daily, trading_calendar, users, sessions`: bảng thị trường ở `0001_init.sql`, bảng người dùng/phiên ở `0002_app_auth.sql` (ADR 0002). Hiện có 20 file migration, mới nhất `0022_workspace_tables.sql`
 - [x] Rà soát tài liệu API và tình trạng adapter (DNSE, SSI, TCBS, FHSC, Vnstock/VCI/KBS, FiinGroup). Kết quả ở `08-api-providers.md` và `16-provider-selection.md`
 - [ ] **Spike kiểm thử thực tế** với key thật, theo checklist ở `08-api-providers.md` §5. Ưu tiên quyền/quota, DNSE negotiated streams, SSI rate-limit/adjusted price, TCBS token/key lifecycle, FHSC fundamentals/flows và VCI quality. Cập nhật `04-data-sources.md`
 - [ ] **Gửi văn bản hỏi DNSE, SSI, TCBS và FHSC** về quyền hiển thị dữ liệu cho người dùng cuối: phí, điều kiện, dữ liệu đã xử lý và phạm vi key. Song song, xin báo giá datafeed (FiinGroup / nhà cung cấp khác)
@@ -43,7 +43,7 @@
 - [ ] Notify: email + Telegram bot + Web Push. **Email + in-app xong** (SMTP STARTTLS, giờ yên lặng, `4230c95`); **Telegram xong** (bot long-poll trong `cmd/alerter`, liên kết bằng mã một lần ở Cài đặt → Thông báo, migration `0020`); Web Push chưa làm, alerter ghi `skipped`
 - [ ] Radar intraday
 - [x] Tin tức: crawler RSS (3 phút/lần) + gắn mã + sentiment v1 theo luật (`news_rules.py`, chưa dùng LLM)
-- [x] Tách `alerts`/`notify` khỏi workspace blob thành bảng để alerter đọc được (`12` Q3): `app.alert_rules`, `alert_deliveries`, `notify_channels`, `notify_prefs` (`0004_app_mvp.sql`)
+- [x] Tách `alerts`/`notify` khỏi workspace blob thành bảng để alerter đọc được (`12` Q3): `app.alert_rules`, `alert_deliveries`, `notify_channels`, `notify_prefs` (`0004_app_mvp.sql`). Watchlist/trades/journal/settings/screens/comparisons đã sang `app.workspace_*` (`0022_workspace_tables.sql`)
 
 **Done khi:** chaos test trong staging: tắt DNSE thì giá vẫn cập nhật qua REST fallback < 10s, UI hiện "trễ".
 

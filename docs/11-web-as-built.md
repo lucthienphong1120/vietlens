@@ -8,7 +8,7 @@
 
 - **UI dashboard đã port xong toàn bộ từ `prototype/HorseMoon.jsx`**: 19 màn dashboard, landing mới (hero canvas + chuyện phương pháp cuộn-ghim), 3 trang auth, Design System nội bộ, theme sáng/tối.
 - **Dữ liệu thị trường mặc định đọc Go Gateway** qua loader server (`lib/market/pages.server.ts`, `market.server.ts`); snapshot `src/data/*.json` chỉ còn cho test/offline (`HM_MARKET_SOURCE=snapshot`).
-- **Tài khoản và workspace chạy thật** trên Postgres (schema `app`, driver `pg`), tài khoản do Better Auth xử lý qua `/api/auth/*`, workspace qua TanStack server functions. Workspace là **một JSON blob cho mỗi user**, có `revision` để khóa lạc quan. Blob này giờ chứa cả cảnh báo, agent, bộ lọc và so sánh.
+- **Tài khoản và workspace chạy thật** trên Postgres (schema `app`, driver `pg`), tài khoản do Better Auth xử lý qua `/api/auth/*`, workspace qua TanStack server functions. Workspace nằm trong các bảng `app.workspace_*` (`0022`), có `revision` để khóa lạc quan; blob cũ chỉ còn là nguồn migrate một lần.
 - **Gói (tier) do server quyết định** (`server/tier.server.ts`): đọc `app.subscriptions`, mặc định `HM_DEFAULT_TIER=max`. Chưa có billing hay paywall theo gói đã thanh toán.
 - **Hỏi AI / Agents / So sánh mã không gọi LLM.** `features/ai/engine.ts` dựng câu trả lời theo kịch bản từ dữ liệu đã tính.
 - Backend (`services/gateway`, `services/py`) đã chạy; web gọi Gateway qua server function và đọc Postgres cho tài khoản/workspace.
@@ -218,21 +218,22 @@ Snapshot đã khớp phương pháp v0.2 (`10` §12): không còn plan cho stage
 
 ### 7.2 Workspace (`lib/workspace.ts`) và bảng `app.*` (workstream F, `13` D4)
 
-Blob Zod `app.workspaces.data`, lưu nguyên khối, chỉ còn dữ liệu chỉ web đọc:
+Shape API vẫn là `Workspace` Zod, nhưng lưu trong các bảng `app.workspace_*` (`0022`):
 
-| Khóa | Nội dung | Trần server |
+| Bảng | Nội dung | Trần server |
 |---|---|---|
-| `watchlist` | `{symbol, target, note}` | 500; theo gói `watchlist.max_symbols` (Free 12) |
-| `trades` | giao dịch mua/bán, lô 100, phí | 10.000 |
-| `journal` | ghi chú + trường luận điểm (`invalid`, `entry`, `stop`, `target`, `outcome`, `result`, `lesson`, `events`) | 1.000 |
-| `settings` | `name`, `style` (short/medium/long), `capital` | — |
-| `screens` | bộ lọc đã lưu (`criteria` key→ngưỡng, `notify`) | 50 |
-| `comparisons` | bộ so sánh 2–4 mã | 20 |
+| `app.watchlist_items` | `{symbol, target, note, position}` | 500; theo gói `watchlist.max_symbols` (Free 12) |
+| `app.trades` | giao dịch mua/bán, lô 100, phí | 10.000 |
+| `app.journal_notes` | ghi chú + trường luận điểm (`invalid`, `entry`, `stop`, `target`, `outcome`, `result`, `lesson`, `events`) | 1.000 |
+| `app.workspace_settings` | `name`, `style` (short/medium/long), `capital` | — |
+| `app.saved_screens` | bộ lọc đã lưu (`criteria` key→ngưỡng, `notify`) | 50 |
+| `app.saved_comparisons` | bộ so sánh 2–4 mã | 20 |
 
 - Mã chỉ kiểm định dạng ở client (`SYMBOL_RE`); `writeWorkspace` kiểm mọi mã (watchlist, trades, journal, comparisons) với `mkt.symbols` qua `MarketReader.known()` và giới hạn watchlist theo gói (`server/limits.server.ts`, khớp `entitlements.yaml`, có test). Lỗi người dùng (`UserError`) hiện nguyên văn, lỗi khác log rồi trả câu chung.
 - `superRefine`: trùng id, toàn bộ lịch sử giao dịch hợp lệ. `calculatePortfolio(trades, prices)` định giá theo bản đồ giá; mã chưa có giá giữ theo giá vốn và nằm trong `unpriced`.
-- Ghi: `saveWorkspace({data, revision})` → transaction, từ chối khi revision lệch. Khách chưa đăng nhập: `localStorage['horsemoon:workspace:v2']`.
-- **Đã tách ra bảng** (`0004`): `alerts` → `app.alert_rules`, `notify` → `app.notify_prefs` (+ `app.notify_channels`), `agents`/`agentRuns` → `app.agents`/`app.agent_runs`. Blob cũ còn các khóa này được **chuyển một lần** khi đọc (`server/workspace.ts`, trong một transaction, rồi ghi lại blob không còn khóa; id trùng với người khác thì thêm hậu tố). `lib/workspace.ts` bỏ các khóa này khi parse.
+- Ghi: `saveWorkspace({data, revision})` → transaction, từ chối khi revision lệch; chỉ xoá/upsert các id thay đổi trong từng bảng. Khách chưa đăng nhập: `localStorage['horsemoon:workspace:v2']`.
+- `app.workspaces.data` chỉ còn để migrate một lần blob cũ khi đọc; sau đó ghi `{}`. Shape trả về client không đổi.
+- **Đã tách ra bảng**: `alerts` → `app.alert_rules`, `notify` → `app.notify_prefs` (+ `app.notify_channels`), `agents`/`agentRuns` → `app.agents`/`app.agent_runs` (`0004`); watchlist/trades/journal/settings/screens/comparisons → `app.workspace_*` (`0022`). Blob cũ được **chuyển một lần** khi đọc (`server/workspace.ts`, trong một transaction, rồi ghi `data='{}'`; id trùng với người khác thì thêm hậu tố). `lib/workspace.ts` bỏ các khóa legacy khi parse.
 
 **Dữ liệu thị trường của F** đi qua `server/market-reader.server.ts` (`MarketReader`: `quotes`, `search`, `known`, `closes`, `sectors`, `universe`). Mặc định đọc thẳng `mkt.*` bằng role `hm_web` (quyền SELECT từ 0004); `HM_MARKET_SOURCE=gateway` chuyển `quotes`/`search` sang `/internal/v1/quotes`, `/internal/v1/search` của workstream E. Giá trả ra nghìn ₫. Free: snapshot cũ hơn 15 phút, không thì nến 1 phút tại thời điểm −15 phút, không thì giá đóng cửa (freshness `closed`). `universe()` trả hàng có `scores_daily` với trường thiếu là `null` (UI hiện "—", `lib/workspace-market.ts`), `stage` là nhãn tiếng Việt; theo gói: Free không có `regime.exposure` (`exposureLock`), dòng tiền khối ngoại theo ngành chỉ Max (`flowLock`). Cache `universe` 15 s mỗi gói.
 
@@ -268,7 +269,7 @@ Blob Zod `app.workspaces.data`, lưu nguyên khối, chỉ còn dữ liệu ch�
 3. `MarketContext` vẫn gửi toàn bộ vũ trụ mã cho Chiến lược; Vĩ mô đã dùng `rows=0` (§4.3).
 4. Hạn mức đã gom ở `limits.server.ts` + `entitlements.yaml`; Bộ lọc còn lệch spec F-41 (entitlements 0/3/30 so với spec 1/10/50).
 5. Tier đọc `app.subscriptions`/`HM_DEFAULT_TIER`; trang cổ phiếu tải 2 lần cho gói trả phí (§5).
-6. Workspace blob chứa dữ liệu mà backend cần truy vấn (§7.2).
+6. ~~Workspace blob~~ — đã tách thành các bảng `app.workspace_*` (`0022`); blob cũ chỉ còn để migrate một lần (§7.2).
 7. `MarketSource` vẫn thiếu `regime`, `newsArticle`, `macro`; OpenAPI đã có các route này và các trang chính dùng `pages.server.ts`.
 8. `packages/contracts/model-params.yaml` đã có; analytics chưa đọc runtime mà vẫn giữ hằng số tương ứng.
 9. ~~`charts/*.json`, `index-chart.json` không còn dùng; `drizzle-orm`, `openai` khai báo nhưng không import.~~ Đã xoá/gỡ ngày 07/11/2026.

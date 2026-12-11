@@ -17,7 +17,7 @@
 | Sóng ngành | Nút tuyệt đối trong hộp | ✅ `RRGChart` có đuôi 0/4/12 tuần theo gói |
 | Chiến lược | Form phân bổ vốn | ✅ Thang regime, phân bổ theo ngành, quy mô vị thế cố định rủi ro |
 | Auth | Server functions + `node:sqlite`, bcrypt, `hm_session` | Đã chuyển sang Postgres (`app.users`/`app.sessions`, `0002`); thêm đăng xuất thiết bị khác, xuất dữ liệu, xoá tài khoản |
-| Workspace | 1 JSON blob/user + `revision` | Blob mở rộng: `screens`, `alerts`, `notify`, `agents`, `agentRuns`, `comparisons` (`11` §7.2) |
+| Workspace | 1 JSON blob/user + `revision` | Các bảng `app.workspace_*` (`0022`), shape API giữ nguyên; blob cũ chỉ còn để migrate một lần (`11` §7.2) |
 | Gói | Ghi cứng "gói Free", Pricing USD | Tier server-side (`tier.server.ts`): đọc `app.subscriptions`, mặc định `HM_DEFAULT_TIER=max`; landing không còn pricing. Chưa có billing |
 | Test | Vitest 15 + Playwright 9 + `verify.mjs` 69 URL | Vitest 48 · Playwright 23 · `verify.mjs` 76 URL |
 | Git | 1 commit, nhiều file chưa track | ✅ Monorepo đã commit |

@@ -17,7 +17,7 @@ vi.mock('./tier.server', () => ({
 import { readWorkspace, writeWorkspace } from './workspace'
 import { seedSymbol } from './fixtures/mkt'
 import { getPool } from './pg.server'
-import { emptyWorkspace } from '../lib/workspace'
+import { emptyWorkspace, workspaceSchema } from '../lib/workspace'
 
 const A = { id: 'u_1', name: 'A', email: 'a@test.local' }
 const B = { id: 'u_2', name: 'B', email: 'b@test.local' }
@@ -109,6 +109,68 @@ describe('symbols and limits are checked against real data', () => {
     const data = emptyWorkspace('A')
     data.watchlist = [{ symbol: 'WSA', target: null, note: '' }]
     expect(await writeWorkspace(data, 0)).toBe(1)
+  })
+  it('round-trips every collection through the app.workspace_* tables', async () => {
+    const data = workspaceSchema.parse({
+      ...emptyWorkspace('A'),
+      trades: [
+        {
+          id: 't1',
+          symbol: 'FPT',
+          side: 'buy',
+          quantity: 100,
+          price: 140,
+          fees: 1000,
+          date: '2026-11-05',
+          note: 'mua',
+        },
+        {
+          id: 't2',
+          symbol: 'HPG',
+          side: 'buy',
+          quantity: 100,
+          price: 28,
+          fees: 500,
+          date: '2026-11-06',
+          note: 'mua 2',
+        },
+      ],
+      journal: [
+        {
+          id: 'j1',
+          title: 'Luận điểm FPT',
+          symbol: 'FPT',
+          body: 'Theo dõi',
+          status: 'Đang theo dõi',
+          tags: ['test'],
+          updatedAt: '2026-11-05T00:00:00.000Z',
+          events: [{ date: '2026-11-05', text: 'mua' }],
+        },
+      ],
+      screens: [
+        {
+          id: 's1',
+          name: 'Bộ lọc',
+          criteria: { pe: 10 },
+          notify: true,
+          createdAt: '2026-11-05T00:00:00.000Z',
+        },
+      ],
+      comparisons: [
+        {
+          id: 'c1',
+          name: 'So sánh',
+          symbols: ['FPT', 'HPG'],
+          createdAt: '2026-11-05T00:00:00.000Z',
+        },
+      ],
+    })
+    await writeWorkspace(data, 0)
+    const got = await readWorkspace()
+    expect(got?.data.trades).toEqual(data.trades)
+    expect(got?.data.journal).toEqual(data.journal)
+    expect(got?.data.screens).toEqual(data.screens)
+    expect(got?.data.comparisons).toEqual(data.comparisons)
   })
   it('enforces the Free watchlist limit from entitlements (12)', async () => {
     tier.value = 'free'
