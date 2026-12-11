@@ -20,9 +20,10 @@ import numpy as np
 from horsemoon_common.enums import SectorPhase
 
 from ._math import ramp
+from .model_params import get
 
 CENTER = 100.0
-HYSTERESIS = 0.5  # ‹rrg.hysteresis›
+HYSTERESIS = float(get("rrg.hysteresis"))
 
 # (rs_ratio_high, rs_mom_high) → phase
 _QUADRANT: dict[tuple[bool, bool], SectorPhase] = {

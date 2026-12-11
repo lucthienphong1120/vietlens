@@ -30,6 +30,7 @@ from .brief import SectorLine, brief_lines, regime_rationale
 from .convergence import VerdictInputs, convergence, verdict
 from .early_score import early_score
 from .indicators import compute_symbol, percentile_rank, sma
+from .model_params import get
 from .regime import REGIME_MULT
 from .regime import run as run_regime
 from .sectors_rrg import (
@@ -47,8 +48,10 @@ from .trade_plan import Plan, build_plan, plan_rows
 INDEX_CODE = "VNINDEX"
 MIN_SESSIONS = 60  # universe: ≥ 60 sessions (§2)
 SHORT_HISTORY = 200
-LIQ_MIN_VALUE = 5e9  # ‹liq.min_value›
-LIQ_MIN_PRICE = 5_000  # ‹liq.min_price›
+LIQ_MIN_VALUE = float(get("liq.min_value"))
+LIQ_MIN_PRICE = int(get("liq.min_price"))
+FLOW_SHORT = int(get("flow.window_short"))
+FLOW_LONG = int(get("flow.window_long"))
 BASE_WARMUP = 300  # sessions replayed before the window so base state is settled
 MIN_SECTOR_MEMBERS = 5
 WEEKLY_HISTORY = 104
@@ -353,8 +356,8 @@ def _sector_waves(
         series = []
         for j, i in enumerate(ok):
             t = int(ends[i])
-            s5 = np.nanmean(share[max(0, t - 4) : t + 1])
-            s20 = np.nanmean(share[max(0, t - 19) : t + 1])
+            s5 = np.nanmean(share[max(0, t - (FLOW_SHORT - 1)) : t + 1])
+            s20 = np.nanmean(share[max(0, t - (FLOW_LONG - 1)) : t + 1])
             ratio_share = s5 / s20 if s20 and not math.isnan(s20) else 1.0
             score = sector_score(ratio[i], mom[i], float(above[t]), ratio_share)
             d = cal[t].astype(object)
@@ -814,8 +817,16 @@ def _share(mine: np.ndarray, sector: np.ndarray, k: int) -> tuple[float | None, 
             mine[max(0, k - 19) : k + 1] / sector[max(0, k - 19) : k + 1],
             np.nan,
         )
-    s5 = float(np.nanmean(sh[-5:])) if len(sh) >= 5 and not np.isnan(sh[-5:]).all() else None
-    s20 = float(np.nanmean(sh)) if len(sh) >= 20 and not np.isnan(sh).all() else None
+    s5 = (
+        float(np.nanmean(sh[-FLOW_SHORT:]))
+        if len(sh) >= FLOW_SHORT and not np.isnan(sh[-FLOW_SHORT:]).all()
+        else None
+    )
+    s20 = (
+        float(np.nanmean(sh))
+        if len(sh) >= FLOW_LONG and not np.isnan(sh).all()
+        else None
+    )
     return s5, s20
 
 
@@ -889,7 +900,7 @@ def _score_symbol(
     )
 
     # Step 7: analysts.
-    t5, t19 = max(0, t - 4), max(0, t - 19)
+    t5, t19 = max(0, t - (FLOW_SHORT - 1)), max(0, t - (FLOW_LONG - 1))
     fl = getattr(s, "flows", None)
     d0_20, d0_5, dt = b.d[t19], b.d[t5], b.d[t]
     foreign20 = _window_sum(fl, "foreign", d0_20, dt, b.d[t19 : t + 1])

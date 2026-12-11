@@ -6,21 +6,25 @@ from dataclasses import dataclass
 
 from horsemoon_common.enums import Analyst, Flag, Regime, Stage, Verdict
 
-DEFAULT_WEIGHTS: dict[Analyst, float] = {  # ‹weights.default›
-    Analyst.TECH: 0.25,
-    Analyst.FUND: 0.15,
-    Analyst.FLOW: 0.20,
-    Analyst.MACRO: 0.15,
-    Analyst.NEWS: 0.10,
-    Analyst.RISK: 0.15,
+from .model_params import get
+
+_weights = get("weights.default")
+DEFAULT_WEIGHTS: dict[Analyst, float] = {
+    Analyst.TECH: float(_weights["tech"]),
+    Analyst.FUND: float(_weights["fund"]),
+    Analyst.FLOW: float(_weights["flow"]),
+    Analyst.MACRO: float(_weights["macro"]),
+    Analyst.NEWS: float(_weights["news"]),
+    Analyst.RISK: float(_weights["risk"]),
 }
-EARLY_MIN: dict[Regime, int | None] = {  # ‹verdict.early_min›; downtrend never grants early
-    Regime.CONFIRMED_UPTREND: 70,
-    Regime.UPTREND_PRESSURE: 72,
-    Regime.CORRECTION: 75,
+_early = get("verdict.early_min")
+EARLY_MIN: dict[Regime, int | None] = {
+    Regime.CONFIRMED_UPTREND: int(_early["confirmed"]),
+    Regime.UPTREND_PRESSURE: int(_early["pressure"]),
+    Regime.CORRECTION: int(_early["correction"]),
     Regime.DOWNTREND: None,
 }
-HYSTERESIS = 3  # ‹verdict.hysteresis›
+HYSTERESIS = int(get("verdict.hysteresis"))
 POSITIVE, NEUTRAL = 60, 45  # tích cực ≥ 60 · trung lập 45–59 · tiêu cực < 45 (§1)
 DISSENT = 25
 ENTRY_STAGES = {Stage.BASE_EARLY, Stage.NEAR_PIVOT, Stage.BREAKOUT}

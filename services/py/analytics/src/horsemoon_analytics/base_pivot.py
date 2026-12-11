@@ -13,14 +13,15 @@ import numpy as np
 from horsemoon_common.enums import Flag, Stage
 
 from ._math import tick_size
+from .model_params import get
 
-BASE_MIN_LEN = 15  # ‹base.min_len›
-BASE_MAX_LEN = 65  # ‹base.max_len›
-BASE_MAX_DEPTH = 0.35  # ‹base.max_depth›
-BO_FAIL_PCT = 0.02  # ‹bo.fail_pct›
-BO_FAIL_WINDOW = 10  # sessions after breakout in which a failure counts; flag kept as long
-BO_WINDOW = 10  # s_bo ≤ 10 for `breakout`
-BO_VOL_MIN = 1.4  # ‹bo.vol_min›
+BASE_MIN_LEN = int(get("base.min_len"))
+BASE_MAX_LEN = int(get("base.max_len"))
+BASE_MAX_DEPTH = float(get("base.max_depth"))
+BO_FAIL_PCT = float(get("bo.fail_pct"))
+BO_FAIL_WINDOW = int(get("bo.fail_window"))
+BO_WINDOW = int(get("bo.window"))
+BO_VOL_MIN = float(get("bo.vol_min"))
 EXTENDED_PCT = 0.05
 EXTENDED_MA50 = 1.25
 

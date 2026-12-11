@@ -1,6 +1,6 @@
 # 10 · Analytics Methodology: nhãn chuẩn & công thức
 
-> Phiên bản: **v0.2** · 07/11/2026 · Trạng thái: **Đề xuất để bắt đầu code**, đã kiểm chứng trên snapshot (§12). Giá trị chuẩn của mọi ngưỡng nằm trong `packages/contracts/model-params.yaml`; code analytics giữ hằng số tương ứng và sẽ đọc file khi có loader. Tên tham số ghi trong ngoặc `‹…›`.
+> Phiên bản: **v0.2** · 07/11/2026 · Trạng thái: **Đề xuất để bắt đầu code**, đã kiểm chứng trên snapshot (§12). Giá trị chuẩn của mọi ngưỡng nằm trong `packages/contracts/model-params.yaml`; analytics đọc file qua `model_params.py`. Tên tham số ghi trong ngoặc `‹…›`.
 > Phạm vi: `py/analytics` (`02-architecture.md` §7). BFF chỉ đọc kết quả, riêng convergence và verdict theo preset trọng số của user được tính lại on-the-fly (§6).
 > Đổi tham số hoặc công thức thì phải tăng `model_version` và qua cổng kiểm định ở §11 trước khi phát hành.
 > Nhật ký rà soát v0.1 → v0.2: §13.

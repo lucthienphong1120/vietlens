@@ -14,6 +14,7 @@ import numpy as np
 from horsemoon_common.enums import Regime
 
 from ._math import clamp, ramp
+from .model_params import get
 
 EXPOSURE_RANGE: dict[Regime, tuple[int, int]] = {
     Regime.CONFIRMED_UPTREND: (80, 100),
@@ -27,13 +28,13 @@ REGIME_MULT: dict[Regime, float] = {
     Regime.CORRECTION: 0.5,
     Regime.DOWNTREND: 0.0,
 }
-DD_MIN_DROP = 0.002  # ‹dd.min_drop›
-DD_WINDOW = 25
-DD_EXPIRE = 0.05
+DD_MIN_DROP = float(get("dd.min_drop"))
+DD_WINDOW = int(get("dd.window"))
+DD_EXPIRE = float(get("dd.expire"))
 DD_PRESSURE = 4  # enter `pressure` at DD ∈ [4; 5]
 DD_CORRECTION = 6
-FTD_MIN_GAIN = 0.012  # ‹ftd.min_gain›
-FTD_MIN_DAY = 4
+FTD_MIN_GAIN = float(get("ftd.min_gain"))
+FTD_MIN_DAY = int(get("ftd.min_day"))
 
 
 @dataclass(frozen=True)

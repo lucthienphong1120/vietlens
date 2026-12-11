@@ -271,6 +271,6 @@ Shape API vẫn là `Workspace` Zod, nhưng lưu trong các bảng `app.workspac
 5. Tier đọc `app.subscriptions`/`HM_DEFAULT_TIER`; trang cổ phiếu tải 2 lần cho gói trả phí (§5).
 6. ~~Workspace blob~~ — đã tách thành các bảng `app.workspace_*` (`0022`); blob cũ chỉ còn để migrate một lần (§7.2).
 7. `MarketSource` vẫn thiếu `regime`, `newsArticle`, `macro`; OpenAPI đã có các route này và các trang chính dùng `pages.server.ts`.
-8. `packages/contracts/model-params.yaml` đã có; analytics chưa đọc runtime mà vẫn giữ hằng số tương ứng.
+8. ~~`packages/contracts/model-params.yaml` chưa có~~ — đã có và analytics đọc runtime qua `model_params.py`.
 9. ~~`charts/*.json`, `index-chart.json` không còn dùng; `drizzle-orm`, `openai` khai báo nhưng không import.~~ Đã xoá/gỡ ngày 07/11/2026.
 10. ~~`verify.mjs` thiếu 3 route AI~~ (đã thêm ngày 07/11/2026); `apps/web/README.md` còn mô tả các scene 3D cũ (đã sửa cùng đợt cập nhật docs này).

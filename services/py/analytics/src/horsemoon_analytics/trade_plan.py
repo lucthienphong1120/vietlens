@@ -7,12 +7,13 @@ from dataclasses import dataclass
 from horsemoon_common.enums import Stage
 
 from ._math import clamp, round_down_tick, round_up_tick, tick_size
+from .model_params import get
 
 RISK_PCT = 0.01  # default risk per trade
 MAX_POSITION_PCT = 0.20
-SL_MIN_PCT = 0.03  # ‹sl.min_pct›
-SL_MAX_PCT = {Stage.BASE_EARLY: 0.10}  # ‹sl.max_pct›, 8% for the other stages
-SL_MAX_DEFAULT = 0.08
+SL_MIN_PCT = float(get("sl.min_pct"))
+SL_MAX_PCT = {Stage.BASE_EARLY: float(get("sl.max_pct.base_early"))}
+SL_MAX_DEFAULT = float(get("sl.max_pct.default"))
 K = {  # TP multiples of R by stage
     Stage.BREAKOUT: (2.5, 4.0),
     Stage.NEAR_PIVOT: (2.5, 4.0),
