@@ -6,19 +6,19 @@
 
 > Bảng dưới là khảo sát **trước** khi port (07/11/2026 sáng). Trạng thái **sau** khi port xong UI nằm ở cột cuối; chi tiết đầy đủ ở [11-web-as-built.md](11-web-as-built.md).
 
-| Lớp | Khi khảo sát | Sau khi port UI (commit `575316c`) |
+| Lớp | Khi khảo sát | Sau khi port UI |
 |---|---|---|
 | Framework | TanStack Start + React 19 + Tailwind v4 + Zod 4, pnpm, Vite 8, TS 7 | Giữ nguyên |
 | Route | 17 route | 24 route (19 trong `/dashboard`): thêm Vĩ mô, Bộ lọc, Bảng giá, Cảnh báo, Hỏi AI, Agents, So sánh mã, Design System (dev) |
 | UI kit | `components/ui.tsx`, `AppShell.tsx`, theme lime/ink | ✅ Đủ primitives của prototype (`Locked`, `Freshness`, `Skeleton`, `EmptyState`, `ErrorState`, `Dialog`, `Tabs`…); shell tách thành `components/shell/*`; theme sáng/tối |
-| Dữ liệu thị trường | `src/data/*.json` import tĩnh ở 13 file | ⚠️ `MarketSource` + `snapshotSource` đã có; còn 7 file đi đường legacy `lib/market.ts` (`11` §4.4) |
-| Biểu đồ | Hình học SVG vẽ sẵn, 20 mã | ✅ `CandleChart` SVG tự viết, đọc OHLCV (sinh tất định từ snapshot). `data/charts/*.json` đã xoá ngày 07/11/2026 |
+| Dữ liệu thị trường | `src/data/*.json` import tĩnh ở 13 file | ⚠ `MarketSource` + `snapshotSource` đã có; còn `lib/market.ts` (chỉ test dùng) và `lib/market/fundamentals.ts` đọc thẳng `data/company.json` (`11` §4.4) |
+| Biểu đồ | Hình học SVG vẽ sẵn, 20 mã | ✅ `CandleChart`/`ChartPage` đọc OHLCV từ Gateway (`getBars`). `data/charts/*.json` đã xoá ngày 07/11/2026 |
 | Radar | Dùng chung AnalysisPage | ✅ Mode radar riêng + `RadarScatter`, Free top 10 |
 | Sóng ngành | Nút tuyệt đối trong hộp | ✅ `RRGChart` có đuôi 0/4/12 tuần theo gói |
 | Chiến lược | Form phân bổ vốn | ✅ Thang regime, phân bổ theo ngành, quy mô vị thế cố định rủi ro |
-| Auth | Server functions + `node:sqlite`, bcrypt, `hm_session` | Thêm: đăng xuất thiết bị khác, xuất dữ liệu, xoá tài khoản. Vẫn SQLite |
+| Auth | Server functions + `node:sqlite`, bcrypt, `hm_session` | Đã chuyển sang Postgres (`app.users`/`app.sessions`, `0002`); thêm đăng xuất thiết bị khác, xuất dữ liệu, xoá tài khoản |
 | Workspace | 1 JSON blob/user + `revision` | Blob mở rộng: `screens`, `alerts`, `notify`, `agents`, `agentRuns`, `comparisons` (`11` §7.2) |
-| Gói | Ghi cứng "gói Free", Pricing USD | ⚠️ Pricing VND; tier là state client (công tắc demo). Chưa có subscription/billing |
+| Gói | Ghi cứng "gói Free", Pricing USD | ⚠ Tier server-side (`tier.server.ts`, hiện `max`); landing không còn pricing. Chưa có subscription/billing |
 | Test | Vitest 15 + Playwright 9 + `verify.mjs` 69 URL | Vitest 48 · Playwright 23 · `verify.mjs` 76 URL |
 | Git | 1 commit, nhiều file chưa track | ✅ Monorepo đã commit |
 
@@ -50,7 +50,7 @@ Browser ──► TanStack Start (apps/web)  ◄── public duy nhất
 
 ### R1 · Đưa vào monorepo, giữ lịch sử git ✅ (07/11/2026)
 
-> Đã làm: `.git` chuyển lên gốc workspace, app nằm ở `apps/web` (package `@horsemoon/web`), `pnpm-workspace.yaml` + lockfile ở gốc. Đã commit (`575316c`).
+> Đã làm: `.git` chuyển lên gốc workspace, app nằm ở `apps/web` (package `@horsemoon/web`), `pnpm-workspace.yaml` + lockfile ở gốc. Đã commit.
 
 ```bash
 cd horsemoon && git add -A && git commit -m "chore: track full project before monorepo move"
@@ -62,7 +62,7 @@ mv horsemoon/.git ./.git && git mv <các file> apps/web/   # hoặc dùng script
 
 ### R2 · Tách nguồn dữ liệu: `MarketSource` (thay đổi quan trọng nhất) · 🟡 một phần
 
-> Đã có interface + `snapshotSource`, phần lớn trang đọc qua loader. Chưa xong: 7 file legacy, `api.ts` (server fn) chưa có nên loader chạy cả ở client (`11` §4.5). Interface thực tế khác bản phác dưới đây: có thêm `quotes`, `symbolSearch`; chưa có `regime` (nằm trong `overview`), `newsArticle`, `macro`. Xem `11` §4.1.
+> Đã có interface + `snapshotSource` và `api.ts` (server fn); phần lớn trang đọc qua loader. Chưa xong: `lib/market.ts` (chỉ test dùng) và `lib/market/fundamentals.ts` đọc thẳng `data/company.json` (`11` §4.4–4.5). Interface thực tế khác bản phác dưới đây: có thêm `quotes`, `symbolSearch`; chưa có `regime` (nằm trong `overview`), `newsArticle`, `macro`. Xem `11` §4.1.
 
 Hiện tại các component gọi `stocks`, `sectors`, `news` một cách **đồng bộ**. Chuyển sang:
 
@@ -111,10 +111,10 @@ Mỗi trang chuyển sang **route loader + TanStack Query** (đã chốt, cách 
 ### R3 · Contract chung · 🟡 schema có, codegen chưa nối (`12` Q10)
 `packages/contracts`: JSON Schema cho `StockView`, `StockRow`, `SectorWave`, `NewsItem`, `Bars`… Sinh TS (web), Go (gateway), Pydantic (Python). Snapshot JSON hiện tại dùng làm **fixture đầu tiên** cho contract test.
 
-### R4 · Postgres thay SQLite cho tài khoản · ⬜ chưa làm (ADR 0002 đã chấp nhận; chờ `12` Q3)
-- Giữ API của `account.server.ts` / `server/workspace.ts`, chỉ đổi lớp DB (thêm lại `drizzle-orm` khi làm DB, đã gỡ 07/11/2026, xem ADR 0002 → `drizzle-orm/node-postgres`).
-- Script migrate dữ liệu từ `.data/horsemoon.sqlite` (users, sessions, workspaces).
-- Migrations (theo ADR 0002): một thư mục goose `db/migrations`, schema `mkt` (thị trường) và `app` (người dùng), mỗi service một role. Hiện `app` mới có `outbox` và `subscriptions`; users, sessions, workspaces vẫn ở SQLite của web.
+### R4 · Postgres thay SQLite cho tài khoản · ✅ đã làm (ADR 0002; `app.users`/`app.sessions` ở `0002`)
+- Giữ API của `account.server.ts` / `server/workspace.ts`, lớp DB chạy qua `server/pg.server.ts`.
+- Không còn `.data/horsemoon.sqlite`; tài khoản và workspace nằm trong Postgres.
+- Migrations (theo ADR 0002): một thư mục goose `db/migrations`, schema `mkt` (thị trường) và `app` (người dùng), mỗi service một role. `app` có users, sessions, accounts, verifications, jwks, workspaces (`0002`), alert/notify/agents/usage (`0004`), outbox/subscriptions (`0001`).
 
 ### R5 · Thành phần UI dùng chung mới (`components/ui.tsx`) · ✅ xong
 > Đã có thiết kế trong `prototype/HorseMoon.jsx`. Danh sách đầy đủ và nơi đặt file: `09-ui-ux-handoff.md` §3.
@@ -125,11 +125,11 @@ Mỗi trang chuyển sang **route loader + TanStack Query** (đã chốt, cách 
 
 ## 4. Nâng cấp theo từng trang
 
-> **07/11/2026:** phần UI của mọi dòng dưới đây đã làm xong trên snapshot, trừ 4 route chưa có thiết kế (`/ma`, `/nganh`, `/thanh-toan`, `/admin`). Cột "Nâng cấp" giờ chủ yếu là phần **nối dữ liệu thật và backend**. Cột "Đã có" giữ nguyên để đối chiếu lịch sử. Hiện trạng từng route: `11` §2.
+> **11/12/2026:** phần UI của mọi dòng dưới đây đã làm xong và phần lớn đã nối Gateway, trừ các route chưa có thiết kế (`/ma`, `/nganh`, `/thanh-toan`). Cột "Nâng cấp" giờ chủ yếu là phần **backend còn thiếu**. Cột "Đã có" giữ nguyên để đối chiếu lịch sử. Hiện trạng từng route: `11` §2.
 
 | Trang (route) | Đã có | Nâng cấp | Tính năng spec |
 |---|---|---|---|
-| Landing `/` | Đầy đủ section, 3D | Pricing → VND, gọi `plans` từ server; QuoteStrip/MarketStrip dùng giá thật (cache CDN) | F-01, F-06 |
+| Landing `/` | Đầy đủ section, 3D | Không còn khối pricing; QuoteStrip/MarketStrip dùng giá thật (cache CDN) | F-01, F-06 |
 | **Mới** `/ma/$symbol`, `/nganh/$slug` | — | Trang SEO công khai, SSR + `Cache-Control: s-maxage`, dùng lại `StockDetailPage` ở chế độ rút gọn | F-02, F-03 |
 | Tổng quan `/dashboard` | Cơ hội hôm nay, IndexChart, MarketPulse, MarketBrief | Chỉ số realtime (WS), độ rộng thị trường, khối ngoại/tự doanh, heatmap ngành, **thẻ Market Regime + tỷ trọng khuyến nghị**; ngày/trạng thái phiên tính động (đang ghi cứng "05/11 · Đã đóng cửa") | F-10, F-11 |
 | Chiến lược `/dashboard/chien-luoc` | Form phân bổ vốn | Đọc regime → giới hạn tỷ trọng; playbook theo regime; quy mô vị thế = vốn × R% ÷ SL%; lấy danh sách ứng viên từ Bàn phân tích | F-12 |
@@ -153,17 +153,17 @@ Thiết kế chuẩn của các trang nằm ở `prototype/HorseMoon.jsx`. Trạ
 
 ## 5. Lộ trình nâng cấp (thay Phase 0–1 trong `05-roadmap.md`)
 
-| Sprint | Việc | Kết quả kiểm chứng | Trạng thái (07/11) |
+| Sprint | Việc | Kết quả kiểm chứng | Trạng thái (11/12) |
 |---|---|---|---|
 | S1 (tuần 1–2) | R1 monorepo + commit; R3 contracts từ snapshot; R2 `MarketSource` + `snapshotSource`; chuyển `co-phieu/$symbol` và Tổng quan sang loader | `pnpm test`, `test:e2e`, `verify` vẫn xanh; UI không đổi | ✅ |
-| S2 (tuần 3–4) | Chuyển nốt các trang còn lại; `Locked`/`Freshness`/`Skeleton`; `CandleChart` đọc OHLCV từ snapshot | Không còn file nào import `src/data/*.json` ngoài `snapshotSource` | 🟡 UI xong (cả các màn mới của Prompt A–C); còn 7 file legacy (`11` §4.4) |
-| S3 (tuần 5–6) | **Lát cắt dọc đầu tiên** (`12` §4) → `docker-compose` (Postgres+Timescale, Redis); Python ingest EOD + analytics v1; Go gateway `/internal/v1/stock`, `/desk`, `/overview` | `HM_MARKET_SOURCE=gateway` → trang cổ phiếu chạy bằng dữ liệu thật | ⬜ Chờ ADR Q1, Q2, Q10 |
-| S4 (tuần 7–8) | R4 Postgres cho tài khoản (+ tách bảng theo `12` Q3); Sóng ngành RRG thật; Regime + Chiến lược; thay `MarketContext` (`12` Q4) | Toàn bộ dashboard chạy bằng dữ liệu thật EOD | ⬜ |
-| S5+ | Realtime + WS, cảnh báo, Trợ lý AI/Agents thật, billing, SEO pages… theo Phase 2–5 trong `05-roadmap.md` | | ⬜ |
+| S2 (tuần 3–4) | Chuyển nốt các trang còn lại; `Locked`/`Freshness`/`Skeleton`; `CandleChart` đọc OHLCV từ snapshot | Không còn file nào import `src/data/*.json` ngoài `snapshotSource` | 🟡 UI xong (cả các màn mới của Prompt A–C); còn `lib/market.ts` và `lib/market/fundamentals.ts` (`11` §4.4) |
+| S3 (tuần 5–6) | **Lát cắt dọc đầu tiên** (`12` §4) → `docker-compose` (Postgres+Timescale, Redis); Python ingest EOD + analytics v1; Go gateway `/internal/v1/stock`, `/desk`, `/overview` | `HM_MARKET_SOURCE=gateway` → trang cổ phiếu chạy bằng dữ liệu thật | ✅ ADR 0001–0003; vertical slice và các route đã có |
+| S4 (tuần 7–8) | R4 Postgres cho tài khoản (+ tách bảng theo `12` Q3); Sóng ngành RRG thật; Regime + Chiến lược; thay `MarketContext` (`12` Q4) | Toàn bộ dashboard chạy bằng dữ liệu thật EOD | ✅ Users/sessions ở `0002`, bảng alert/notify ở `0004` |
+| S5+ | Realtime + WS, cảnh báo, Trợ lý AI/Agents thật, billing, SEO pages… theo Phase 2–5 trong `05-roadmap.md` | | 🟡 Realtime, WS, cảnh báo và Hỏi AI/Agents đã có; billing/SEO/public API chưa |
 
 ## 6. Rủi ro khi nâng cấp
 
 - **SSR + dữ liệu bất đồng bộ:** component đang đọc dữ liệu đồng bộ. Khi chuyển sang Query, cần `ensureQueryData` trong loader, nếu không trang sẽ nháy trạng thái loading khi SSR.
 - **Tìm kiếm trong `AppShell`** đang lọc client-side trên 39 mã. Với 1.600 mã cần endpoint search (ưu tiên prefix theo mã, sau đó tên không dấu).
 - **Chart hiện tại phụ thuộc hình học vẽ sẵn.** Đổi sang `CandleChart` sẽ thay đổi giao diện, cần cập nhật ảnh chụp/kiểm thử Playwright liên quan.
-- **Node `node:sqlite`** chỉ dùng trong giai đoạn chuyển tiếp. Sau R4 bỏ yêu cầu Node 22.13 cho SQLite.
+- **`node:sqlite` đã bỏ**; `hygiene.test.ts` chặn import trở lại.

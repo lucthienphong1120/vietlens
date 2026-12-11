@@ -1,6 +1,6 @@
 # VietLens · Bộ tài liệu dự án
 
-> Cập nhật 30/11/2026 · VietLens là bản cá nhân phát triển tiếp từ Horsemoon theo giấy phép MIT. Rà soát nguồn API, giới hạn vận hành, quyền dữ liệu và tình trạng adapter nằm ở tài liệu 08 và 16.
+> Cập nhật 11/12/2026 · VietLens là bản cá nhân phát triển tiếp từ Horsemoon theo giấy phép MIT. Rà soát nguồn API, giới hạn vận hành, quyền dữ liệu và tình trạng adapter nằm ở tài liệu 08 và 16.
 
 ## Đọc theo mục đích
 
@@ -33,15 +33,15 @@
 | [14-screeners-performance-accumulation-bounce.md](14-screeners-performance-accumulation-bounce.md) | Bộ lọc nhanh: Hiệu suất, Tích lũy, Hồi & Điều chỉnh — công thức, UI/UX, lỗi điều chỉnh giá cần sửa trước | v0.1 đề xuất, có prototype |
 | [16-provider-selection.md](16-provider-selection.md) | So sánh hiện trạng, auth/token, giới hạn, coverage, chất lượng cần kiểm tra, quyền sử dụng và mức phù hợp của VCI, DNSE, TCBS, FHSC, SSI, Vnstock và FiinGroup | Rà soát tài liệu/mã ngày 30/11/2026; chưa kiểm thử API live |
 | [17-comparable-repositories.md](17-comparable-repositories.md) | Đối chiếu bốn repo công khai gần VietLens, bài học áp dụng được và rủi ro không nên sao chép | Rà soát README/mã công khai ngày 30/11/2026 |
-| [adr/](adr/README.md) | ADR cho từng câu hỏi ở `12`: 0001 web ↔ Gateway, 0002 Postgres hai schema, 0003 codegen, 0004 adapter đa nguồn | 4 ADR đề xuất, chờ chấp nhận |
+| [adr/](adr/README.md) | ADR cho từng câu hỏi ở `12`: 0001 web ↔ Gateway, 0002 Postgres hai schema, 0003 codegen, 0004 adapter đa nguồn, 0005 RRG theo mã | 5 ADR, tất cả đã chấp nhận (0003 chỉ phần TS) |
 
 Mã nguồn liên quan:
 
 | Đường dẫn | Vai trò |
 |---|---|
 | [../apps/web/](../apps/web/) | **UI chính thức** (TanStack Start). Mọi thay đổi UI làm tại đây |
-| [../services/gateway/](../services/gateway/) | Go Data Gateway (khung: `overview`, `stock` chạy trên snapshot nhúng; còn lại 501) |
-| [../services/py/](../services/py/) | Python ingest + analytics (khung; RRG phase đã viết thật) |
+| [../services/gateway/](../services/gateway/) | Go Data Gateway: đọc Postgres, cache/breaker, BFF `overview`, `stock`, `desk`, `radar`, `screeners`, `factors`, `admin`; adapter nguồn trong gateway vẫn là khung |
+| [../services/py/](../services/py/) | Python ingest (VCI, DNSE, RSS, vĩ mô) + analytics (RRG, regime, scoring, screener, backtest, factor, brief) |
 | [../packages/contracts/](../packages/contracts/) | JSON Schema, OpenAPI, `entitlements.yaml` |
 | [../infra/](../infra/) | docker-compose cho Postgres/Timescale, Redis, NATS, MinIO, Mailpit |
 | [../prototype/HorseMoon.jsx](../prototype/HorseMoon.jsx) | Bản thiết kế UI/UX gốc. **Đã port xong**; chỉ còn để tra cứu. Xem bằng cấu hình `horsemoon-artifact` trong `.claude/launch.json` |
@@ -57,11 +57,12 @@ Danh sách đầy đủ các quyết định đã chốt: [12](12-architecture-e
 
 ## Việc cần làm
 
-**Kiến trúc (tiếp theo ngay):**
-- [ ] Review và chấp nhận ADR 0001–0004 → [adr/](adr/README.md)
-- [ ] Dọn dẹp trước khi code → [12](12-architecture-exploration.md) §3
-- [ ] Lát cắt dọc đầu tiên: trang HPG với nến thật qua Gateway, tier từ session → [12](12-architecture-exploration.md) §4
+**Kiến trúc:**
+- [x] Review và chấp nhận ADR 0001–0005 → [adr/](adr/README.md)
+- [x] Dọn dẹp trước khi code → [12](12-architecture-exploration.md) §3
+- [x] Lát cắt dọc đầu tiên: trang HPG với nến thật qua Gateway, tier từ session → [12](12-architecture-exploration.md) §4
 - [ ] Chốt số hạn mức gói còn lệch (Bộ lọc, Hỏi AI, Agents) → [12](12-architecture-exploration.md) Q9
+- [ ] Nguồn dữ liệu thứ hai, raw zone/replay, thanh toán và các việc pháp lý/quyền dữ liệu
 
 **Không phải code (chặn việc public):**
 - [x] Rà soát tài liệu nhiều nguồn API và hiện trạng adapter → [08](08-api-providers.md), [16](16-provider-selection.md)
@@ -72,7 +73,7 @@ Danh sách đầy đủ các quyết định đã chốt: [12](12-architecture-e
 - [ ] Hiệu chỉnh các khoảng `ramp` của 6 nhà phân tích trên dữ liệu thật (sau spike) → [10](10-analytics-methodology.md) §5
 
 **Đã xong:**
-- [x] Dựng monorepo + commit đầu tiên (`575316c`)
+- [x] Dựng monorepo + commit đầu tiên
 - [x] Chốt 6 quyết định UI → [09](09-ui-ux-handoff.md) §7
 - [x] Port toàn bộ màn dashboard từ prototype (gồm Follow-up Prompt A, B, C) → [09](09-ui-ux-handoff.md) §1
 - [x] Sửa fixture `src/data/stocks.json` theo chênh lệch có chủ đích ở [10](10-analytics-methodology.md) §12 (mục 1 và 4; mục 2, 3 chấp nhận)
