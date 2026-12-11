@@ -15,8 +15,8 @@
 - [x] Migrations: `symbols, ohlcv_daily, trading_calendar, users, sessions`: bảng thị trường ở `0001_init.sql`, bảng người dùng/phiên ở `0002_app_auth.sql` (ADR 0002). Hiện có 22 file migration, mới nhất `0024_push_subscriptions.sql`
 - [x] Rà soát tài liệu API và tình trạng adapter (DNSE, SSI, TCBS, FHSC, Vnstock/VCI/KBS, FiinGroup). Kết quả ở `08-api-providers.md` và `16-provider-selection.md`
 - [ ] **Spike kiểm thử thực tế** với key thật, theo checklist ở `08-api-providers.md` §5. Ưu tiên quyền/quota, DNSE negotiated streams, SSI rate-limit/adjusted price, TCBS token/key lifecycle, FHSC fundamentals/flows và VCI quality. Cập nhật `04-data-sources.md`
-- [ ] **Gửi văn bản hỏi DNSE, SSI, TCBS và FHSC** về quyền hiển thị dữ liệu cho người dùng cuối: phí, điều kiện, dữ liệu đã xử lý và phạm vi key. Song song, xin báo giá datafeed (FiinGroup / nhà cung cấp khác)
-- [ ] **Gặp luật sư** về tư vấn đầu tư, bản quyền dữ liệu, market data license của HOSE/HNX/VNX và ToS của Vietcap/KBS (chạy song song, không chặn dev nội bộ, nhưng **chặn việc public**)
+- ~~**Gửi văn bản hỏi DNSE, SSI, TCBS và FHSC** về quyền hiển thị dữ liệu cho người dùng cuối: phí, điều kiện, dữ liệu đã xử lý và phạm vi key. Song song, xin báo giá datafeed (FiinGroup / nhà cung cấp khác)~~ **Bỏ, không cần (chủ dự án chốt 2026-12-11).**
+- ~~**Gặp luật sư** về tư vấn đầu tư, bản quyền dữ liệu, market data license của HOSE/HNX/VNX và ToS của Vietcap/KBS (chạy song song, không chặn dev nội bộ, nhưng **chặn việc public**)~~ **Bỏ, không cần (chủ dự án chốt 2026-12-11).**
 - [x] CI: lint + test 3 ngôn ngữ, kiểm tra codegen (`.github/workflows/ci.yml`: Go `vet`/`test -race`, Python `ruff`/`pytest`, web contracts check/codegen/typecheck/format/test/build)
 - [x] Chốt ADR cho `12` Q1, Q2, Q10 (`docs/adr/0001`–`0003`) và làm lát cắt dọc đầu tiên (`12` §4)
 
@@ -54,7 +54,7 @@
 - [ ] Trial 7 ngày Pro, mã giảm giá, referral
 - [ ] Trang `/ma/{SYMBOL}` + `/nganh/{slug}` SEO (SSR + CDN cache) + sitemap
 - [ ] Market Brief email hằng ngày. Nội dung brief đã tạo hằng ngày (`brief.py` → `mkt.market_brief`); chưa gửi email
-- [ ] Disclaimer và câu chữ đã duyệt pháp lý
+- [ ] Disclaimer và câu chữ (tự soạn, không qua luật sư: bỏ bước duyệt pháp lý theo chủ dự án 2026-12-11)
 - [x] Giá gói đề xuất bằng VND trong `01-product-spec.md` §4.1. Landing hiện không có khối bảng giá, nên không còn chỗ nào hiển thị giá; màn mua gói thuộc Phase 3
 
 **Done khi:** user có thể tự thanh toán, nâng gói và nhận đúng quyền trong < 1 phút, không cần thao tác tay.
@@ -100,7 +100,7 @@ Review **chỉ đọc source** @ `d11072b` theo `cloudflare/security-audit-skill
 | Nguồn free chặn IP / đổi API | Cao | Cao | ACL + ≥ 2 adapter mỗi capability + raw replay + canary. Egress IP cố định |
 | Chưa có quyền downstream data cho dịch vụ public | **Cao** | **Rất cao** (chặn public) | Xin xác nhận theo từng provider/key/use case; song song báo giá datafeed. Không phát dữ liệu trước khi có quyền phù hợp |
 | Mốc kết thúc SSI FastConnect V2 chưa được xác minh lại | Chưa rõ | Trung bình | Không dựa vào ngày tắt trong khảo sát cũ; xác nhận changelog/SSI trước khi chọn phiên bản, ưu tiên adapter tách phiên bản |
-| Rủi ro pháp lý tư vấn đầu tư | Trung bình | Rất cao | Luật sư ngay Phase 0, định vị là "công cụ", disclaimer, không cá nhân hóa |
+| Rủi ro pháp lý tư vấn đầu tư | Trung bình | Rất cao | Định vị là "công cụ" (không thuê luật sư, chủ dự án chốt 2026-12-11), disclaimer, không cá nhân hóa |
 | Chất lượng tín hiệu kém → churn | Trung bình | Cao | Backtest minh bạch, version mô hình, A/B trọng số |
 | Quá tải 9:00 mở phiên | Trung bình | Trung bình | Pre-warm, singleflight, coalescing WS, load test 5k user trước Phase 2 |
 | Dev đa ngôn ngữ chậm | Trung bình | Trung bình | Contract-first + codegen. Giữ Python chỉ ở batch/analytics |

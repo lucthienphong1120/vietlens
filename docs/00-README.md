@@ -62,13 +62,13 @@ Danh sách đầy đủ các quyết định đã chốt: [12](12-architecture-e
 - [x] Dọn dẹp trước khi code → [12](12-architecture-exploration.md) §3
 - [x] Lát cắt dọc đầu tiên: trang HPG với nến thật qua Gateway, tier từ session → [12](12-architecture-exploration.md) §4
 - [ ] Chốt số hạn mức gói còn lệch (Bộ lọc, Hỏi AI, Agents) → [12](12-architecture-exploration.md) Q9
-- [ ] Nguồn dữ liệu thứ hai, raw zone/replay, thanh toán và các việc pháp lý/quyền dữ liệu
+- [ ] Nguồn dữ liệu thứ hai, raw zone/replay, thanh toán (việc pháp lý/xin quyền dữ liệu: bỏ, chủ dự án chốt 2026-12-11)
 
 **Không phải code (chặn việc public):**
 - [x] Rà soát tài liệu nhiều nguồn API và hiện trạng adapter → [08](08-api-providers.md), [16](16-provider-selection.md)
-- [ ] Xác nhận bằng văn bản quyền hiển thị/phân phối và chi phí với DNSE, SSI, TCBS, FHSC; xin báo giá data vendor
+- ~~Xác nhận bằng văn bản quyền hiển thị/phân phối và chi phí với DNSE, SSI, TCBS, FHSC; xin báo giá data vendor~~ (bỏ, không cần, chủ dự án chốt 2026-12-11)
 - [ ] Spike kiểm thử thực tế với key thật (checklist ở [08](08-api-providers.md) §5)
-- [ ] Hẹn luật sư: tư vấn đầu tư chứng khoán, bản quyền phân phối dữ liệu giá, và câu chữ của Trợ lý AI
+- ~~Hẹn luật sư: tư vấn đầu tư chứng khoán, bản quyền phân phối dữ liệu giá, và câu chữ của Trợ lý AI~~ (bỏ, không cần, chủ dự án chốt 2026-12-11)
 - [ ] Chốt giá VND cho các gói
 - [ ] Hiệu chỉnh các khoảng `ramp` của 6 nhà phân tích trên dữ liệu thật (sau spike) → [10](10-analytics-methodology.md) §5
 
