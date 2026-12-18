@@ -17,3 +17,7 @@
 ## Việc còn mở (từ `docs/05`, `docs/13`)
 
 Không chép lại ở đây để tránh hai nguồn sự thật lệch nhau — xem `docs/05-roadmap.md` (Phase 2–5), `docs/13-mvp-plan.md` (§4 workstream, §5 định nghĩa hoàn thành) và mục 6 của `docs/00-README.md`.
+
+## Việc riêng ghi ở đây (không thuộc `docs/05`)
+
+- [ ] VNLOGOS-VL-1812 (18/12, Chung giao, **làm sau; vietlens đang tạm dùng cá nhân, không làm cho tới khi Chung mở lại**) [BACKLOG]: cân nhắc logo thật từ vnlogos (https://github.com/RinNguyens/vnlogos) cho mã cổ phiếu ngân hàng và công ty chứng khoán (vnlogos thêm nhóm Chứng khoán/Bảo hiểm ngày 17/12; không phủ hết công ty niêm yết, thiếu thì hiện chữ). Các logo hiện có trong `apps/web/src/components/logos/` là từ bản gốc Horsemoon, không phải vnlogos. Đọc mã gói trước khi cài, ghim phiên bản; logo không có giấy phép: dùng nguyên bản, cỡ vừa phải, không ngụ ý hợp tác. Ghi chú Home: `docs/logo-thuong-hieu.md`, mã việc chung `VNLOGOS-1812`.
