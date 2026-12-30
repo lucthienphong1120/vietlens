@@ -176,7 +176,7 @@ Các giá trị bắt buộc:
 - `DEMO_EMAIL`, `DEMO_PASSWORD`, `DEMO_ALLOW_PRODUCTION`: chỉ cần khi muốn có tài khoản demo (xem cuối mục này); site công khai thì để trống
 - `HM_ADMIN_EMAILS`: email đã xác minh được làm admin (cách nhau bằng dấu phẩy); để trống nếu chưa cần
 - `HM_MARKET_SOURCE`: `snapshot` cho lần chạy đầu; đổi sang `gateway` sau khi dựng Go gateway và đặt `HM_GATEWAY_URL`
-- `HM_DEFAULT_TIER`: `free`, `pro` hoặc `max` cho khách và user chưa có subscription (mặc định `max`)
+- `HM_DEFAULT_TIER`: `free`, `pro` hoặc `max` cho khách và user chưa có subscription (để trống là `max`; giá trị sai chính tả bị coi là `free` và ghi lỗi vào log)
 - `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT`: public key và liên hệ cho Web Push; private key đặt trong `.env.push` của worker
 
 Chạy migration (idempotent, ghi nhớ từng file trong `public.hm_migrations`):

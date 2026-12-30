@@ -74,6 +74,16 @@ describe('tier.server', () => {
     expect(await sessionTier()).toBe('free')
   })
 
+  it('an unknown HM_DEFAULT_TIER falls to free, not max', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.stubEnv('HM_DEFAULT_TIER', 'fre')
+    expect(await sessionTier()).toBe('free')
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('HM_DEFAULT_TIER'))
+    vi.stubEnv('HM_DEFAULT_TIER', ' Pro ')
+    expect(await sessionTier()).toBe('pro')
+    error.mockRestore()
+  })
+
   it('reads the active subscription for a signed-in user', async () => {
     vi.stubEnv('WEB_DATABASE_URL', 'postgres://test')
     vi.stubEnv('HM_DEFAULT_TIER', 'free')

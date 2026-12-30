@@ -17,7 +17,14 @@ vi.mock('@tanstack/react-start/server', () => ({
   },
 }))
 
-import { DESK_VIEWS, deskUnlocked, quotaOwner, spendView, vnDate } from './quota.server'
+import {
+  DESK_VIEWS,
+  deskUnlocked,
+  deskVisible,
+  quotaOwner,
+  spendView,
+  vnDate,
+} from './quota.server'
 
 const pool = new pg.Pool({ connectionString: process.env.WEB_DATABASE_URL })
 const OWNER = 'u:quota-test'
@@ -92,5 +99,24 @@ describe('quotaOwner', () => {
   it('ignores a forged guest cookie', async () => {
     req.cookies.hm_anon = "x' OR 1=1"
     expect(await quotaOwner()).not.toContain('OR')
+  })
+})
+
+describe('deskVisible (scores read outside the Gateway)', () => {
+  const rows = [
+    { symbol: 'HPG', vn30: true },
+    { symbol: 'DGC', vn30: false },
+    { symbol: 'VGC', vn30: false },
+  ]
+  const seen = async (tier: 'free' | 'pro' | 'max') =>
+    (await deskVisible(rows, tier)).map((r) => r.symbol)
+
+  it('Free gets VN30 and the symbols it opened today; Pro and Max get every row', async () => {
+    req.user = { id: 'quota-test-journal' }
+    expect(await seen('free')).toEqual(['HPG'])
+    await spendView('u:quota-test-journal', 'DGC', 5)
+    expect(await seen('free')).toEqual(['HPG', 'DGC'])
+    expect(await seen('pro')).toEqual(['HPG', 'DGC', 'VGC'])
+    expect(await seen('max')).toEqual(['HPG', 'DGC', 'VGC'])
   })
 })

@@ -174,10 +174,10 @@ Loader của TanStack Router chạy **ở server khi SSR và ở client khi đi�
 
 | Khái niệm | Hiện trạng | Đích |
 |---|---|---|
-| Tier | Server quyết định (`sessionTier()`/`currentTier()` trong `server/tier.server.ts`): đọc `app.subscriptions`; không có subscription thì dùng `HM_DEFAULT_TIER` (mặc định `max`). Root loader trả tier cùng workspace; `HmProvider` dùng nó cho hạn mức/khoá ở UI | Server đọc từ subscription → ký vào token nội bộ → Gateway shape |
+| Tier | Server quyết định (`sessionTier()`/`currentTier()` trong `server/tier.server.ts`): đọc `app.subscriptions`; không có subscription thì dùng `HM_DEFAULT_TIER` (để trống là `max`, giá trị lạ là `free`). Root loader trả tier cùng workspace; `HmProvider` dùng nó cho hạn mức/khoá ở UI | Server đọc từ subscription → ký vào token nội bộ → Gateway shape |
 | Hạn mức | Server: `limits.server.ts` + shaping ở `services/gateway/internal/entitlement`; UI dùng `LIMITS`/`TIERS` để khoá và hiển thị | Đọc từ `packages/contracts/entitlements.yaml` (một nguồn) |
 | Chặn số liệu bị khóa | Trang cổ phiếu: server shape theo tier của session (`useTierPage` đã bỏ). Các trang khác khóa bằng `<Locked>` ở UI | Server không gửi số thật (`03` §5.3) |
-| Đếm lượt | 5 mã/ngày: `app.usage_counters` metric `desk_views`; AI: metric `ai.questions` (`usage.server.ts`, `ai.server.ts`), theo ngày giờ VN. Khách dùng khóa theo IP (`server/anon.server.ts`) | Đếm theo IP |
+| Đếm lượt | 5 mã/ngày: `app.usage_counters` metric `desk_views`; AI: metric `ai.questions` (`usage.server.ts`, `ai.server.ts`), theo ngày giờ VN. Khách dùng khóa theo IP (`server/anon.server.ts`). Điểm số Nhật ký đọc thẳng DB cũng theo hạn mức này (`deskVisible`) | Đếm theo IP |
 | Freshness | Topbar/`useHm().fresh`: trạng thái từ WS hub (`rt:status` do ingest-rt ghi; Free thấy `delayed15`). Bảng giá dùng `meta.freshness` của `/board` | Gateway trả `meta` thật |
 | Phiên | Từ hub (`ingest-rt` tính theo giờ VN + `mkt.trading_calendar`, thiếu lịch thì Thứ 2–6); client dùng `sessionAt()` khi chưa có status | `trading_calendar` |
 
