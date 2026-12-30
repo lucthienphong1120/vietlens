@@ -208,9 +208,6 @@ printf '%s' "$WEB_DB_PASSWORD" | sudo tee "$APP_DIR/.webdbpw" >/dev/null
 sudo chmod 600 "$APP_DIR/.webdbpw"
 ```
 
-Migration vẫn chạy bằng role quản trị; web chỉ có quyền của `hm_web`
-(`app.*` theo 0002/0004, `mkt.*` chỉ đọc, sequence theo 0021).
-
 Các service dữ liệu cũng mỗi service một role và một file môi trường (ADR 0002). **Chỉ chạy khối này
 khi cài mới**, vì nó ghi đè file cũ; máy đang chạy thì theo mục
 "Chuyển máy đang chạy sang role riêng" bên dưới.
@@ -231,6 +228,9 @@ done; unset pw
 | `hm_gateway` | `.env.gateway` | đọc `mkt`; `app.jobs` chỉ của user đang gọi (RLS, 0023) |
 | `hm_alerter` | `.env.alerter` | đọc `mkt`, rule và kênh cảnh báo; ghi lượt gửi |
 | `hm_rt` | `.env.rt` | ghi giá realtime và nến 1 phút |
+
+Migration vẫn chạy bằng role quản trị; web chỉ có quyền của `hm_web`
+(`app.*` theo 0002/0004, `mkt.*` chỉ đọc, sequence theo 0021).
 
 Tạo tài khoản demo (chạy trong `apps/web` để resolve `pg` và `better-auth`):
 
@@ -472,7 +472,8 @@ quản trị. Cách làm: tạo file mới bên cạnh, trỏ từng unit sang b
 
 - Không cần migration mới: quyền của `hm_ingest` và `hm_analytics` đã đủ từ 0020. Việc này làm trước
   hay sau khi áp 0021–0024 đều được, riêng gateway và alerter (bước 7) phải làm **sau**.
-- Tránh lúc job chạy: 15:30–19:00 và 02:00–04:30.
+- Tránh lúc job chạy: ngày giao dịch 10:05–19:00 (nến giờ chạy ~27 phút từ phút 05 của mỗi giờ
+  10–14 và 16; EOD, dòng tiền từ 15:30) và 02:00–04:30. Restart cắt ngang job đang chạy.
 - Chạy bằng user sở hữu mã nguồn, trong **một** phiên shell vì các bước dùng chung biến và hàm.
 
 **1. Biến và hàm.** Giá trị dưới đây là của máy đang chạy; máy khác thì sửa hai dòng đầu.
@@ -591,14 +592,14 @@ rm .env.pipeline
   trang backtest tự chọn không thấy job và không tạo được job.
 
 ```bash
-switch_role() {   # switch_role <tên> <biến>
-  cp -p ".env.$1" ".env.$1.bak"
-  local pw; pw=$(openssl rand -hex 24)
-  echo "ALTER ROLE hm_$1 LOGIN PASSWORD '$pw'" | adm -q
-  sed -i "s#^\($2=.\{0,1\}\)postgres[a-z]*://[^@]*@#\1postgres://hm_$1:$pw@#" ".env.$1"
-  sudo systemctl restart "vietlens-$1"; sleep 5
-  systemctl is-active "vietlens-$1"; role_of "vietlens-$1"
-  sudo journalctl -u "vietlens-$1" --since '-1 min' --no-pager -o cat | tail -5
+switch_role() {   # switch_role <tên> <biến> [unit]; lỗi trước khi restart thì service cũ vẫn chạy
+  local pw unit=${3:-vietlens-$1}; pw=$(openssl rand -hex 24)
+  [ -e ".env.$1.bak" ] || cp -p ".env.$1" ".env.$1.bak" || return 1   # chạy lại không đè bản gốc
+  echo "ALTER ROLE hm_$1 LOGIN PASSWORD '$pw'" | adm -q || return 1
+  sed -i "s#^\($2=.\{0,1\}\)postgres[a-z]*://[^@]*@#\1postgres://hm_$1:$pw@#" ".env.$1" || return 1
+  sudo systemctl restart "$unit"; sleep 5
+  systemctl is-active "$unit"; role_of "$unit"
+  sudo journalctl -u "$unit" --since '-1 min' --no-pager -o cat | tail -5
 }
 
 switch_role gateway DATABASE_URL                             # rồi mở web: bảng giá, trang mã, backtest
@@ -607,7 +608,7 @@ switch_role alerter ALERTER_DATABASE_URL
 
 Quay lui: `mv .env.gateway.bak .env.gateway && sudo systemctl restart vietlens-gateway` (alerter tương tự).
 Ổn rồi thì xoá các file `.bak` vì chúng còn mật khẩu quản trị. Nếu bật `ingest-rt`, làm y như vậy với
-`switch_role rt RT_DATABASE_URL`, chỉ khác tên unit là `vietlens-ingest-rt`.
+`switch_role rt RT_DATABASE_URL vietlens-ingest-rt`.
 
 ## Vận hành và sao lưu
 
