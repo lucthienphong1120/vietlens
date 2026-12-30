@@ -3,6 +3,7 @@
  * (`gainers` / `losers`), computed from the same universe load as Cơ hội: end of day for every tier.
  */
 import { Link } from '@tanstack/react-router'
+import { TickerLogo } from '../../components/TickerLogo'
 import { EmptyState, Flash, Freshness, Panel, Pct } from '../../components/ui'
 import { useHm } from '../../lib/hm-state'
 import { useT } from '../../lib/i18n'
@@ -82,7 +83,8 @@ export function MoversPanel({
                           className="hv-lime f-mono text-[13px] c-fg"
                         >
                           {s.symbol}
-                        </Link>
+                        </Link>{' '}
+                        <TickerLogo symbol={s.symbol} />
                         <span className="block text-micro c-subtle">
                           {s.exchange} · {t(s.sector)}
                         </span>

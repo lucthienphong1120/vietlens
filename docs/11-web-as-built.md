@@ -90,6 +90,7 @@ apps/web/src/
 ├── routes/                 # file routes, chỉ nối loader → component (mỏng)
 ├── components/
 │   ├── ui.tsx              # primitives: Panel, PageTitle, Pill, Locked, Freshness, Skeleton, EmptyState, ErrorState, Dialog, Tabs, Segmented…
+│   ├── TickerLogo.tsx      # logo công ty cạnh mã (ngân hàng, chứng khoán, bảo hiểm); mã không có logo thì không hiện gì. Nền trắng cố định là ngoại lệ có chủ đích của quy ước màu
 │   ├── charts/             # CandleChart, IndexChart, RRGChart, MultiLineChart, RadarScore, FlowBars (SVG thuần)
 │   └── shell/              # Sidebar, Topbar, CommandPalette, MobileTabBar, Drawer, Footer, Logo, nav.ts
 ├── features/<màn>/         # trang + logic thuần của từng màn (có test cạnh file)
@@ -193,6 +194,7 @@ Loader của TanStack Router chạy **ở server khi SSR và ở client khi đi�
 | `market.json` | `asOf`, chỉ số, regime (85%, ngưỡng phân phối 4), độ rộng, brief | `snapshot.ts` |
 | `company.json` | BCTC/cổ đông/sự kiện cho một số mã | `snapshot.ts` |
 | `demo-workspace.json` | Workspace mẫu cho khách chưa đăng nhập | `lib/workspace.ts` |
+| `ticker-logos.json` | Nguồn logo theo mã: id và commit vnlogos, URL, sha256. File ở `public/assets/ticker-logos/`, giữ nguyên bản. Thêm/bớt mã: sửa cả file này và `lib/ticker-logos.ts`, tự xem ảnh trước; không có script tải tự động | chỉ test (`lib/ticker-logos.test.ts`), không vào bundle |
 | `charts/*.json` (39 file, ~400k dòng), `index-chart.json` | Hình học SVG vẽ sẵn của bản cũ | **Đã xoá ngày 07/11/2026** (không còn được app dùng); `scripts/fixture-methodology-v02.py` giờ chỉ xử lý `stocks.json` |
 
 Snapshot đã khớp phương pháp v0.2 (`10` §12): không còn plan cho stage ngoài 4 stage có plan; regime 85% / ngưỡng 4.

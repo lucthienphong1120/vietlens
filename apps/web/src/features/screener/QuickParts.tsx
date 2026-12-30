@@ -7,6 +7,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Check, SlidersHorizontal, X } from 'lucide-react'
+import { TickerLogo } from '../../components/TickerLogo'
 import {
   Flash,
   Freshness,
@@ -169,7 +170,8 @@ export function ScrTicker({
       onClick={(e) => e.stopPropagation()}
       aria-label={`${t('Mở')} ${row.symbol}`}
     >
-      <span className="f-mono hv-lime text-[13px] c-fg">{row.symbol}</span>
+      <span className="f-mono hv-lime text-[13px] c-fg">{row.symbol}</span>{' '}
+      <TickerLogo symbol={row.symbol} />
       <span className="block text-micro c-subtle">
         {sub ?? `${row.exchange} · ${t(row.sector)}`}
       </span>

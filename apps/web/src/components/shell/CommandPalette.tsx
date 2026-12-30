@@ -4,6 +4,7 @@
  * prefix, then accent-insensitive name; debounced); pages from the nav config. Arrow
  * keys, Enter, Esc.
  */
+import { TickerLogo } from '../TickerLogo'
 import { useT } from '../../lib/i18n'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
@@ -198,6 +199,7 @@ export function CommandPalette() {
                       {r.type === 'page' ? r.item.to : `${r.s.exchange} · ${t(r.s.sector)}`}
                     </span>
                   </span>
+                  {r.type === 'stock' && <TickerLogo symbol={r.s.symbol} />}
                   {r.type === 'stock' && r.s.vn30 && (
                     <span className="f-mono text-micro c-subtle">VN30</span>
                   )}

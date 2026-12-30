@@ -16,6 +16,7 @@ import { cx, fmtP, norm } from '../../lib/format'
 import { useHm } from '../../lib/hm-state'
 import type { QuoteRow } from '../../server/market-reader.server'
 import type { WatchItem } from '../../lib/workspace'
+import { TickerLogo } from '../../components/TickerLogo'
 import {
   Button,
   Dialog,
@@ -218,7 +219,8 @@ export function WatchlistPage() {
                                 className="f-mono hv-lime text-[13px] font-medium"
                               >
                                 {symbol}
-                              </Link>
+                              </Link>{' '}
+                              <TickerLogo symbol={symbol} />
                               <div className="max-w-[220px] truncate text-[12px] c-subtle">
                                 {r ? `${r.name} · ${r.exchange}` : t('Chưa có giá')}
                               </div>
@@ -305,7 +307,8 @@ export function WatchlistPage() {
                               className="f-mono hv-lime text-[13px] font-medium"
                             >
                               {item.symbol}
-                            </Link>
+                            </Link>{' '}
+                            <TickerLogo symbol={item.symbol} />
                             {r && (
                               <div className="max-w-[180px] truncate text-[12px] c-subtle">
                                 {r.name}
