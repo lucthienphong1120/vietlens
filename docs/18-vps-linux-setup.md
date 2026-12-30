@@ -173,7 +173,7 @@ Các giá trị bắt buộc:
 - `BETTER_AUTH_URL`: đúng origin công khai, ví dụ `https://vietlens.example.com`
 - `BETTER_AUTH_SECRET`, `HM_INTERNAL_SECRET`, `HM_WS_SECRET`: mỗi giá trị ≥ 32 ký tự, sinh bằng `openssl rand -hex 32`
 - `SMTP_URL`: `smtp://127.0.0.1:1025` nếu dùng Mailpit
-- `DEMO_EMAIL`, `DEMO_PASSWORD`: tài khoản demo tạo một lần
+- `DEMO_EMAIL`, `DEMO_PASSWORD`, `DEMO_ALLOW_PRODUCTION`: chỉ cần khi muốn có tài khoản demo (xem cuối mục này); site công khai thì để trống
 - `HM_ADMIN_EMAILS`: email đã xác minh được làm admin (cách nhau bằng dấu phẩy); để trống nếu chưa cần
 - `HM_MARKET_SOURCE`: `snapshot` cho lần chạy đầu; đổi sang `gateway` sau khi dựng Go gateway và đặt `HM_GATEWAY_URL`
 - `HM_DEFAULT_TIER`: `free`, `pro` hoặc `max` cho khách và user chưa có subscription (mặc định `max`)
@@ -211,17 +211,43 @@ sudo chmod 600 "$APP_DIR/.webdbpw"
 Migration vẫn chạy bằng role quản trị; web chỉ có quyền của `hm_web`
 (`app.*` theo 0002/0004, `mkt.*` chỉ đọc, sequence theo 0021).
 
-Tạo tài khoản demo (chạy trong `apps/web` để resolve `pg` và `better-auth`):
+### Tài khoản demo (tùy chọn)
+
+Site công khai không cần tài khoản này. Nếu muốn có, chạy trong `apps/web` (để resolve `pg` và `better-auth`):
 
 ```bash
 cd "$APP_DIR/apps/web"
 WEB_DATABASE_URL="postgres://hm_web:$(cat "$APP_DIR/.webdbpw")@127.0.0.1:5433/$DB_NAME?sslmode=disable" \
+DEMO_ALLOW_PRODUCTION=1 \
 DEMO_EMAIL=demo@example.com \
-DEMO_PASSWORD='change-this-demo-password' \
 node scripts/seed-demo.mjs
 ```
 
-Script này tạo user đã xác minh email và reset mật khẩu mỗi lần chạy. Đổi hoặc bỏ tài khoản trước khi mở site cho người ngoài.
+- Không có `DEMO_ALLOW_PRODUCTION=1` thì script không tạo gì, trừ khi `NODE_ENV` là `development` hoặc `test`.
+- Không đặt `DEMO_PASSWORD` thì script sinh mật khẩu ngẫu nhiên và in ra **một lần** lúc tạo tài khoản. Chạy lại không đổi mật khẩu.
+- Tự đặt `DEMO_PASSWORD` thì phải dài 16-72 ký tự và ngẫu nhiên (`openssl rand -base64 24`); mật khẩu ngắn, lặp hoặc giống ví dụ bị từ chối. Mật khẩu khác lần trước thì thay mật khẩu cũ và đăng xuất mọi phiên demo.
+
+Tắt tài khoản demo trên production: trước hết bỏ `DEMO_EMAIL` và `DEMO_ALLOW_PRODUCTION` khỏi file môi trường, nếu không lần khởi động container sau sẽ tạo lại. Sau đó chọn khóa hoặc xóa:
+
+```bash
+# Khóa: giữ dữ liệu, đăng nhập trả 403 BANNED_USER, xóa mọi phiên đang mở
+sudo -u postgres psql -p 5433 -d "$DB_NAME" -v ON_ERROR_STOP=1 -v email=demo@example.com --single-transaction <<'SQL'
+UPDATE app.users SET banned = true, ban_reason = 'demo off', ban_expires = NULL WHERE email = :'email';
+DELETE FROM app.sessions WHERE user_id = (SELECT id FROM app.users WHERE email = :'email');
+SQL
+
+# Xóa hẳn: phiên, mật khẩu, workspace, cảnh báo của user bị xóa theo (ON DELETE CASCADE)
+sudo -u postgres psql -p 5433 -d "$DB_NAME" -v ON_ERROR_STOP=1 -v email=demo@example.com <<'SQL'
+DELETE FROM app.users WHERE email = :'email';
+SQL
+
+# Kiểm tra: đã khóa thì banned = t và sessions = 0; đã xóa thì không còn dòng nào
+sudo -u postgres psql -p 5433 -d "$DB_NAME" -v email=demo@example.com <<'SQL'
+SELECT u.email, u.banned, count(s.id) AS sessions
+  FROM app.users u LEFT JOIN app.sessions s ON s.user_id = u.id
+ WHERE u.email = :'email' OR u.id LIKE 'demo-%' GROUP BY u.id;
+SQL
+```
 
 ## 5. Mailpit
 
@@ -341,11 +367,13 @@ curl -sS "https://$APP_DOMAIN/api/health"
 # Trang công khai
 curl -sS -o /dev/null -w '%{http_code}\n' "https://$APP_DOMAIN/"
 
-# Đăng nhập bằng tài khoản demo (đổi email/mật khẩu cho khớp .env.runtime)
-curl -sS -D /tmp/h -o /dev/null -X POST "https://$APP_DOMAIN/api/auth/sign-in/email" \
-  -H 'content-type: application/json' -H "origin: https://$APP_DOMAIN" \
-  -d '{"email":"demo@example.com","password":"change-this-demo-password"}'
-grep -i '^set-cookie' /tmp/h | head -1
+# Đăng nhập bằng một tài khoản đã xác minh phải trả 200 (gõ mật khẩu vào, không để trong lịch sử lệnh)
+read -rp 'Email: ' LOGIN_EMAIL; read -rsp 'Mật khẩu: ' LOGIN_PASSWORD; echo
+export LOGIN_EMAIL LOGIN_PASSWORD
+node -e 'process.stdout.write(JSON.stringify({ email: process.env.LOGIN_EMAIL, password: process.env.LOGIN_PASSWORD }))' |
+  curl -sS -o /dev/null -w '%{http_code}\n' -X POST "https://$APP_DOMAIN/api/auth/sign-in/email" \
+    -H 'content-type: application/json' -H "origin: https://$APP_DOMAIN" -d @-
+unset LOGIN_EMAIL LOGIN_PASSWORD
 
 # Sai mật khẩu phải trả 401
 curl -sS -o /dev/null -w '%{http_code}\n' -X POST "https://$APP_DOMAIN/api/auth/sign-in/email" \
@@ -459,7 +487,7 @@ sudo -u postgres pg_dump -p 5433 -Fc vietlens > /var/backups/vietlens-$(date +%F
 
 - Không commit `.env.runtime`, `.dbpw` hay bất kỳ file chứa mật khẩu.
 - Database và Mailpit chỉ nghe `127.0.0.1`; không mở cổng 5433/1025/8025 ra ngoài.
-- Đổi `DEMO_PASSWORD` hoặc xoá tài khoản demo trước khi public.
+- Không tạo tài khoản demo trên site công khai; đã lỡ tạo thì khóa hoặc xóa theo mục 4.
 - `BETTER_AUTH_SECRET`, `HM_INTERNAL_SECRET` và `HM_WS_SECRET` mỗi giá trị ≥ 32 ký tự; đổi cả ba khi nghi ngờ lộ.
 - Giữ `limit_req` ở nginx và cân nhắc giới hạn số request đăng nhập.
 - Cấp chứng chỉ HTTPS trước khi cho người dùng đăng nhập thật.

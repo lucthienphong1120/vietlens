@@ -25,7 +25,8 @@ ALTER ROLE hm_web LOGIN PASSWORD :'pw';
 SQL
 fi
 
-if [ -n "${DEMO_EMAIL:-}" ] && [ -n "${DEMO_PASSWORD:-}" ]; then
+# Does nothing in production unless DEMO_ALLOW_PRODUCTION=1 (see seed-demo.mjs).
+if [ -n "${DEMO_EMAIL:-}" ]; then
   node /app/apps/web/scripts/seed-demo.mjs || echo "demo seed failed; continuing without it"
 fi
 

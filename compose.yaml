@@ -62,7 +62,9 @@ services:
       # The preview ships the bundled session data; run the ingest/analytics pipeline to switch to live data.
       HM_MARKET_SOURCE: snapshot
       DEMO_EMAIL: ${DEMO_EMAIL:-demo@vietlens.local}
-      DEMO_PASSWORD: ${DEMO_PASSWORD:?set DEMO_PASSWORD}
+      # Off unless DEMO_ALLOW_PRODUCTION=1; an empty password is generated and printed once to the log.
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      DEMO_ALLOW_PRODUCTION: ${DEMO_ALLOW_PRODUCTION:-}
     depends_on:
       postgres:
         condition: service_healthy
