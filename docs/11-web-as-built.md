@@ -175,10 +175,10 @@ Loader của TanStack Router chạy **ở server khi SSR và ở client khi đi�
 
 | Khái niệm | Hiện trạng | Đích |
 |---|---|---|
-| Tier | Server quyết định (`sessionTier()`/`currentTier()` trong `server/tier.server.ts`): đọc `app.subscriptions`; không có subscription thì dùng `HM_DEFAULT_TIER` (mặc định `max`). Root loader trả tier cùng workspace; `HmProvider` dùng nó cho hạn mức/khoá ở UI | Server đọc từ subscription → ký vào token nội bộ → Gateway shape |
+| Tier | Server quyết định (`sessionTier()`/`currentTier()` trong `server/tier.server.ts`): đọc `app.subscriptions`; không có subscription thì dùng `HM_DEFAULT_TIER` (để trống là `max`, giá trị lạ là `free`). Root loader trả tier cùng workspace; `HmProvider` dùng nó cho hạn mức/khoá ở UI | Server đọc từ subscription → ký vào token nội bộ → Gateway shape |
 | Hạn mức | Server: `limits.server.ts` + shaping ở `services/gateway/internal/entitlement`; UI dùng `LIMITS`/`TIERS` để khoá và hiển thị | Đọc từ `packages/contracts/entitlements.yaml` (một nguồn) |
 | Chặn số liệu bị khóa | Trang cổ phiếu: server shape theo tier của session (`useTierPage` đã bỏ). Các trang khác khóa bằng `<Locked>` ở UI | Server không gửi số thật (`03` §5.3) |
-| Đếm lượt | 5 mã/ngày: `app.usage_counters` metric `desk_views`; AI: metric `ai.questions` (`usage.server.ts`, `ai.server.ts`), theo ngày giờ VN. Khách dùng khóa theo IP (`server/anon.server.ts`) | Đếm theo IP |
+| Đếm lượt | 5 mã/ngày: `app.usage_counters` metric `desk_views`; AI: metric `ai.questions` (`usage.server.ts`, `ai.server.ts`), theo ngày giờ VN. Khách dùng khóa theo IP (`server/anon.server.ts`). Điểm số Nhật ký đọc thẳng DB cũng theo hạn mức này (`deskVisible`) | Đếm theo IP |
 | Freshness | Topbar/`useHm().fresh`: trạng thái từ WS hub (`rt:status` do ingest-rt ghi; Free thấy `delayed15`). Bảng giá dùng `meta.freshness` của `/board` | Gateway trả `meta` thật |
 | Phiên | Từ hub (`ingest-rt` tính theo giờ VN + `mkt.trading_calendar`, thiếu lịch thì Thứ 2–6); client dùng `sessionAt()` khi chưa có status | `trading_calendar` |
 
@@ -204,7 +204,7 @@ Snapshot đã khớp phương pháp v0.2 (`10` §12): không còn plan cho stage
 ### 7.1 Tài khoản (Better Auth)
 
 - Cấu hình ở `server/auth.server.ts`, mount tại `routes/api/auth/$.ts`, client ở `lib/auth-client.ts`. Bảng Postgres `app.users`, `sessions`, `accounts`, `verifications`, `jwks`, `workspaces`; cột snake_case, id kiểu text (`0002_app_auth.sql`). Role `hm_web` chưa có quyền trên `mkt`.
-- Mật khẩu băm scrypt (mặc định Better Auth), 8-72 ký tự. Bắt buộc xác minh email (gửi khi đăng ký và khi đăng nhập), đặt lại mật khẩu qua email thu hồi mọi phiên. Đăng ký trùng email trả 200 chung chung (chống dò email). Giới hạn 100 request / 10 giây mỗi IP, bộ đếm trong bộ nhớ (một instance), IP từ `X-Forwarded-For`.
+- Mật khẩu băm scrypt (mặc định Better Auth), 8-72 ký tự. Bắt buộc xác minh email (gửi khi đăng ký và khi đăng nhập), đặt lại mật khẩu qua email thu hồi mọi phiên. Đăng ký trùng email trả 200 với body giống hệt tài khoản mới (chống dò email): `customSyntheticUser` điền `role`, `banned`... vì plugin `admin()` làm hai body khác nhau nếu thiếu. Test so cả body thô cho đăng ký, đăng nhập sai, quên mật khẩu, gửi lại xác minh; đổi email đang tắt. Còn một đường dò: đăng ký rồi đăng nhập bằng chính mật khẩu vừa gửi, email mới trả 403 `EMAIL_NOT_VERIFIED`, email đã có trả 401; mỗi lần dò gửi mail tới địa chỉ mới. Giới hạn 100 request / 10 giây mỗi IP, bộ đếm trong bộ nhớ (một instance), IP từ `X-Forwarded-For`.
 - Cookie phiên do Better Auth đặt (HttpOnly, SameSite, `Secure` khi production). Thao tác tài khoản (đăng nhập, đổi mật khẩu, xoá tài khoản, thu hồi phiên khác) gọi thẳng `/api/auth/*` bằng `authClient`, được kiểm origin và giới hạn tốc độ.
 - Token cho Gateway: plugin `jwt()` ký EdDSA (Ed25519), `aud=hm-gateway`, hết hạn 60 giây, payload rỗng; Gateway lấy khoá ở `/api/auth/jwks`. Gói (tier) nằm trong token HS256 nội bộ do web ký, không nằm trong token người dùng.
 - Email (Mailpit ở dev) dùng nodemailer qua `SMTP_URL`; gửi nền, không chờ, nên thời gian phản hồi không lộ email nào đã đăng ký.

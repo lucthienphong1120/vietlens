@@ -46,4 +46,8 @@ const server = serve({
 })
 // Same-origin WebSocket hub: /ws → gateway /ws (docs/13 D2).
 await server.ready()
-attachWsProxy(server.node.server, { target: process.env.HM_GATEWAY_URL || 'http://localhost:8081' })
+attachWsProxy(server.node.server, {
+  target: process.env.HM_GATEWAY_URL || 'http://localhost:8081',
+  // Same list and default as Better Auth (src/server/auth.server.ts).
+  trustedProxies: (process.env.TRUSTED_PROXIES ?? '127.0.0.1,::1').split(',').map((s) => s.trim()),
+})

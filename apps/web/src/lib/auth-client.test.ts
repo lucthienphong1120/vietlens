@@ -6,7 +6,6 @@ const VI = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềế
 describe('auth-client errors', () => {
   it('maps Better Auth error codes to Vietnamese and never surfaces raw server text', async () => {
     expect(authMessage('INVALID_EMAIL_OR_PASSWORD')).toBe('Email hoặc mật khẩu không đúng.')
-    expect(authMessage('USER_ALREADY_EXISTS')).toBe('Email đã được đăng ký.')
     for (const code of [
       'EMAIL_NOT_VERIFIED',
       'PASSWORD_TOO_SHORT',
@@ -14,6 +13,9 @@ describe('auth-client errors', () => {
       'INVALID_PASSWORD',
     ])
       expect(authMessage(code)).toMatch(VI)
+
+    // Never says that an email is registered, whatever the server answers.
+    expect(authMessage('USER_ALREADY_EXISTS')).toBe(authMessage('SOMETHING_NEW'))
 
     // Unknown code or none: generic Vietnamese, never the server's English text.
     const generic = authMessage('SOMETHING_NEW')
@@ -35,10 +37,14 @@ describe('auth-client errors', () => {
       authCall(
         Promise.resolve({
           data: null,
-          error: { code: 'USER_ALREADY_EXISTS', message: 'User already exists', status: 422 },
+          error: {
+            code: 'INVALID_EMAIL_OR_PASSWORD',
+            message: 'Invalid email or password',
+            status: 401,
+          },
         }),
       ),
-    ).rejects.toThrow('Email đã được đăng ký.')
+    ).rejects.toThrow('Email hoặc mật khẩu không đúng.')
   })
 
   it('authCall returns data on success', async () => {

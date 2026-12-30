@@ -31,9 +31,9 @@ async function fakeGateway() {
   return { port: await listen(gw), seen }
 }
 
-async function front(target: string) {
+async function front(target: string, trustedProxies?: string[]) {
   const web = createServer((_, res) => res.end('page'))
-  attachWsProxy(web, { target })
+  attachWsProxy(web, { target, trustedProxies })
   return listen(web)
 }
 
@@ -96,6 +96,26 @@ describe('attachWsProxy', () => {
     })
     expect(echoed).toBe('ping-bytes')
     sock.destroy()
+  })
+
+  it('passes on the address a trusted proxy appended last, never one the browser chose', async () => {
+    const gw = await fakeGateway()
+    const target = `http://127.0.0.1:${gw.port}`
+    const cases: [string[] | undefined, string | undefined, string][] = [
+      [['127.0.0.1'], '203.0.113.9', '203.0.113.9'],
+      [['127.0.0.1'], '1.2.3.4, 203.0.113.9', '203.0.113.9'],
+      [['127.0.0.1'], undefined, '127.0.0.1'],
+      [['127.0.0.1'], 'not-an-ip', '127.0.0.1'],
+      [['10.0.0.1'], '203.0.113.9', '127.0.0.1'],
+      [undefined, '203.0.113.9', '127.0.0.1'],
+    ]
+    for (const [trusted, xff, want] of cases) {
+      const port = await front(target, trusted)
+      const { head, sock } = await upgrade(port, '/ws', xff ? { 'X-Forwarded-For': xff } : {})
+      expect(head).toMatch(/^HTTP\/1\.1 101/)
+      expect(gw.seen.at(-1)!.headers['x-forwarded-for']).toBe(want)
+      sock.destroy()
+    }
   })
 
   it('rejects a cross-origin upgrade', async () => {

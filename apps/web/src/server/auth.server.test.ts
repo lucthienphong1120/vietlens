@@ -70,7 +70,7 @@ async function call(
   try {
     json = JSON.parse(text)
   } catch {}
-  return { res, status: res.status, json }
+  return { res, status: res.status, json, text }
 }
 
 const mailTo = (email: string) => mail.sent.filter((m) => m.to === email)
@@ -164,6 +164,53 @@ describe('email sign-up and verification', () => {
     })
     expect(short.status).toBe(400)
     expect(short.json.code).toBe('PASSWORD_TOO_SHORT')
+  })
+
+  it('answers sign-up, sign-in, reset and resend the same for a verified, an unverified and an unknown email', async () => {
+    const verified = await verifiedUser('enum')
+    const unverified = `${uniq('enum')}@test.local`
+    await signUp(unverified)
+    const wrong = 'not-the-password'
+    // Raw body with only the per-request values masked, so key order and nulls count too.
+    const shape = ({ res, text }: Awaited<ReturnType<typeof call>>, email: string) => ({
+      status: res.status,
+      headers: [...res.headers].filter(([k]) => k !== 'date'),
+      body: text
+        .replaceAll(email, '<email>')
+        .replace(/"id":"\w{32}"/, '"id":"<id>"')
+        .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, '<ts>'),
+    })
+    const requests: [string, (email: string) => ReturnType<typeof call>][] = [
+      ['sign-up', (email) => signUp(email)],
+      ...['name', 'image'].map((field): [string, (email: string) => ReturnType<typeof call>] => [
+        `sign-up, NUL in ${field}`,
+        (email) =>
+          call('/sign-up/email', {
+            body: { email, password: PASSWORD, name: 'T', [field]: 'a\0b' },
+          }),
+      ]),
+      ['sign-in', (email) => call('/sign-in/email', { body: { email, password: wrong } })],
+      ['reset', (email) => call('/request-password-reset', { body: { email } })],
+      ['resend', (email) => call('/send-verification-email', { body: { email } })],
+      ['change-email', (newEmail) => call('/change-email', { body: { newEmail } })],
+    ]
+    for (const [name, send] of requests) {
+      const unknown = `${uniq('enum-new')}@test.local`
+      const expected = shape(await send(unknown), unknown)
+      expect(expected.body, name).not.toBe('')
+      for (const email of [verified, unverified])
+        expect(shape(await send(email), email), `${name} ${email}`).toEqual(expected)
+    }
+  })
+
+  it('change-email is off, so a signed-in user cannot probe addresses with it', async () => {
+    const taken = await verifiedUser('taken')
+    const { jar } = await signIn(await verifiedUser('prober'))
+    for (const newEmail of [taken, `${uniq('free')}@test.local`]) {
+      const r = await call('/change-email', { jar, body: { newEmail } })
+      expect(r.status).toBe(400)
+      expect(r.json.code).toBe('CHANGE_EMAIL_DISABLED')
+    }
   })
 
   it('rejects a wrong password with a generic error and an invalid verification token', async () => {

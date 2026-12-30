@@ -58,10 +58,15 @@ export async function currentTier(): Promise<{
 
 const TIERS: readonly Tier[] = ['free', 'pro', 'max']
 
-/** Self-host default; VietLens ships `max` so the open-source install keeps every feature. */
+/**
+ * Self-host default; VietLens ships `max` so the open-source install keeps every feature.
+ * A value that is set but unknown (a typo) gives `free`, like the Gateway's entitlement.For.
+ */
 function defaultTier(): Tier {
-  const raw = (process.env.HM_DEFAULT_TIER ?? 'max').trim().toLowerCase()
-  return (TIERS as readonly string[]).includes(raw) ? (raw as Tier) : 'max'
+  const raw = (process.env.HM_DEFAULT_TIER ?? '').trim().toLowerCase() || 'max'
+  if ((TIERS as readonly string[]).includes(raw)) return raw as Tier
+  console.error(`HM_DEFAULT_TIER must be free, pro or max; using free instead of "${raw}"`)
+  return 'free'
 }
 
 /** The paid plan on record, or null when billing has not written one. */

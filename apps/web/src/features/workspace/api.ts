@@ -50,14 +50,17 @@ export const getPortfolioView = createServerFn({ method: 'POST' })
 export const getJournalRows = createServerFn({ method: 'GET' })
   .validator(z.object({ symbols }))
   .handler(async ({ data }) => {
-    const [{ marketReader }, { currentTier }, { guard }] = await Promise.all([
+    const [{ marketReader }, { currentTier }, { guard }, { deskVisible }] = await Promise.all([
       import('../../server/market-reader.server'),
       import('../../server/tier.server'),
       import('../../server/who.server'),
+      import('../../lib/market/quota.server'),
     ])
     return guard('journal rows failed', async () => {
-      const u = await (await marketReader()).universe({ tier: (await currentTier()).tier })
+      const { tier } = await currentTier()
+      const u = await (await marketReader()).universe({ tier })
       const want = new Set(data.symbols)
-      return { rows: u.data.rows.filter((r) => want.has(r.symbol)), meta: u.meta }
+      const rows = u.data.rows.filter((r) => want.has(r.symbol))
+      return { rows: await deskVisible(rows, tier), meta: u.meta }
     })
   })

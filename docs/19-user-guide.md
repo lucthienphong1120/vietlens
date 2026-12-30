@@ -10,7 +10,7 @@ Hướng dẫn này dành cho người dùng cuối của VietLens: đăng nhậ
 - Email phải được xác minh qua liên kết trong hộp thư thì mới đăng nhập được.
 - Quên mật khẩu: dùng `/forgot-password`, liên kết đặt lại gửi qua email.
 - Google: nếu hệ thống đã cấu hình `GOOGLE_CLIENT_ID`/`SECRET`, nút Google hiện ở trang đăng nhập.
-- Tài khoản demo do người vận hành tạo sẵn (thường là `demo@vietlens.local`); mật khẩu do người vận hành đặt.
+- Tài khoản demo do người vận hành tạo sẵn (thường là `demo@vietlens.local`), chỉ có khi họ bật; mật khẩu do người vận hành đặt hoặc được sinh ngẫu nhiên.
 - Chưa đăng nhập vẫn xem được dashboard ở chế độ khách, nhưng watchlist, danh mục, nhật ký và cảnh báo cần tài khoản để lưu.
 
 ## 2. Hiểu trạng thái dữ liệu trước khi đọc số

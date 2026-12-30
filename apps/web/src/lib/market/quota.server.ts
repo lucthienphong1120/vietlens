@@ -6,6 +6,7 @@
 import { getPool } from '../../server/pg.server'
 import { guestOwner } from '../../server/anon.server'
 import { sessionUser } from '../../server/session.server'
+import { tierAtLeast, type Tier } from '../domain'
 
 /** Marker the client-bundle check looks for; this module must stay server-only. */
 export const __HM_SERVER_ONLY__ = true
@@ -59,4 +60,17 @@ export async function spendView(
   )
   const used = up.rows[0]?.items ?? (await deskUnlocked(owner, now))
   return { granted: used.includes(symbol), used }
+}
+
+/**
+ * Scored rows this tier may see in full (desk.full_symbols): everything for Pro and up; for Free
+ * VN30 plus the symbols opened today. For readers that bypass the Gateway's desk shaping.
+ */
+export async function deskVisible<T extends { symbol: string; vn30?: boolean }>(
+  rows: T[],
+  tier: Tier,
+): Promise<T[]> {
+  if (tierAtLeast(tier, 'pro')) return rows
+  const open = await deskUnlocked(await quotaOwner())
+  return rows.filter((r) => r.vn30 || open.includes(r.symbol))
 }

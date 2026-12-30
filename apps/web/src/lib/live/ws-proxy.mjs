@@ -5,7 +5,7 @@
 // It forwards only the WebSocket handshake headers, drops cookies/credentials
 // (the hub authenticates in-band with a one-time token), rewrites the client IP
 // and refuses cross-origin upgrades.
-import { connect } from 'node:net'
+import { connect, isIP } from 'node:net'
 
 const ALLOW = new Set([
   'upgrade',
@@ -22,10 +22,25 @@ function reply(socket, status, text) {
 }
 
 /**
- * @param {import('node:http').Server} server
- * @param {{ target: string, path?: string }} opts target = gateway base URL (http://host:port)
+ * The browser's address: the TCP peer, or what a trusted reverse proxy appended last to
+ * X-Forwarded-For. Without this every visitor behind nginx shares the hub's per-IP limit.
  */
-export function attachWsProxy(server, { target, path = '/ws' }) {
+function clientIp(req, socket, trusted) {
+  const peer = (socket.remoteAddress ?? '').replace(/^::ffff:/, '')
+  if (!trusted.includes(peer)) return peer
+  const last = String(req.headers['x-forwarded-for'] ?? '')
+    .split(',')
+    .at(-1)
+    .trim()
+  return isIP(last) ? last : peer
+}
+
+/**
+ * @param {import('node:http').Server} server
+ * @param {{ target: string, path?: string, trustedProxies?: string[] }} opts target = gateway base
+ *   URL (http://host:port); trustedProxies = peers whose X-Forwarded-For is believed (default none)
+ */
+export function attachWsProxy(server, { target, path = '/ws', trustedProxies = [] }) {
   const t = new URL(target)
   const port = Number(t.port || 80)
   server.on('upgrade', (req, socket, head) => {
@@ -60,7 +75,7 @@ export function attachWsProxy(server, { target, path = '/ws' }) {
         if (!ALLOW.has(k) || v === undefined) continue
         for (const one of Array.isArray(v) ? v : [v]) lines.push(`${k}: ${one}`)
       }
-      lines.push(`x-forwarded-for: ${socket.remoteAddress ?? ''}`)
+      lines.push(`x-forwarded-for: ${clientIp(req, socket, trustedProxies)}`)
       upstream.write(lines.join('\r\n') + '\r\n\r\n')
       // Tunnel only after the gateway accepted the upgrade. Any other answer is relayed
       // and both sides close, so nothing pipelined after a refused upgrade reaches the gateway.

@@ -250,4 +250,8 @@ data_quality_issues(id, d, symbol, check, detail)
 - Webhook thanh toán: xác minh chữ ký, xử lý idempotent theo `provider_ref`, ghi audit log.
 - Secrets: SOPS/Doppler. API Key/Secret của DNSE và apiKey/apiSecret của SSI thuộc tài khoản công ty, đặt ở secret store và xoay vòng định kỳ. Key SSI hết hạn sau 1 năm và bị tạm ngưng nếu 90 ngày không dùng.
 - Egress: realtime và ingest chạy trên node có **IP egress cố định**, vì SSI V2 bắt whitelist IP, DNSE có thể yêu cầu IP riêng, và VCI chặn IP cloud. Không chạy các job này trên serverless/Workers.
+- Thư viện có lỗ hổng: job `audit` trong `.github/workflows/ci.yml`, tách khỏi test.
+  - Chặn: `pnpm audit --prod` từ mức high; OSV-Scanner (`pnpm-lock.yaml`, `uv.lock`, module Go) khi CVSS ≥ 7.0 **và** đã có bản vá, hoặc phiên bản bị ghi nhận là mã độc (`MAL-*`) (`.github/scripts/osv-gate.mjs`); `govulncheck` khi code Go gọi tới hàm có lỗi. Còn lại chỉ in cảnh báo.
+  - Sửa: nâng bản nhỏ nhất cùng major. Lỗi trong thư viện chuẩn Go thì nâng dòng `toolchain` ở cả `go.work` và `services/gateway/go.mod`.
+  - Bỏ qua có lý do: `osv-scanner.toml` cạnh lockfile (`[[IgnoredVulns]]` với `id`, `ignoreUntil`, `reason`) và `auditConfig.ignoreGhsas` trong `pnpm-workspace.yaml`.
 - Đồng hồ: server phải đồng bộ NTP, vì DNSE ký request với header `Date` chỉ được lệch ±1 phút.
