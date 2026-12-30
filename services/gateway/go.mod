@@ -2,6 +2,8 @@ module github.com/horsemoon/gateway
 
 go 1.25.0
 
+toolchain go1.26.12
+
 require (
 	github.com/coder/websocket v1.8.15
 	github.com/jackc/pgx/v5 v5.12.0
