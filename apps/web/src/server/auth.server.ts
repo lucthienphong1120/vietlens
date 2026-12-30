@@ -173,6 +173,29 @@ export function createAuth(env: Env) {
           if (target && isAdminEmail(target.email)) throw deny('PROTECTED_ADMIN')
         }
       }),
+      // "Not verified" is only ever answered to the right password, so signing up with an address and
+      // then signing in would tell a new one (403) from a registered one (401). Answer both alike;
+      // the fresh verification link has already been mailed by then. A thrown APIError would keep the
+      // original 403 status, so return the whole response.
+      after: createAuthMiddleware(async (ctx) => {
+        const returned = ctx.context.returned
+        if (
+          ctx.path === '/sign-in/email' &&
+          returned instanceof APIError &&
+          returned.body?.code === 'EMAIL_NOT_VERIFIED'
+        )
+          return new Response(
+            JSON.stringify({
+              message: 'Invalid email or password',
+              code: 'INVALID_EMAIL_OR_PASSWORD',
+            }),
+            {
+              status: 401,
+              statusText: 'UNAUTHORIZED',
+              headers: { 'content-type': 'application/json' },
+            },
+          )
+      }),
     },
     plugins: [
       jwt({

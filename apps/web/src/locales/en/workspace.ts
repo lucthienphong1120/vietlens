@@ -544,10 +544,9 @@ export const workspace: Record<string, string> = {
     'Could not read the saved demo data. Your old data is kept.',
   'Không đọc được dữ liệu từ phiên khác.': 'Could not read data from another session.',
   'Vui lòng chờ dữ liệu được lưu.': 'Please wait for your data to finish saving.',
-  'Email hoặc mật khẩu không đúng.': 'Wrong email or password.',
+  'Email hoặc mật khẩu không đúng. Nếu vừa đăng ký, hãy mở liên kết xác minh trong email trước.':
+    'Wrong email or password. If you just signed up, open the verification link in your email first.',
   'Email đã được đăng ký.': 'That email is already registered.',
-  'Email chưa được xác minh. Hãy mở liên kết trong email chúng tôi vừa gửi.':
-    'Email not verified yet. Open the link in the email we just sent.',
   'Mật khẩu tối thiểu 8 ký tự.': 'Password must be at least 8 characters.',
   'Mật khẩu tối đa 72 ký tự.': 'Password must be at most 72 characters.',
   'Mật khẩu hiện tại không đúng.': 'Current password is wrong.',

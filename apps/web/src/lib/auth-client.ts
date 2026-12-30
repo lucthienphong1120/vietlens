@@ -4,8 +4,9 @@ import { adminClient } from 'better-auth/client/plugins'
 export const authClient = createAuthClient({ plugins: [adminClient()] })
 
 const MESSAGES: Record<string, string> = {
-  INVALID_EMAIL_OR_PASSWORD: 'Email hoặc mật khẩu không đúng.',
-  EMAIL_NOT_VERIFIED: 'Email chưa được xác minh. Hãy mở liên kết trong email chúng tôi vừa gửi.',
+  // The server gives this same code for an unverified account, so the hint is always shown.
+  INVALID_EMAIL_OR_PASSWORD:
+    'Email hoặc mật khẩu không đúng. Nếu vừa đăng ký, hãy mở liên kết xác minh trong email trước.',
   PASSWORD_TOO_SHORT: 'Mật khẩu tối thiểu 8 ký tự.',
   PASSWORD_TOO_LONG: 'Mật khẩu tối đa 72 ký tự.',
   INVALID_PASSWORD: 'Mật khẩu hiện tại không đúng.',

@@ -5,13 +5,10 @@ const VI = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềế
 
 describe('auth-client errors', () => {
   it('maps Better Auth error codes to Vietnamese and never surfaces raw server text', async () => {
-    expect(authMessage('INVALID_EMAIL_OR_PASSWORD')).toBe('Email hoặc mật khẩu không đúng.')
-    for (const code of [
-      'EMAIL_NOT_VERIFIED',
-      'PASSWORD_TOO_SHORT',
-      'PASSWORD_TOO_LONG',
-      'INVALID_PASSWORD',
-    ])
+    expect(authMessage('INVALID_EMAIL_OR_PASSWORD')).toBe(
+      'Email hoặc mật khẩu không đúng. Nếu vừa đăng ký, hãy mở liên kết xác minh trong email trước.',
+    )
+    for (const code of ['PASSWORD_TOO_SHORT', 'PASSWORD_TOO_LONG', 'INVALID_PASSWORD'])
       expect(authMessage(code)).toMatch(VI)
 
     // Never says that an email is registered, whatever the server answers.

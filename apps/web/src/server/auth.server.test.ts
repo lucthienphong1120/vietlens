@@ -117,7 +117,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs())
 
 describe('email sign-up and verification', () => {
-  it('sign-up writes app.users and mails a verification link; sign-in is refused with EMAIL_NOT_VERIFIED until the link is opened, then succeeds', async () => {
+  it('sign-up writes app.users and mails a verification link; sign-in is refused like a wrong password until the link is opened, then succeeds', async () => {
     const email = `${uniq('signup')}@test.local`
     const up = await signUp(email, 'Nguyễn Văn A')
     expect(up.status).toBe(200)
@@ -129,8 +129,8 @@ describe('email sign-up and verification', () => {
     expect(linkIn(mailTo(email)[0])).toContain('/api/auth/verify-email?token=')
 
     const refused = await signIn(email)
-    expect(refused.status).toBe(403)
-    expect(refused.json.code).toBe('EMAIL_NOT_VERIFIED')
+    expect(refused.status).toBe(401)
+    expect(refused.json.code).toBe('INVALID_EMAIL_OR_PASSWORD')
     expect(refused.jar.cookies.size).toBe(0)
     // the refusal re-sends a fresh link
     await vi.waitFor(() => expect(mailTo(email)).toHaveLength(2))
@@ -201,6 +201,26 @@ describe('email sign-up and verification', () => {
       for (const email of [verified, unverified])
         expect(shape(await send(email), email), `${name} ${email}`).toEqual(expected)
     }
+  })
+
+  it('signing up and then signing in with that password answers the same for a registered and a new email', async () => {
+    const registered = await verifiedUser('probe')
+    const fresh = `${uniq('probe-new')}@test.local`
+    const guess = 'the-probers-own-password'
+    const probe = async (email: string) => {
+      await call('/sign-up/email', { body: { name: 'P', email, password: guess } })
+      const { res, text, jar } = await signIn(email, guess)
+      return {
+        status: res.status,
+        statusText: res.statusText,
+        headers: [...res.headers].filter(([k]) => k !== 'date'),
+        text,
+        cookies: jar.cookies.size,
+      }
+    }
+    const got = await probe(fresh)
+    expect(got.status).toBe(401)
+    expect(got).toEqual(await probe(registered))
   })
 
   it('change-email is off, so a signed-in user cannot probe addresses with it', async () => {
@@ -515,7 +535,7 @@ describe('admin role from HM_ADMIN_EMAILS', () => {
     expect((await signUp(email)).status).toBe(200)
     expect(await roleOf(email)).toBe('user')
     // listed but unverified: no session can exist yet
-    expect((await signIn(email)).status).toBe(403)
+    expect((await signIn(email)).status).toBe(401)
     expect(await roleOf(email)).toBe('user')
 
     await vi.waitFor(() => expect(mailTo(email).length).toBeGreaterThan(0))
