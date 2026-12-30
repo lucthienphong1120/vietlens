@@ -53,8 +53,23 @@ else
   grep -q '^REDIS_URL=redis://:[^@]*@' "$ENV" || \
     sed -i "s#^REDIS_URL=.*#REDIS_URL=redis://:$rp@127.0.0.1:6379/0#" "$ENV"
 fi
-chown root:horsemoon "$ENV"; chmod 640 "$ENV"
+chown root:root "$ENV"; chmod 600 "$ENV"
 set -a; . "$ENV"; set +a
+
+# One env file per service (ADR 0002): each unit gets its own DB role and keys, never the admin
+# password. systemd reads EnvironmentFile as root, so the horsemoon user needs no access.
+unit_env() {
+  local out=$ROOT/.env.$1 IFS='|'
+  shift
+  (umask 077; grep -E "^($*)=" "$ENV" > "$out.new")
+  mv -f "$out.new" "$out"
+}
+log "env file per service"
+unit_env gateway GATEWAY_DATABASE_URL REDIS_URL HM_INTERNAL_SECRET HM_WS_SECRET HM_AUTH_JWKS_URL HM_AUTH_ISSUER HM_GATEWAY_ADDR HM_REALTIME
+unit_env rt RT_DATABASE_URL REDIS_URL DNSE_API_KEY DNSE_API_SECRET RT_MAX_CONNS RT_PER_CONN RT_REST_RPS
+unit_env alerter ALERTER_DATABASE_URL REDIS_URL SMTP_URL MAIL_FROM HM_ALERTER_POLL TELEGRAM_BOT_TOKEN
+unit_env ingest INGEST_DATABASE_URL VCI_MAX_RPS VCI_IQ_MAX_RPS HM_INGEST_CONCURRENCY DNSE_API_KEY DNSE_API_SECRET
+unit_env analytics ANALYTICS_DATABASE_URL HM_LLM_ENABLED ANTHROPIC_API_KEY HM_MODEL_PARAMS
 
 # ufw must be enabled with a deny-by-default policy; the allow rules below only
 # carve out the tailscale interface. Without this, Postgres, Mailpit and the
