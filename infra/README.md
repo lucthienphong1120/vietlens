@@ -22,7 +22,7 @@ task infra:down        # keep volumes; `task infra:down -- -v` drops them
 docker compose -f infra/docker-compose.yml config -q   # validate
 ```
 
-Roles (created by the migration): `hm_gateway` reads `mkt`, has SELECT on `app.jobs` and INSERT on its columns `(owner_id, kind, params)` only (migration 0016); `hm_ingest` writes the source tables in `mkt`. `db:seed` sets their dev passwords from `GATEWAY_DB_PASSWORD` and `INGEST_DB_PASSWORD`. Connection strings: `DATABASE_URL` (owner), `GATEWAY_DATABASE_URL`, `INGEST_DATABASE_URL`.
+Roles (created by the migration): `hm_gateway` reads `mkt`, has SELECT on `app.jobs` and INSERT on its columns `(owner_id, kind, params)` only (migration 0016); `hm_ingest` writes the source tables in `mkt` and cannot read `app`; `hm_analytics` reads `mkt`, writes the computed tables and works `app.jobs`. The tests `services/py/ingest/tests/test_ingest_role.py` and `services/py/analytics/tests/test_analytics_role.py` run the real write paths under these two roles, so a new table without its grant fails CI. In production every service has its own role and env file, and only migrations use the admin role. `db:seed` sets their dev passwords from `GATEWAY_DB_PASSWORD` and `INGEST_DB_PASSWORD`. Connection strings: `DATABASE_URL` (owner), `GATEWAY_DATABASE_URL`, `INGEST_DATABASE_URL`.
 
 Known issue: `docker compose up` fails to pull `minio/minio` (pull access denied), so `task infra:up` fails. Start only Postgres with `docker compose -f infra/docker-compose.yml up -d --wait postgres`. The image still needs fixing in `docker-compose.yml`.
 
@@ -47,7 +47,8 @@ Template đi kèm trong `infra/vps/`:
 | `env.runtime.example` | mẫu `.env.runtime` (không chứa giá trị thật) |
 | `env.gateway.example` | mẫu `.env.gateway` cho Go gateway |
 | `env.rt.example` | mẫu `.env.rt` cho DNSE realtime |
-| `env.pipeline.example` | mẫu `.env.pipeline` cho scheduler/analytics |
+| `env.ingest.example` | mẫu `.env.ingest` cho scheduler ingest (role `hm_ingest`) |
+| `env.analytics.example` | mẫu `.env.analytics` cho analytics (role `hm_analytics`) |
 | `env.alerter.example` | mẫu `.env.alerter` cho alert engine |
 
 `compose.yaml` ở gốc repo là phương án container tuỳ chọn cho máy Docker đơn giản; nó đọc toàn bộ bí mật từ môi trường (`infra/preview.env.example`).

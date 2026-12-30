@@ -10,6 +10,6 @@ ProtectSystem=full
 ProtectHome=true
 PrivateDevices=true
 RestrictSUIDSGID=true
-EnvironmentFile=/opt/horsemoon/.env
+EnvironmentFile=/opt/horsemoon/.env.analytics
 WorkingDirectory=/opt/horsemoon/app
 ExecStart=/opt/horsemoon/app/.venv/bin/hm-analytics factors maintain

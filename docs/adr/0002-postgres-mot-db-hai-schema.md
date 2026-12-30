@@ -96,3 +96,9 @@ Cập nhật 08/11/2026; trạng thái vẫn là Chấp nhận. Phần hoãn ở
 - Plugin `admin()` thêm cột `role`, `banned`, `ban_reason`, `ban_expires` vào `app.users` và `impersonated_by` vào `app.sessions`.
 - Plugin `dash()` của `@better-auth/infra` thêm vào, bật chỉ khi có `BETTER_AUTH_API_KEY`, **không đổi schema** (`activityTracking` tắt).
 - `task db:migrate` chỉ áp phần Up của từng file (cắt từ `-- +goose Down`), vì `psql` chạy cả khối Down.
+
+## Ghi chú 30/12/2026 (role ingest và analytics)
+
+- Unit `infra/vps` và `infra/prod` chạy ingest bằng `hm_ingest`, analytics bằng `hm_analytics`, mỗi service một file env; role quản trị chỉ còn dùng cho migration. Máy cài trước đó chuyển theo `docs/18-vps-linux-setup.md`, mục "Chuyển máy đang chạy sang role riêng".
+- Đối chiếu mọi câu SQL của ingest, analytics, gateway, alerter và ingest-rt với grant trong 0001–0024: không thiếu quyền nào, nên không có migration mới. `hm_analytics` có thêm SELECT/INSERT/UPDATE trên `app.jobs` (0016, 0023) so với bảng ở trên.
+- `test_ingest_role.py` và `test_analytics_role.py` chạy đường ghi thật dưới hai role này trong CI. Bảng mới phải kèm `GRANT` trong migration của nó.

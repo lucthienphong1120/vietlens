@@ -208,6 +208,27 @@ printf '%s' "$WEB_DB_PASSWORD" | sudo tee "$APP_DIR/.webdbpw" >/dev/null
 sudo chmod 600 "$APP_DIR/.webdbpw"
 ```
 
+Các service dữ liệu cũng mỗi service một role và một file môi trường (ADR 0002). **Chỉ chạy khối này
+khi cài mới**, vì nó ghi đè file cũ; máy đang chạy thì theo mục
+"Chuyển máy đang chạy sang role riêng" bên dưới.
+
+```bash
+for s in ingest analytics gateway alerter rt; do
+  pw=$(openssl rand -hex 24)
+  echo "ALTER ROLE hm_$s LOGIN PASSWORD '$pw'" | sudo -u postgres psql -p 5433 -q -v ON_ERROR_STOP=1
+  sudo install -o "$APP_USER" -g "$APP_USER" -m 600 "$APP_DIR/infra/vps/env.$s.example" "$APP_DIR/.env.$s"
+  sudo sed -i "s/hm_$s:CHANGE_ME/hm_$s:$pw/" "$APP_DIR/.env.$s"
+done; unset pw
+```
+
+| Role | File | Quyền |
+|---|---|---|
+| `hm_ingest` | `.env.ingest` | ghi bảng nguồn trong `mkt`; không đọc được `app` |
+| `hm_analytics` | `.env.analytics` | đọc `mkt`, ghi bảng tính toán, hàng đợi `app.jobs` |
+| `hm_gateway` | `.env.gateway` | đọc `mkt`; `app.jobs` chỉ của user đang gọi (RLS, 0023) |
+| `hm_alerter` | `.env.alerter` | đọc `mkt`, rule và kênh cảnh báo; ghi lượt gửi |
+| `hm_rt` | `.env.rt` | ghi giá realtime và nến 1 phút |
+
 Migration vẫn chạy bằng role quản trị; web chỉ có quyền của `hm_web`
 (`app.*` theo 0002/0004, `mkt.*` chỉ đọc, sequence theo 0021).
 
@@ -361,7 +382,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' -X POST "https://$APP_DOMAIN/api/auth/
 cd "$APP_DIR"
 uv sync --frozen
 cd services/py/ingest
-export INGEST_DATABASE_URL="postgres://$DB_USER:$(cat "$APP_DIR/.dbpw")@127.0.0.1:5433/$DB_NAME?sslmode=disable"
+export INGEST_DATABASE_URL=$(sudo sed -n 's/^INGEST_DATABASE_URL=//p' "$APP_DIR/.env.ingest")
 
 uv run hm-ingest run symbols
 uv run hm-ingest run eod_bars                    # toàn bộ universe, có thể chạy nền
@@ -372,12 +393,12 @@ Sau khi có nến, tính chỉ báo và điểm:
 
 ```bash
 cd ../analytics
-export ANALYTICS_DATABASE_URL="$INGEST_DATABASE_URL"
+export ANALYTICS_DATABASE_URL=$(sudo sed -n 's/^ANALYTICS_DATABASE_URL=//p' "$APP_DIR/.env.analytics")
 uv run hm-analytics run daily
 uv run hm-analytics backfill                     # 260 phiên gần nhất, cần cho sóng ngành/lịch sử điểm
 ```
 
-Để tự cập nhật hằng ngày, cài hai unit (chúng dùng `infra/vps/env.pipeline.example`):
+Để tự cập nhật hằng ngày, cài hai unit (đọc `.env.ingest` và `.env.analytics` đã tạo ở bước 4):
 
 ```bash
 sudo cp "$APP_DIR"/infra/vps/vietlens-ingest-schedule.service "$APP_DIR"/infra/vps/vietlens-analytics-watch.service /etc/systemd/system/
@@ -393,7 +414,7 @@ Lịch chạy theo `docs/04-data-sources.md` §2: EOD sau 16:40 và cửa sổ 0
 cd "$APP_DIR/services/gateway"
 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o bin/api ./cmd/api
 sudo cp "$APP_DIR/infra/vps/vietlens-gateway.service" /etc/systemd/system/
-# tạo /opt/vietlens/.env.gateway từ infra/vps/env.gateway.example
+# điền các giá trị còn trống trong /opt/vietlens/.env.gateway (đã tạo ở bước 4)
 sudo systemctl daemon-reload
 sudo systemctl enable --now vietlens-gateway
 curl -sS http://127.0.0.1:8081/healthz
@@ -417,7 +438,7 @@ Cần tài khoản DNSE và LightSpeed API key/secret; cách lấy ở `docs/15-
 cd "$APP_DIR/services/gateway"
 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o bin/ingest-rt ./cmd/ingest-rt
 sudo cp "$APP_DIR/infra/vps/vietlens-ingest-rt.service" /etc/systemd/system/
-# tạo /opt/vietlens/.env.rt từ infra/vps/env.rt.example và điền DNSE_API_KEY/DNSE_API_SECRET
+# điền DNSE_API_KEY/DNSE_API_SECRET trong /opt/vietlens/.env.rt (đã tạo ở bước 4)
 sudo systemctl daemon-reload
 sudo systemctl enable --now vietlens-ingest-rt
 ```
@@ -442,6 +463,152 @@ sudo systemctl restart vietlens-web
 ```
 
 Không cần chạy lại seed demo trừ khi muốn đặt lại mật khẩu demo.
+
+## Chuyển máy đang chạy sang role riêng
+
+Dành cho máy cài trước khi tách env: ingest và analytics còn dùng chung `.env.pipeline` với role
+quản trị. Cách làm: tạo file mới bên cạnh, trỏ từng unit sang bằng drop-in của systemd, giữ nguyên
+`.env.pipeline` và unit cũ. Quay lui chỉ là xoá drop-in.
+
+- Không cần migration mới: quyền của `hm_ingest` và `hm_analytics` đã đủ từ 0020. Việc này làm trước
+  hay sau khi áp 0021–0024 đều được, riêng gateway và alerter (bước 7) phải làm **sau**.
+- Tránh lúc job chạy: ngày giao dịch 10:05–19:00 (nến giờ chạy ~27 phút từ phút 05 của mỗi giờ
+  10–14 và 16; EOD, dòng tiền từ 15:30) và 02:00–04:30. Restart cắt ngang job đang chạy.
+- Chạy bằng user sở hữu mã nguồn, trong **một** phiên shell vì các bước dùng chung biến và hàm.
+
+**1. Biến và hàm.** Giá trị dưới đây là của máy đang chạy; máy khác thì sửa hai dòng đầu.
+
+```bash
+APP_DIR=/home/sysadmin/vietlens
+DB_PORT=5432
+cd "$APP_DIR"; umask 077
+ADMIN_URL=$(sed -n 's/^INGEST_DATABASE_URL=//p' .env.pipeline | tr -d "\"'")
+DB_NAME=$(sed 's#?.*##; s#.*/##' <<<"$ADMIN_URL"); echo "database: $DB_NAME"
+adm() { psql "$ADMIN_URL" -v ON_ERROR_STOP=1 "$@"; }
+# role mà tiến trình của unit đang thật sự dùng (không in mật khẩu)
+role_of() {
+  sudo cat "/proc/$(systemctl show -p MainPID --value "$1")/environ" | tr '\0' '\n' \
+    | sed -n 's#^\([A-Z_]*DATABASE_URL\)=.\{0,1\}postgres[a-z]*://\([^:]*\):.*#\1 = \2#p'
+}
+```
+
+**2. Kiểm trước.** Dừng lại nếu một role đã có `rolcanlogin = t`: có chỗ khác đang dùng mật khẩu của nó.
+
+```bash
+adm -c "SELECT rolname, rolcanlogin, rolsuper FROM pg_roles WHERE rolname ~ '^hm_' ORDER BY 1"
+adm -tAc "SELECT max(name) FROM public.hm_migrations"        # từ 0020 trở lên
+adm -tAc "SELECT has_database_privilege('hm_ingest', current_database(), 'CONNECT'),
+                 has_database_privilege('hm_analytics', current_database(), 'CONNECT'),
+                 has_database_privilege('hm_analytics', current_database(), 'TEMP')"     # t|t|t
+for u in web gateway alerter ingest-schedule analytics-watch; do echo "vietlens-$u: $(role_of vietlens-$u)"; done
+```
+
+**3. Đặt mật khẩu và tạo hai file mới.** Service đang chạy chưa bị ảnh hưởng.
+
+```bash
+for s in ingest analytics; do
+  pw=$(openssl rand -hex 24)
+  echo "ALTER ROLE hm_$s LOGIN PASSWORD '$pw'" | adm -q
+  echo "${s^^}_DATABASE_URL=postgres://hm_$s:$pw@127.0.0.1:$DB_PORT/$DB_NAME?sslmode=disable" > ".env.$s"
+done; unset pw
+grep -E '^(VCI_|HM_INGEST_|DNSE_)' .env.pipeline >> .env.ingest
+grep -E '^(HM_LLM_|HM_MODEL_PARAMS|ANTHROPIC_)' .env.pipeline >> .env.analytics
+ls -l .env.ingest .env.analytics                             # -rw-------
+# tên biến chưa chuyển sang file nào: chỉ được còn DATABASE_URL, còn tên khác thì chép tay
+names() { sed -n 's/^\([A-Z_0-9]*\)=.*/\1/p' "$@" | sort -u; }
+comm -23 <(names .env.pipeline) <(names .env.ingest .env.analytics)
+```
+
+**4. Thử role mới khi service cũ vẫn chạy.** Lệnh đọc `app.sessions` **phải** báo `permission denied`.
+
+```bash
+for s in ingest analytics; do
+  url=$(sed -n 's/^[A-Z]*_DATABASE_URL=//p' ".env.$s")
+  psql "$url" -tAc "SELECT current_user, current_setting('is_superuser')"      # hm_...|off
+  psql "$url" -tAc "SELECT count(*) FROM app.sessions"                         # ERROR: permission denied
+done; unset url
+adm -c "SELECT id, job, started_at FROM mkt.ingestion_runs WHERE status = 'running' AND started_at > now() - interval '6 hours'"
+```
+
+Không có job nào đang chạy thì chạy thử một job ghi thật của mỗi bên (ghi đè cùng dữ liệu, không hại):
+
+```bash
+(set -a; . ./.env.ingest; set +a; cd services/py/ingest && uv run hm-ingest run symbols); echo "exit $?"
+(set -a; . ./.env.analytics; set +a; cd services/py/analytics && uv run hm-analytics run daily); echo "exit $?"
+```
+
+Cả hai phải `exit 0`. Lỗi `password authentication failed` hoặc `no pg_hba.conf entry` thì sửa
+`pg_hba.conf` trước; lỗi `permission denied for table` thì dừng ở đây, service cũ vẫn nguyên.
+
+**5. Chuyển từng unit.** Làm `ingest`, kiểm đạt rồi mới làm `analytics`.
+
+```bash
+move_unit() {   # move_unit <unit> <file env>
+  sudo mkdir -p "/etc/systemd/system/$1.service.d"
+  printf '[Service]\nEnvironmentFile=\nEnvironmentFile=%s/%s\n' "$APP_DIR" "$2" \
+    | sudo tee "/etc/systemd/system/$1.service.d/db-role.conf" >/dev/null
+  sudo systemctl daemon-reload
+  sudo systemctl restart "$1"; sleep 5
+  systemctl is-active "$1"; role_of "$1"
+  sudo journalctl -u "$1" --since '-1 min' --no-pager -o cat | tail -5
+}
+
+move_unit vietlens-ingest-schedule .env.ingest               # active, INGEST_DATABASE_URL = hm_ingest
+move_unit vietlens-analytics-watch .env.analytics            # active, ANALYTICS_DATABASE_URL = hm_analytics
+```
+
+Kết nối chỉ mở khi có việc (analytics hỏi DB mỗi 120 giây, ingest khi tới giờ job), nên
+`pg_stat_activity` trống lúc rảnh là bình thường; xem lại trong giờ job:
+
+```bash
+adm -c "SELECT usename, state, count(*) FROM pg_stat_activity WHERE datname = current_database() GROUP BY 1, 2 ORDER BY 1"
+```
+
+Sau một ngày giao dịch, cả hai lệnh sau phải không có dòng lỗi:
+
+```bash
+adm -c "SELECT job, status, left(error, 120) AS error FROM mkt.ingestion_runs WHERE started_at > now() - interval '1 day' AND error IS NOT NULL"
+sudo journalctl -u vietlens-ingest-schedule -u vietlens-analytics-watch --since '-1 day' --no-pager | grep -iE 'permission denied|authentication failed'
+```
+
+**Quay lui** (từng unit; không cần đổi gì trong database):
+
+```bash
+U=vietlens-ingest-schedule                                   # hoặc vietlens-analytics-watch
+sudo rm "/etc/systemd/system/$U.service.d/db-role.conf"
+sudo systemctl daemon-reload && sudo systemctl restart "$U"; role_of "$U"
+```
+
+**6. Dọn**, chỉ sau khi đã ổn một ngày giao dịch. Xoá file này rồi thì không quay lui bằng cách trên được nữa.
+
+```bash
+rm .env.pipeline
+```
+
+**7. Gateway và alerter**, nếu bước 2 cho thấy chúng còn dùng role quản trị. Điều kiện:
+
+- Đã áp migration tới 0024 (alerter cần quyền sequence của 0021).
+- Gateway đã build lại từ mã có 0023: bản cũ không khai chủ job cho RLS, chạy bằng `hm_gateway` thì
+  trang backtest tự chọn không thấy job và không tạo được job.
+
+```bash
+switch_role() {   # switch_role <tên> <biến> [unit]; lỗi trước khi restart thì service cũ vẫn chạy
+  local pw unit=${3:-vietlens-$1}; pw=$(openssl rand -hex 24)
+  [ -e ".env.$1.bak" ] || cp -p ".env.$1" ".env.$1.bak" || return 1   # chạy lại không đè bản gốc
+  echo "ALTER ROLE hm_$1 LOGIN PASSWORD '$pw'" | adm -q || return 1
+  sed -i "s#^\($2=.\{0,1\}\)postgres[a-z]*://[^@]*@#\1postgres://hm_$1:$pw@#" ".env.$1" || return 1
+  sudo systemctl restart "$unit"; sleep 5
+  systemctl is-active "$unit"; role_of "$unit"
+  sudo journalctl -u "$unit" --since '-1 min' --no-pager -o cat | tail -5
+}
+
+switch_role gateway DATABASE_URL                             # rồi mở web: bảng giá, trang mã, backtest
+switch_role alerter ALERTER_DATABASE_URL
+```
+
+Quay lui: `mv .env.gateway.bak .env.gateway && sudo systemctl restart vietlens-gateway` (alerter tương tự).
+Ổn rồi thì xoá các file `.bak` vì chúng còn mật khẩu quản trị. Nếu bật `ingest-rt`, làm y như vậy với
+`switch_role rt RT_DATABASE_URL vietlens-ingest-rt`.
 
 ## Vận hành và sao lưu
 

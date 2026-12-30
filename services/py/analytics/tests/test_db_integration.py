@@ -280,15 +280,14 @@ SEEDS = {
 }
 
 
-@pytest.fixture(scope="module")
-def wide_url(test_url):
+def _seed_wide(url):
     """make_inputs has 30 stocks, fewer than panel.MIN_SESSION_BARS (100) and too few for a session grid:
     add 80 more 3-letter stocks (Z00..Z79) with random-walk bars on the same dates."""
     import numpy as np
     import psycopg
 
     rng = np.random.default_rng(11)
-    with psycopg.connect(test_url) as conn:
+    with psycopg.connect(url) as conn:
         q = "SELECT d FROM mkt.ohlcv_daily WHERE symbol='VNINDEX' ORDER BY d"
         dates = [r[0] for r in conn.execute(q)]
         assert len(dates) == 700
@@ -309,6 +308,11 @@ def wide_url(test_url):
                     row = (int(c[j]), int(c[j] * 1.01), int(c[j] * 0.99), int(c[j]), int(v[j]))
                     cp.write_row((sym, str(d), *row, int(v[j] * c[j]), "test"))
         conn.commit()
+
+
+@pytest.fixture(scope="module")
+def wide_url(test_url):
+    _seed_wide(test_url)
     return test_url
 
 
