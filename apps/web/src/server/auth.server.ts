@@ -88,6 +88,17 @@ export function createAuth(env: Env) {
       minPasswordLength: 8,
       maxPasswordLength: 72,
       revokeSessionsOnPasswordReset: true,
+      // The made-up user answered for an existing email must match a real new one key for key.
+      // Without this the admin plugin's `role` is null there and 'user' on a new account.
+      customSyntheticUser: ({ coreFields, additionalFields, id }) => ({
+        ...coreFields,
+        role: 'user',
+        banned: false,
+        banReason: null,
+        banExpires: null,
+        ...additionalFields,
+        id,
+      }),
       sendResetPassword: async ({ user, url }) =>
         mailInBackground('password reset', {
           to: user.email,
