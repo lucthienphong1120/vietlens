@@ -182,6 +182,13 @@ describe('email sign-up and verification', () => {
     })
     const requests: [string, (email: string) => ReturnType<typeof call>][] = [
       ['sign-up', (email) => signUp(email)],
+      ...['name', 'image'].map((field): [string, (email: string) => ReturnType<typeof call>] => [
+        `sign-up, NUL in ${field}`,
+        (email) =>
+          call('/sign-up/email', {
+            body: { email, password: PASSWORD, name: 'T', [field]: 'a\0b' },
+          }),
+      ]),
       ['sign-in', (email) => call('/sign-in/email', { body: { email, password: wrong } })],
       ['reset', (email) => call('/request-password-reset', { body: { email } })],
       ['resend', (email) => call('/send-verification-email', { body: { email } })],

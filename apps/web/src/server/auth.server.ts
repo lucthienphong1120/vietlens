@@ -154,6 +154,16 @@ export function createAuth(env: Env) {
       before: createAuthMiddleware(async (ctx) => {
         const deny = (code: string) => new APIError('FORBIDDEN', { code, message: code })
         if (DASH_BLOCKED.has(ctx.path)) throw deny('DISABLED')
+        // Postgres rejects NUL in text, so only a new email would fail (422) while a registered one
+        // still gets the made-up 200: refuse it before the lookup.
+        if (
+          ctx.path === '/sign-up/email' &&
+          [ctx.body?.name, ctx.body?.image].some((v) => typeof v === 'string' && v.includes('\0'))
+        )
+          throw new APIError('BAD_REQUEST', {
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid character',
+          })
         if (!ctx.path.startsWith('/admin/')) return
         if (!ADMIN_PATHS.has(ctx.path)) throw deny('NOT_ADMIN')
         const session = await getSessionFromCtx(ctx)
