@@ -1,5 +1,6 @@
 // Reads `osv-scanner --format json` output and fails only on what can be acted on:
-// CVSS >= 7.0 (high/critical) with a fixed version published for the affected package.
+// CVSS >= 7.0 (high/critical) with a fixed version published for the affected package, or a
+// version known to be malware (MAL-*: no CVSS and no fix, the action is to remove it).
 // Everything else is printed as a warning. Usage: node osv-gate.mjs <osv.json>
 import { readFileSync } from 'node:fs'
 
@@ -20,7 +21,8 @@ for (const { source, packages } of report.results ?? [])
           .filter(Boolean),
       )
       // No CVSS (most Go advisories): warn here, govulncheck decides by reachability.
-      const block = Number(g.max_severity) >= BLOCK_FROM && fixed.size > 0
+      const malware = g.ids.some((id) => id.startsWith('MAL-'))
+      const block = malware || (Number(g.max_severity) >= BLOCK_FROM && fixed.size > 0)
       if (block) blocking++
       console.log(
         `::${block ? 'error' : 'warning'}::${pkg.name}@${pkg.version} ${g.ids.join(', ')} ` +
