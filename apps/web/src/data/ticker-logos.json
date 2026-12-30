@@ -1,0 +1,430 @@
+{
+  "repo": "https://github.com/RinNguyens/vnlogos",
+  "commit": "371eb0502f3ffb85dc6144493d53e8f65f6de632",
+  "checkedAt": "2026-12-30",
+  "logos": [
+    {
+      "ticker": "VCB",
+      "company": "Ngân hàng Thương mại Cổ phần Ngoại thương Việt Nam",
+      "kind": "bank",
+      "vnlogosId": "vcb",
+      "file": "vcb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/vcb.svg",
+      "sha256": "9d9b3ae29e5d4ca039067aec915eb4e32096f83215bf47b0c6cf1ef064468fcb"
+    },
+    {
+      "ticker": "BID",
+      "company": "Ngân hàng Thương mại Cổ phần Đầu tư và Phát triển Việt Nam",
+      "kind": "bank",
+      "vnlogosId": "bidv",
+      "file": "bid.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/bidv.svg",
+      "sha256": "9453f0ce675f13390d1c6aa84854bb314629e877ea15c4cc57ff0dd99533ae16"
+    },
+    {
+      "ticker": "CTG",
+      "company": "Ngân hàng Thương mại Cổ phần Công Thương Việt Nam",
+      "kind": "bank",
+      "vnlogosId": "ctg",
+      "file": "ctg.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/ctg.svg",
+      "sha256": "f56136aacdc2063b1b3aef3a678e7d167452bdec5ef3d6dbc4ec3a04acaf293a"
+    },
+    {
+      "ticker": "TCB",
+      "company": "Ngân hàng Thương mại Cổ phần Kỹ Thương Việt Nam - Techcombank",
+      "kind": "bank",
+      "vnlogosId": "tcb",
+      "file": "tcb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/tcb.svg",
+      "sha256": "d14e3dc72f99511dbe084efa8fdc84df9ca20e16e6288202811b0739bc83f762"
+    },
+    {
+      "ticker": "VPB",
+      "company": "Ngân hàng Thương mại Cổ phần Việt Nam Thịnh Vượng",
+      "kind": "bank",
+      "vnlogosId": "vpb",
+      "file": "vpb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/vpb.svg",
+      "sha256": "bea8f31c404a40d0f8f0bf92e8f0cb9a1c798e082cfb8403f094c4629d6afb1e"
+    },
+    {
+      "ticker": "MBB",
+      "company": "Ngân hàng Thương mại Cổ phần Quân đội",
+      "kind": "bank",
+      "vnlogosId": "mbb",
+      "file": "mbb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/mbb.svg",
+      "sha256": "5d82fed0da03b2c31da5577b7d7170cf32f3b95fbf0f642a5670d4989dc708a4"
+    },
+    {
+      "ticker": "ACB",
+      "company": "Ngân hàng Thương mại Cổ phần Á Châu",
+      "kind": "bank",
+      "vnlogosId": "acb",
+      "file": "acb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/acb.svg",
+      "sha256": "91af672c9a4ee9ebfcca9f0d7e7b1fb6ed3c783c95f8190b8b2c24839c12edb4"
+    },
+    {
+      "ticker": "HDB",
+      "company": "Ngân hàng Thương mại Cổ phần Phát triển Thành phố Hồ Chí Minh",
+      "kind": "bank",
+      "vnlogosId": "hdb",
+      "file": "hdb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/hdb.svg",
+      "sha256": "533d00e588e15fece7aab3bf6969abc8257c89a6847cc5e21d36d9183b37a3e9"
+    },
+    {
+      "ticker": "STB",
+      "company": "Ngân hàng TMCP Sài Gòn Tài Lộc",
+      "kind": "bank",
+      "vnlogosId": "stb",
+      "file": "stb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/stb.svg",
+      "sha256": "74d0c3f24ef59fa7843ccdc0fbf70ff1f8d21e8920de7ba92945bf749577a442"
+    },
+    {
+      "ticker": "VIB",
+      "company": "Ngân hàng Thương mại Cổ phần Quốc tế Việt Nam",
+      "kind": "bank",
+      "vnlogosId": "vib",
+      "file": "vib.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/vib.svg",
+      "sha256": "63b08f6893bd2aed6ea04162c41b7617dad11083c215cae9a9703ca00323f9d3"
+    },
+    {
+      "ticker": "TPB",
+      "company": "Ngân hàng Thương mại cổ phần Tiên Phong",
+      "kind": "bank",
+      "vnlogosId": "tpb",
+      "file": "tpb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/tpb.svg",
+      "sha256": "8ff8bd83f7eb141a6390cee0b0c9f8bebd19a72e8c140ec68f79863a856f3592"
+    },
+    {
+      "ticker": "SHB",
+      "company": "Ngân hàng Thương mại Cổ phần Sài Gòn - Hà Nội",
+      "kind": "bank",
+      "vnlogosId": "shb",
+      "file": "shb.png",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/shb.png",
+      "sha256": "d566cbf9ce35c0b371860f34cf4940b413cec3ed4361cced4a54dcd41676fd72"
+    },
+    {
+      "ticker": "SSB",
+      "company": "Ngân hàng Thương mại Cổ phần Đông Nam Á",
+      "kind": "bank",
+      "vnlogosId": "seab",
+      "file": "ssb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/seab.svg",
+      "sha256": "00778eecf1850d3ebdd202a6b8e9e89d65ebb3f3a075d78646e209447fe6cff3"
+    },
+    {
+      "ticker": "MSB",
+      "company": "Ngân hàng Thương mại Cổ phần Hàng Hải Việt Nam",
+      "kind": "bank",
+      "vnlogosId": "msb",
+      "file": "msb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/msb.svg",
+      "sha256": "e8d3a22acadb1945ec622a2bc7b3695443f6c1177219da34c6226dcd2adde024"
+    },
+    {
+      "ticker": "EIB",
+      "company": "Ngân hàng Thương mại Cổ phần Xuất nhập khẩu Việt Nam",
+      "kind": "bank",
+      "vnlogosId": "eib",
+      "file": "eib.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/eib.svg",
+      "sha256": "642043dafe56477702c34dcfb86848e55cd61db1410686005ab89a55bf5b50da"
+    },
+    {
+      "ticker": "LPB",
+      "company": "Ngân hàng Thương mại cổ phần Lộc Phát Việt Nam",
+      "kind": "bank",
+      "vnlogosId": "lpb",
+      "file": "lpb.png",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/lpb.png",
+      "sha256": "674082c0babffa6c5ba5e1c839cc85df6afaeb000ad6e6fe92f86bbf8234a9b2"
+    },
+    {
+      "ticker": "OCB",
+      "company": "Ngân hàng Thương mại Cổ phần Phương Đông",
+      "kind": "bank",
+      "vnlogosId": "ocb",
+      "file": "ocb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/ocb.svg",
+      "sha256": "2e24934c99e9ccc812ff464c6c1114155f6b55677184a8810fb8fc0ea61bde58"
+    },
+    {
+      "ticker": "NAB",
+      "company": "Ngân hàng Thương mại Cổ phần Nam Á",
+      "kind": "bank",
+      "vnlogosId": "nab",
+      "file": "nab.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/nab.svg",
+      "sha256": "69873c12cdf0a3ba7be971750ca38ab019c289410288fde61a60d689c50454d9"
+    },
+    {
+      "ticker": "ABB",
+      "company": "Ngân hàng Thương mại Cổ phần An Bình",
+      "kind": "bank",
+      "vnlogosId": "abb",
+      "file": "abb.png",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/abb.png",
+      "sha256": "440c1cca2c5736f2b19c58b38d2b43eb138123e676043ed605c5246f7f46d49a"
+    },
+    {
+      "ticker": "BAB",
+      "company": "Ngân hàng Thương mại cổ phần Bắc Á",
+      "kind": "bank",
+      "vnlogosId": "bab",
+      "file": "bab.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/bab.svg",
+      "sha256": "652ab7b300eaaf34cc1bce88157a0a06ca1dc7f22a0e8c19d0b89cc5464532e7"
+    },
+    {
+      "ticker": "BVB",
+      "company": "Ngân hàng TMCP Bản Việt",
+      "kind": "bank",
+      "vnlogosId": "bvb",
+      "file": "bvb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/bvb.svg",
+      "sha256": "19c425451d8e3200de1e38bf6fbf450320bd1759a1558101b75f11f9a9c1027d"
+    },
+    {
+      "ticker": "KLB",
+      "company": "Ngân hàng Thương mại Cổ phần Kiên Long",
+      "kind": "bank",
+      "vnlogosId": "klb",
+      "file": "klb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/klb.svg",
+      "sha256": "8adc3592b8f60c249c8a0997a805c1543c9ec05a75b77da1f5cc330f26ac371b"
+    },
+    {
+      "ticker": "NVB",
+      "company": "Ngân hàng Thương mại Cổ phần Quốc Dân",
+      "kind": "bank",
+      "vnlogosId": "ncb",
+      "file": "nvb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/ncb.svg",
+      "sha256": "fd18b6a74ae687d2a69b6217e0e36ffe79b4fbe5501a492d8a9bd1b2af790f4c"
+    },
+    {
+      "ticker": "PGB",
+      "company": "NGÂN HÀNG THƯƠNG MẠI CỔ PHẦN THỊNH VƯỢNG VÀ PHÁT TRIỂN",
+      "kind": "bank",
+      "vnlogosId": "pgb",
+      "file": "pgb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/pgb.svg",
+      "sha256": "7ca91550c5ee4c3a6bcc62fd0c1edaffc978e116aca7926794e14b4741649809"
+    },
+    {
+      "ticker": "SGB",
+      "company": "NGÂN HÀNG THƯƠNG MẠI CỔ PHẦN SÀI GÒN CÔNG THƯƠNG",
+      "kind": "bank",
+      "vnlogosId": "sgb",
+      "file": "sgb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/sgb.svg",
+      "sha256": "2d7ec649139cb09f8cdb718f6bd75f6a67d6102cdaf15fcbc97964b750303fff"
+    },
+    {
+      "ticker": "VAB",
+      "company": "Ngân hàng Thương mại Cổ phần Việt Á",
+      "kind": "bank",
+      "vnlogosId": "vab",
+      "file": "vab.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/vab.svg",
+      "sha256": "683ce3977965020e1b2bd8d81f73216580f77298ea156dce219e96dcb36e90f9"
+    },
+    {
+      "ticker": "VBB",
+      "company": "Ngân hàng Thương mại Cổ phần Việt Nam Thương Tín",
+      "kind": "bank",
+      "vnlogosId": "vbb",
+      "file": "vbb.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/logos/banks/vbb.svg",
+      "sha256": "986eb85b488d07977f8afc947c0ea440b35b8b585c0f3fe1ac26379edd6fc4a9"
+    },
+    {
+      "ticker": "SSI",
+      "company": "Công ty Cổ phần chứng khoán SSI",
+      "kind": "securities",
+      "vnlogosId": "ssi",
+      "file": "ssi.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/ssi.svg",
+      "sha256": "2212a2b4ccdc08db54437bfcb813346a0052d18fc08b806d784a1f9e718f1f9a"
+    },
+    {
+      "ticker": "VND",
+      "company": "Công ty Cổ phần Chứng khoán VNDIRECT",
+      "kind": "securities",
+      "vnlogosId": "vndirect",
+      "file": "vnd.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/vndirect.svg",
+      "sha256": "518e6c6ef7990ec0847ca2531eb3384245c0b037198372930fb9b0459841392a"
+    },
+    {
+      "ticker": "HCM",
+      "company": "Công ty Cổ phần Chứng khoán Thành phố Hồ Chí Minh",
+      "kind": "securities",
+      "vnlogosId": "hsc",
+      "file": "hcm.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/hsc.svg",
+      "sha256": "8b05b681d6dd944b3a11f2e34e2e5fa14126fb3854dfb5f562c645c06047fd27"
+    },
+    {
+      "ticker": "VCI",
+      "company": "Công ty Cổ phần Chứng khoán Vietcap",
+      "kind": "securities",
+      "vnlogosId": "vietcap",
+      "file": "vci.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/vietcap.svg",
+      "sha256": "29bea85d9fbd0488cbf8e2d2662c3a40d1fb1f7fb02d272b2e2cc53b5def7ec8"
+    },
+    {
+      "ticker": "MBS",
+      "company": "Công ty Cổ phần chứng khoán MB",
+      "kind": "securities",
+      "vnlogosId": "mbs",
+      "file": "mbs.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/mbs.svg",
+      "sha256": "86715215ec5967eeec485e556df3e67de6007a80d5e9c2e8013aed0523940b89"
+    },
+    {
+      "ticker": "SHS",
+      "company": "Công ty Cổ phần Chứng khoán Sài Gòn Hà Nội",
+      "kind": "securities",
+      "vnlogosId": "shs",
+      "file": "shs.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/shs.svg",
+      "sha256": "598e9ef137b02b81c5ece3fc9669d55a2b0539d432989712fd0f305a0aa19951"
+    },
+    {
+      "ticker": "VIX",
+      "company": "CÔNG TY CỔ PHẦN CHỨNG KHOÁN VIX",
+      "kind": "securities",
+      "vnlogosId": "vix",
+      "file": "vix.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/vix.svg",
+      "sha256": "cfa9ce1f927c079dc3e91f20c5488ac704be713188875cc8632fe44983c211c0"
+    },
+    {
+      "ticker": "FTS",
+      "company": "Công ty Cổ phần Chứng khoán FPT",
+      "kind": "securities",
+      "vnlogosId": "fpts",
+      "file": "fts.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/fpts.svg",
+      "sha256": "fcdedf6b1615545a1e7a6ffe2e0e45fbb315066743fcb4f7e7164aa84981cf9a"
+    },
+    {
+      "ticker": "DSE",
+      "company": "Công ty cổ phần Chứng khoán DNSE",
+      "kind": "securities",
+      "vnlogosId": "dnse",
+      "file": "dse.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/dnse.svg",
+      "sha256": "8b92caca83159db5642f234240d2ff11f46c51d9b9f38c3ebe029a6c4aefa321"
+    },
+    {
+      "ticker": "BSI",
+      "company": "Công ty Cổ phần Chứng khoán BIDV",
+      "kind": "securities",
+      "vnlogosId": "bsc",
+      "file": "bsi.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/bsc.svg",
+      "sha256": "7534d8667f9b1a1ad9eaa5cc2bce6cf094f59eaba582d7c0bd851530fe22d22e"
+    },
+    {
+      "ticker": "CTS",
+      "company": "Công Ty Cổ Phần Chứng Khoán VietinBank",
+      "kind": "securities",
+      "vnlogosId": "vbse",
+      "file": "cts.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/vbse.svg",
+      "sha256": "c7a032e4bd7d361fefa8bf6cb83ef3487e177364ed930af7250033e98628dbd9"
+    },
+    {
+      "ticker": "AGR",
+      "company": "Công ty Cổ phần Chứng khoán Agribank",
+      "kind": "securities",
+      "vnlogosId": "agriseco",
+      "file": "agr.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/agriseco.svg",
+      "sha256": "3179a6704f17f9f366cfc6e9bf7d8123a98f4537da96073819d348cab3077662"
+    },
+    {
+      "ticker": "BVS",
+      "company": "Công ty Cổ phần Chứng khoán Bảo Việt",
+      "kind": "securities",
+      "vnlogosId": "bvsc",
+      "file": "bvs.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/bvsc.svg",
+      "sha256": "fcc583d8b97670d1f63e8b8c910c2829876680916c3aa8a4b534c91f83ece40b"
+    },
+    {
+      "ticker": "VDS",
+      "company": "Công ty Cổ phần Chứng khoán Rồng Việt (VDSC)",
+      "kind": "securities",
+      "vnlogosId": "vdsc",
+      "file": "vds.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/vdsc.svg",
+      "sha256": "b65ad3b3bf36bd9d62124bfda5dbc884623ae619e0cfca2735b5909ccd590bc6"
+    },
+    {
+      "ticker": "TCX",
+      "company": "Công ty Cổ phần Chứng khoán Techcombank",
+      "kind": "securities",
+      "vnlogosId": "tcbs",
+      "file": "tcx.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/tcbs.svg",
+      "sha256": "4a1ab9f7336b780a9508db27e0fd3aaa68b323b4940f9ebebf733e00d1c8fa3c"
+    },
+    {
+      "ticker": "VCK",
+      "company": "Công ty Cổ phần Chứng khoán VPS",
+      "kind": "securities",
+      "vnlogosId": "vps",
+      "file": "vck.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/vps.svg",
+      "sha256": "b2724899c78a4a4ce2df03ec00c1cb7bf14a9c7065f839ceda0f89b9d4545ce0"
+    },
+    {
+      "ticker": "VPX",
+      "company": "Công ty cổ phần Chứng khoán VPBank",
+      "kind": "securities",
+      "vnlogosId": "vpbanks",
+      "file": "vpx.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/vpbanks.svg",
+      "sha256": "daad3669facadb2d65262db89013a5561004aee141700163c289d41314b522bb"
+    },
+    {
+      "ticker": "BMI",
+      "company": "Tổng Công ty Cổ phần Bảo Minh",
+      "kind": "insurance",
+      "vnlogosId": "bao-minh",
+      "file": "bmi.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/bao-minh.svg",
+      "sha256": "2bff6141d48a018faa7c9e6459251aa7e810604d04f460763d8278fc9daa323c"
+    },
+    {
+      "ticker": "BIC",
+      "company": "Tổng Công ty Cổ phần Bảo Hiểm Ngân hàng Đầu tư và Phát triển Việt Nam",
+      "kind": "insurance",
+      "vnlogosId": "bic",
+      "file": "bic.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/bic.svg",
+      "sha256": "974ec12aa41c7ecbcd49be47678a43d9075f521b3e2ce2e5e34294f2e2eb690a"
+    },
+    {
+      "ticker": "PGI",
+      "company": "Tổng Công ty Cổ phần Bảo hiểm Petrolimex",
+      "kind": "insurance",
+      "vnlogosId": "pjico",
+      "file": "pgi.svg",
+      "source": "https://raw.githubusercontent.com/RinNguyens/vnlogos/371eb0502f3ffb85dc6144493d53e8f65f6de632/extra/logos/tai-chinh/pjico.svg",
+      "sha256": "f887c05d2fc3d1470d213ae1528391f4bbe489562681c84d41af285f64b90393"
+    }
+  ]
+}

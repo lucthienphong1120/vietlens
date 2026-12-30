@@ -11,6 +11,7 @@ import { useHm } from '../../lib/hm-state'
 import { useT } from '../../lib/i18n'
 import type { StockRow, TeaserRow } from '../../lib/market/types'
 import { rowQuote } from '../stocks/stock-view'
+import { TickerLogo } from '../../components/TickerLogo'
 import {
   Flash,
   HeatStrip,
@@ -173,6 +174,7 @@ export function StockTable({
                     >
                       {s.symbol}
                     </Link>
+                    <TickerLogo symbol={s.symbol} className="self-center" />
                     <span className="f-mono text-micro c-subtle">{s.exchange}</span>
                     {s.vn30 && <span className="f-mono text-micro c-sky">VN30</span>}
                   </div>
@@ -252,6 +254,7 @@ export function StockTable({
                 <td>
                   <div className="flex items-baseline gap-2">
                     <span className="f-mono text-[13px] font-medium">{s.symbol}</span>
+                    <TickerLogo symbol={s.symbol} className="self-center" />
                     <span className="f-mono text-micro c-subtle">{s.exchange}</span>
                   </div>
                   {!compact && (

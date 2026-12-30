@@ -23,6 +23,7 @@ import type { SavedScreen, Workspace } from '../../lib/workspace'
 import { runScreener } from '../../lib/market/api'
 import { viewClosedAt } from '../stocks/stock-view'
 import type { ScreenResult, View } from '../../lib/market/types'
+import { TickerLogo } from '../../components/TickerLogo'
 import {
   Dialog,
   EmptyState,
@@ -384,6 +385,7 @@ export function ScreenerPage({ data }: { data: View<ScreenResult> }) {
                     >
                       <td>
                         <span className="f-mono text-[13px]">{s.symbol}</span>{' '}
+                        <TickerLogo symbol={s.symbol} />
                         <span className="ml-1 text-micro c-subtle">{t(s.sector)}</span>
                       </td>
                       <td className="r num">{fmtP(s.price)}</td>

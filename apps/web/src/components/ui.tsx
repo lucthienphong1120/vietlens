@@ -5,6 +5,7 @@
  * Rules: radius 0, no heavy shadows, colours only through CSS variables, numbers
  * tabular + right aligned, minus sign is U+2212.
  */
+import { TickerLogo } from './TickerLogo'
 import {
   useEffect,
   useId,
@@ -900,7 +901,8 @@ export function StockLink({ stock }: { stock: { symbol: string; name: string } }
         {stock.symbol}
       </span>
       <span className="min-w-0">
-        <strong className="f-mono text-sm ghv-lime">{stock.symbol}</strong>
+        <strong className="f-mono text-sm ghv-lime">{stock.symbol}</strong>{' '}
+        <TickerLogo symbol={stock.symbol} />
         <span className="mt-0.5 block max-w-48 truncate text-xs c-muted">{stock.name}</span>
       </span>
     </Link>

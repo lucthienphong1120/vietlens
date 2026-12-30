@@ -64,6 +64,7 @@ import {
   Flash,
   sectionLabel,
 } from '../../components/ui'
+import { TickerLogo } from '../../components/TickerLogo'
 import { CandleChart } from '../../components/charts/CandleChart'
 import { RadarScore } from '../../components/charts/RadarScore'
 import { NewsPanel } from '../news/NewsPanel'
@@ -135,6 +136,7 @@ export function StockDetailPage({ initial }: { initial: StockPageData }) {
             <h1 className="f-head text-[56px] leading-[0.85] tracking-[-0.04em] md:text-[76px]">
               {s.symbol}
             </h1>
+            <TickerLogo symbol={s.symbol} size="lg" className="mb-1.5" />
             <div className="min-w-0 pb-1.5">
               <div className="text-[14px]">{s.name}</div>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -983,6 +985,7 @@ function PeerTable({
                       {p.symbol}
                     </Link>
                   )}{' '}
+                  <TickerLogo symbol={p.symbol} />{' '}
                   <span className="f-mono text-micro c-subtle">{p.exchange}</span>
                 </td>
                 <td className="r num">{fmtP(q.p)}</td>
