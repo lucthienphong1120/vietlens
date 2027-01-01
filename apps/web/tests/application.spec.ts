@@ -219,7 +219,6 @@ test('main pages render without hydration errors or mobile overflow', async ({
       '/dashboard/alerts',
       '/dashboard/watchlist',
       '/dashboard/portfolio',
-      '/dashboard/tai-san',
       '/dashboard/journal',
       '/dashboard/settings',
       '/sign-in',

@@ -25,7 +25,6 @@ import {
   Settings,
   SlidersHorizontal,
   Star,
-  Wallet,
   Table2,
   Target,
   TrendingUp,
@@ -58,7 +57,6 @@ export type NavId =
   | 'compare'
   | 'watchlist'
   | 'portfolio'
-  | 'net-worth'
   | 'journal'
   | 'alerts'
   | 'settings'
@@ -157,7 +155,6 @@ export const NAV: NavGroup[] = [
     items: [
       { id: 'watchlist', label: 'Watchlist', icon: Star, to: '/dashboard/watchlist' },
       { id: 'portfolio', label: 'Danh mục', icon: Briefcase, to: '/dashboard/portfolio' },
-      { id: 'net-worth', label: 'Tổng tài sản', icon: Wallet, to: '/dashboard/tai-san' },
       { id: 'journal', label: 'Nhật ký luận điểm', icon: NotebookPen, to: '/dashboard/journal' },
       { id: 'alerts', label: 'Cảnh báo', icon: Bell, to: '/dashboard/alerts' },
     ],
