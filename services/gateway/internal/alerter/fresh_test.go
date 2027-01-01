@@ -215,7 +215,7 @@ func TestPGStoreFreshness(t *testing.T) {
 CREATE TABLE mkt.trading_calendar (d DATE PRIMARY KEY, is_trading BOOLEAN NOT NULL);
 CREATE TABLE mkt.ohlcv_daily (symbol TEXT, d DATE, c BIGINT, v BIGINT);
 CREATE TABLE mkt.quotes_snapshot (symbol TEXT PRIMARY KEY, ts TIMESTAMPTZ, last BIGINT, total_v BIGINT);
-CREATE TABLE mkt.scores_daily (symbol TEXT, d DATE, convergence NUMERIC, vol_x NUMERIC);
+CREATE TABLE mkt.scores_daily (symbol TEXT, d DATE, convergence NUMERIC, vol_x NUMERIC, verdict TEXT);
 CREATE TABLE app.alert_rules (id TEXT PRIMARY KEY, once BOOLEAN, fired BOOLEAN DEFAULT false, fired_at TIMESTAMPTZ,
   fired_data_date DATE, updated_at TIMESTAMPTZ);
 INSERT INTO app.alert_rules (id, once) VALUES ('r', false);
@@ -269,6 +269,19 @@ ON CONFLICT (d) DO UPDATE SET is_trading = true`)
 	exec(`UPDATE mkt.trading_calendar SET is_trading = false WHERE d > '2026-11-07'`)
 	if f := facts("vol"); f.VolRatio == nil || *f.VolRatio != 2.5 || !f.DataDate.Equal(day(6)) {
 		t.Errorf("vol on a day off = %+v", f)
+	}
+
+	if f := facts("verdict"); f.Verdict != "" || !f.DataDate.IsZero() {
+		t.Errorf("no verdict stored = %+v", f)
+	}
+	exec(`INSERT INTO mkt.scores_daily VALUES ('VCB', '2026-11-04', 50, 1, 'out'), ('VCB', '2026-11-05', 60, 1, 'watch'),
+  ('VCB', '2026-11-06', 72, 1, 'early'), ('FPT', '2026-11-06', 72, 1, 'early'), ('HPG', '2026-11-07', 10, 1, 'out')`)
+	f, err := s.Facts(ctx, Rule{Kind: "verdict", Target: "VCB"})
+	if err != nil || f.Verdict != "early" || f.PrevVerdict != "watch" || *f.Convergence != 72 || !f.DataDate.Equal(day(6)) {
+		t.Errorf("verdict = %+v, %v", f, err)
+	}
+	if f, err := s.Facts(ctx, Rule{Kind: "verdict", Target: "FPT"}); err != nil || f.Verdict != "early" || f.PrevVerdict != "" {
+		t.Errorf("first verdict ever = %+v, %v", f, err)
 	}
 
 	for _, c := range []struct {

@@ -17,14 +17,18 @@ export const ALERT_KINDS: Record<
   score: { l: 'Điểm hội tụ vượt', target: 'stock', unit: '/100' },
   phase: { l: 'Ngành chuyển pha', target: 'sector', unit: '' },
   news: { l: 'Tin tác động cao', target: 'stock', unit: '' },
+  verdict: { l: 'Đổi kết luận', target: 'stock', unit: '' },
 }
+
+/** Kinds without a threshold: value is null. */
+export const NO_VALUE: ReadonlySet<AlertKind> = new Set(['phase', 'news', 'verdict'])
 
 export interface AlertRuleView {
   id: string
   kind: AlertKind
   /** Symbol, or sector slug for `phase`. */
   target: string
-  /** nghìn ₫ for above/below, × TB20 for vol, score for score; null for phase/news. */
+  /** nghìn ₫ for above/below, × TB20 for vol, score for score; null for NO_VALUE kinds. */
   value: number | null
   note: string
   channels: Channel[]

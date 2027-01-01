@@ -54,7 +54,7 @@ Ký hiệu mã tính năng `F-xx` dùng xuyên suốt tài liệu, roadmap và e
 | F-36 | **Agents** | Tác vụ tự động theo lịch hoặc theo sự kiện, từ 6 mẫu: soát BCTC, so sánh cùng ngành, theo dõi tin, kiểm tra luận điểm, dòng tiền, bản tin. Mỗi agent có mục tiêu, danh sách mã, lịch, kênh nhận; có nhật ký chạy |
 | F-40 | **Radar mua sớm** | Quét toàn thị trường (~1.600 mã, lọc thanh khoản): nền giá, khoảng cách tới pivot, khối lượng tương đối, RS, ngành đang vào sóng. Xếp hạng **Early Score** |
 | F-41 | Bộ lọc tùy chỉnh (Screener) | Builder điều kiện: chỉ báo, cơ bản, dòng tiền, ngành; lưu bộ lọc |
-| F-42 | **Cảnh báo tín hiệu (Alerts)** | Gửi khi mã chạm vùng mua, vượt pivot kèm volume, thủng dừng lỗ, đổi pha ngành. Kênh: in-app, email, Telegram, Zalo OA, Web Push |
+| F-42 | **Cảnh báo tín hiệu (Alerts)** | Gửi khi mã chạm vùng mua, vượt pivot kèm volume, thủng dừng lỗ, đổi kết luận, đổi pha ngành. Kênh: in-app, email, Telegram, Zalo OA, Web Push |
 | F-43 | Backtest tín hiệu | Thống kê lịch sử của tín hiệu: win-rate, R trung bình, drawdown theo pha ngành/regime |
 | F-50 | **Chi tiết mã** | Biểu đồ nến + chỉ báo (MA, RSI, MACD, Volume, pivot/nền giá), 6 góc nhìn phân tích, kế hoạch giao dịch (vùng mua, SL, TP1/TP2, R:R, tỷ trọng), BCTC, định giá, cổ đông, khối ngoại, tin liên quan |
 | F-51 | So sánh mã | 2–4 mã cùng ngành: định giá, tăng trưởng, RS |

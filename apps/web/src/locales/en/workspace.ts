@@ -396,7 +396,7 @@ export const workspace: Record<string, string> = {
   'Đã lưu cảnh báo ở trạng thái tạm dừng.': 'Alert saved as paused.',
   'Đã lưu cảnh báo.': 'Alert saved.',
   'Để tín hiệu tìm bạn.': 'Let the signals find you.',
-  'Cảnh báo giá, khối lượng, điểm hội tụ, chuyển pha ngành và tin tác động cao, gửi qua kênh bạn chọn. Đặt một lần, VietLens báo khi điều kiện xảy ra.':
+  'Cảnh báo giá, khối lượng, điểm hội tụ, đổi kết luận, chuyển pha ngành và tin tác động cao, gửi qua kênh bạn chọn. Đặt một lần, VietLens báo khi điều kiện xảy ra.':
     'Alerts on price, volume, convergence score, sector phase changes and high-impact news, sent to the channels you choose. Set it once and VietLens tells you when it happens.',
   'Tạo cảnh báo': 'New alert',
   'Số cảnh báo đang bật': 'Active alerts',
@@ -468,6 +468,8 @@ export const workspace: Record<string, string> = {
 
   // alerts, notifications (added)
   'Mọi lần đổi pha': 'Every phase change',
+  'Mọi lần đổi kết luận': 'Every change of conclusion',
+  'Đổi kết luận': 'Conclusion changes',
   '× TB20': '× avg20',
   'Đăng nhập để tạo cảnh báo': 'Sign in to create alerts',
   'Giá hiện tại': 'Current price',

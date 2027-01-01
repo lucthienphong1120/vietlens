@@ -94,6 +94,8 @@ func (s *PGStore) Facts(ctx context.Context, r Rule) (Facts, error) {
 		return f, noRows(err)
 	case "phase":
 		return s.phaseFacts(ctx, r.Target)
+	case "verdict":
+		return s.verdictFacts(ctx, r.Target)
 	case "news":
 		return s.newsFacts(ctx, r.Target)
 	}
@@ -191,6 +193,19 @@ func (s *PGStore) phaseFacts(ctx context.Context, slug string) (Facts, error) {
 		f.PrevPhase = phases[1]
 	}
 	return f, rows.Err()
+}
+
+// verdictFacts reads the newest two conclusions of a symbol. They come from scores_daily and not
+// from mkt.signals, whose rows a pipeline re-run deletes and writes again.
+func (s *PGStore) verdictFacts(ctx context.Context, symbol string) (Facts, error) {
+	var f Facts
+	err := s.pool.QueryRow(ctx, `
+SELECT a.verdict, a.convergence::float8, a.d, COALESCE(a.prev, '')
+FROM (SELECT d, verdict, convergence, lead(verdict) OVER (ORDER BY d DESC) AS prev
+      FROM (SELECT d, verdict, convergence FROM mkt.scores_daily
+            WHERE symbol=$1 AND verdict IS NOT NULL ORDER BY d DESC LIMIT 2) x) a
+ORDER BY a.d DESC LIMIT 1`, symbol).Scan(&f.Verdict, &f.Convergence, &f.DataDate, &f.PrevVerdict)
+	return f, noRows(err)
 }
 
 func (s *PGStore) newsFacts(ctx context.Context, symbol string) (Facts, error) {

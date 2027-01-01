@@ -31,7 +31,8 @@ type NewsItem struct {
 // Price is in nghìn đồng.
 type Facts struct {
 	Price, VolRatio, Convergence *float64
-	DataDate                     time.Time // session Price, VolRatio or Convergence belongs to
+	DataDate                     time.Time // session Price, VolRatio, Convergence or Verdict belongs to
+	Verdict, PrevVerdict         string    // newest two sessions of mkt.scores_daily
 	Phase, PrevPhase             string
 	PhaseDate                    time.Time // date of the latest sector_waves row
 	News                         []NewsItem
@@ -45,7 +46,8 @@ func num(v float64) string { return strconv.FormatFloat(v, 'f', 2, 64) }
 
 // Usable reports whether the facts may fire the rule. Price, volume and score rules need data
 // of the expected session or newer, and a repeating rule needs a newer session than the one it
-// last fired on. Phase and news rules compare their own dates in Evaluate.
+// last fired on. A verdict change belongs to one session: it fires once even for a re-armed
+// once-rule, and only when the rule existed before that session closed. Phase and news rules compare their own dates in Evaluate.
 func Usable(r Rule, f Facts, expected time.Time) bool {
 	if r.Kind == "phase" || r.Kind == "news" {
 		return true
@@ -57,13 +59,37 @@ func Usable(r Rule, f Facts, expected time.Time) bool {
 	if day < dayKey(expected, time.UTC) {
 		return false
 	}
-	if r.Once || r.FiredAt == nil {
+	if r.Kind == "verdict" {
+		if day < firstSession(r.CreatedAt) {
+			return false
+		}
+	} else if r.Once {
+		return true
+	}
+	if r.FiredAt == nil {
 		return true
 	}
 	if r.FiredData != nil {
 		return day > dayKey(*r.FiredData, time.UTC)
 	}
 	return day > dayKey(*r.FiredAt, vn)
+}
+
+// closeHour: HOSE, HNX and UPCOM close at 15:00 Vietnam time.
+const closeHour = 15
+
+// firstSession is the earliest session (as a dayKey) that closes after t.
+func firstSession(t time.Time) int {
+	local := t.In(vn)
+	if local.Hour() >= closeHour {
+		local = local.AddDate(0, 0, 1)
+	}
+	return dayKey(local, vn)
+}
+
+// verdictVI are the labels of VERDICTS in apps/web/src/lib/domain.ts.
+var verdictVI = map[string]string{
+	"early": "Mua sớm", "entry": "Chờ điểm mua", "pullback": "Chờ nhịp chỉnh", "watch": "Quan sát", "out": "Đứng ngoài",
 }
 
 // session is the "which day is this number from" line of a message.
@@ -108,6 +134,16 @@ func Evaluate(r Rule, f Facts, now time.Time) (Hit, bool) {
 			return Hit{r.Target + " đổi pha",
 				fmt.Sprintf("Ngành %s chuyển pha %s → %s.", r.Target, f.PrevPhase, f.Phase)}, true
 		}
+	case "verdict":
+		from, to := verdictVI[f.PrevVerdict], verdictVI[f.Verdict]
+		if from == "" || to == "" || from == to {
+			return Hit{}, false
+		}
+		body := fmt.Sprintf("Kết luận chuyển %s → %s.", from, to)
+		if f.Convergence != nil {
+			body += fmt.Sprintf(" Điểm hội tụ %s.", strconv.FormatFloat(*f.Convergence, 'f', 0, 64))
+		}
+		return Hit{r.Target + " đổi kết luận: " + to, body + session(f) + " Không phải khuyến nghị đầu tư."}, true
 	case "news":
 		since := r.CreatedAt
 		if r.FiredAt != nil && r.FiredAt.After(since) {

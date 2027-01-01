@@ -7,12 +7,13 @@ import { randomBytes } from 'node:crypto'
 import { z } from 'zod'
 import { TIERS, type Tier } from '../lib/domain'
 import { ALERT_KIND_KEYS, CHANNELS, NOTIFY_EVENTS, type Channel } from '../lib/workspace'
-import type {
-  AlertRuleInput,
-  AlertRuleView,
-  DeliveryView,
-  NotifySettings,
-  NotifyView,
+import {
+  NO_VALUE,
+  type AlertRuleInput,
+  type AlertRuleView,
+  type DeliveryView,
+  type NotifySettings,
+  type NotifyView,
 } from '../features/alerts/meta'
 import { LIMITS, type AlertChannelKey } from './limits.server'
 import { getPool, withOwnerLock } from './pg.server'
@@ -94,7 +95,7 @@ export async function listRules(who: Who): Promise<AlertRuleView[]> {
 export async function createRule(who: Who, raw: AlertRuleInput): Promise<AlertRuleView> {
   const input = ruleInputSchema.parse(raw)
   const target = input.kind === 'phase' ? input.target : input.target.toUpperCase()
-  if (input.kind !== 'phase' && input.kind !== 'news' && input.value == null)
+  if (!NO_VALUE.has(input.kind) && input.value == null)
     throw new UserError('Nhập ngưỡng lớn hơn 0.')
   checkChannels(who, input.channels)
   await checkTarget(input.kind, target)
@@ -110,7 +111,7 @@ export async function createRule(who: Who, raw: AlertRuleInput): Promise<AlertRu
         who.id,
         input.kind,
         target,
-        input.kind === 'phase' || input.kind === 'news' ? null : input.value,
+        NO_VALUE.has(input.kind) ? null : input.value,
         input.note,
         input.channels.map(toKey),
         input.once,

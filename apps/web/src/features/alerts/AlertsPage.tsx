@@ -35,6 +35,7 @@ import {
   ALERT_KINDS,
   CH_DELIVERED,
   CH_TIER,
+  NO_VALUE,
   channelLabel,
   type AlertKind,
   type AlertRuleInput,
@@ -55,7 +56,6 @@ interface Draft {
 }
 
 const defaultValue = (kind: AlertKind) => (kind === 'vol' ? '1.5' : kind === 'score' ? '80' : '')
-const noValue = (kind: AlertKind) => kind === 'phase' || kind === 'news'
 
 /** dd/mm HH:mm in Asia/Ho_Chi_Minh. */
 function fmtTs(iso: string) {
@@ -172,6 +172,8 @@ function NewAlertDialog({
             ? ''
             : x.t,
       v: defaultValue(kind),
+      // A change of conclusion is worth every occurrence; levels default to the first one.
+      once: kind !== 'verdict',
     }))
   return (
     <Dialog
@@ -230,6 +232,8 @@ function NewAlertDialog({
               <Input className="text-[13px]" value={t('Mọi lần đổi pha')} readOnly />
             ) : f.kind === 'news' ? (
               <Input className="text-[13px]" value={t('Mọi tin mức Cao')} readOnly />
+            ) : f.kind === 'verdict' ? (
+              <Input className="text-[13px]" value={t('Mọi lần đổi kết luận')} readOnly />
             ) : (
               <Input
                 className="num text-right"
@@ -336,14 +340,14 @@ export function AlertsPage({ data }: { data: PageData }) {
     ALERT_KINDS[a.kind].target === 'sector' ? t(sectorName.get(a.target) ?? a.target) : a.target
   const cond = (a: AlertRuleView) => {
     const k = ALERT_KINDS[a.kind]
-    if (noValue(a.kind)) return t(k.l)
+    if (NO_VALUE.has(a.kind)) return t(k.l)
     return `${t(k.l)} ${a.value ?? '—'}${t(k.unit)}`
   }
   const save = async (f: Draft) => {
     const input: AlertRuleInput = {
       kind: f.kind,
       target: f.t.trim(),
-      value: noValue(f.kind) ? null : Number(f.v.replace(',', '.')),
+      value: NO_VALUE.has(f.kind) ? null : Number(f.v.replace(',', '.')),
       note: '',
       channels: f.ch,
       once: f.once,
@@ -364,7 +368,7 @@ export function AlertsPage({ data }: { data: PageData }) {
         eyebrow="Cảnh báo"
         title={t('Để tín hiệu tìm bạn.')}
         desc={t(
-          'Cảnh báo giá, khối lượng, điểm hội tụ, chuyển pha ngành và tin tác động cao, gửi qua kênh bạn chọn. Đặt một lần, VietLens báo khi điều kiện xảy ra.',
+          'Cảnh báo giá, khối lượng, điểm hội tụ, đổi kết luận, chuyển pha ngành và tin tác động cao, gửi qua kênh bạn chọn. Đặt một lần, VietLens báo khi điều kiện xảy ra.',
         )}
         right={
           <button type="button" className={cn(buttonVariants())} onClick={() => setDlg(true)}>

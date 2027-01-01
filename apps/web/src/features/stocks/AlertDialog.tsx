@@ -17,11 +17,12 @@ import { Button, Dialog, Field, Input, Select } from '../../components/ui'
 import { createAlert } from '../alerts/api'
 import { CH_DELIVERED, type AlertRuleInput, type Channel } from '../alerts/meta'
 
-type Cond = 'above' | 'below' | 'vol'
+type Cond = 'above' | 'below' | 'vol' | 'verdict'
 const CONDS: { v: Cond; l: string; verb: string }[] = [
   { v: 'above', l: 'Giá vượt lên', verb: 'vượt' },
   { v: 'below', l: 'Giá thủng xuống', verb: 'thủng' },
   { v: 'vol', l: 'Khối lượng gấp (×TB20)', verb: 'có khối lượng gấp' },
+  { v: 'verdict', l: 'Đổi kết luận', verb: 'đổi kết luận' },
 ]
 const MAX_CHANNELS = new Set(['Zalo', 'Webhook'])
 
@@ -71,20 +72,22 @@ export function AlertDialog({
     })
   }, [allowed])
 
+  const noValue = cond === 'verdict'
   const onCond = (c: Cond) => {
     setCond(c)
-    setVal(c === 'vol' ? '1.5' : fmtP(refPrice))
+    setVal(c === 'verdict' ? '' : c === 'vol' ? '1.5' : fmtP(refPrice))
   }
   const submit = async () => {
     if (saving) return
-    const v = parseNum(val)
-    if (!Number.isFinite(v) || v <= 0)
+    const v = noValue ? null : parseNum(val)
+    if (v !== null && (!Number.isFinite(v) || v <= 0))
       return setError(
         cond === 'vol'
           ? t('Nhập hệ số khối lượng lớn hơn 0, ví dụ 1.5.')
           : t('Nhập ngưỡng giá lớn hơn 0 (nghìn ₫).'),
       )
-    if (cond !== 'vol' && v > 1_000_000) return setError(t('Ngưỡng giá không hợp lệ.'))
+    if (v !== null && cond !== 'vol' && v > 1_000_000)
+      return setError(t('Ngưỡng giá không hợp lệ.'))
     if (!ch.length) return setError(t('Chọn ít nhất một kênh nhận.'))
     setError('')
     setSaving(true)
@@ -95,7 +98,7 @@ export function AlertDialog({
         value: v,
         note: '',
         channels: ch as Channel[],
-        once: true,
+        once: !noValue,
       }
       await createAlert({ data: input })
       setDone(true)
@@ -135,8 +138,14 @@ export function AlertDialog({
       {done ? (
         <p className="text-[14px] c-muted" role="status">
           {t('Đã lưu cảnh báo cho')} <span className="c-fg">{symbol}</span> {t('khi')}{' '}
-          {t(condMeta.verb)}{' '}
-          <span className="num c-fg">{cond === 'vol' ? `${val}× ${t('TB20')}` : val}</span>.{' '}
+          {t(condMeta.verb)}
+          {!noValue && (
+            <>
+              {' '}
+              <span className="num c-fg">{cond === 'vol' ? `${val}× ${t('TB20')}` : val}</span>
+            </>
+          )}
+          .{' '}
           {delivered.length > 0 ? (
             <>
               {t('Kênh đang hoạt động')}: <span className="c-fg">{delivered.join(', ')}</span>.
@@ -149,7 +158,9 @@ export function AlertDialog({
               {t('Các kênh này đã lưu nhưng chưa gửi trong MVP')}: {skipped.join(', ')}.
             </span>
           )}{' '}
-          {t('Quy tắc sẽ tự tạm dừng sau lần kích hoạt đầu tiên.')}{' '}
+          {noValue
+            ? t('Mỗi lần đổi sẽ báo một lần, khi có dữ liệu cuối ngày.')
+            : t('Quy tắc sẽ tự tạm dừng sau lần kích hoạt đầu tiên.')}{' '}
           {lang === 'en'
             ? `The ${plan.name} plan allows up to ${plan.alerts} alerts.`
             : `Gói ${plan.name} đặt được tối đa ${plan.alerts} cảnh báo.`}
@@ -173,10 +184,13 @@ export function AlertDialog({
                 ))}
               </Select>
             </Field>
-            <Field label={cond === 'vol' ? t('Hệ số') : t('Ngưỡng (nghìn ₫)')}>
+            <Field
+              label={noValue ? t('Ngưỡng') : cond === 'vol' ? t('Hệ số') : t('Ngưỡng (nghìn ₫)')}
+            >
               <Input
-                className="num text-right"
-                value={val}
+                className={noValue ? 'text-[13px]' : 'num text-right'}
+                value={noValue ? t('Mọi lần đổi kết luận') : val}
+                readOnly={noValue}
                 onChange={(e) => setVal(e.target.value)}
                 inputMode="decimal"
                 aria-invalid={!!error || undefined}

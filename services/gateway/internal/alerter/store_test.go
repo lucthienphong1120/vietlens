@@ -32,7 +32,7 @@ func TestPGStoreQueries(t *testing.T) {
 	if _, err := s.QueuedDeliveries(ctx); err != nil {
 		t.Fatalf("QueuedDeliveries: %v", err)
 	}
-	for _, kind := range []string{"above", "below", "vol", "score", "phase", "news"} {
+	for _, kind := range []string{"above", "below", "vol", "score", "phase", "news", "verdict"} {
 		if _, err := s.Facts(ctx, Rule{Kind: kind, Target: "HPG"}); err != nil {
 			t.Errorf("Facts(%s): %v", kind, err)
 		}

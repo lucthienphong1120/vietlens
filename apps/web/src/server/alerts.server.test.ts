@@ -99,6 +99,15 @@ describe('alert rules in app.alert_rules', () => {
       createRule(pro, { ...rule('al-ngan-hang'), kind: 'phase', value: null }),
     ).resolves.toMatchObject({ kind: 'phase', target: 'al-ngan-hang' })
   })
+
+  it('stores a change-of-conclusion rule without a threshold', async () => {
+    await expect(
+      createRule(pro, { ...rule('ALA'), kind: 'verdict', value: 5, once: false }),
+    ).resolves.toMatchObject({ kind: 'verdict', target: 'ALA', value: null, once: false })
+    await expect(
+      createRule(pro, { ...rule('al-ngan-hang'), kind: 'verdict', value: null }),
+    ).rejects.toThrow()
+  })
 })
 
 describe('deliveries, bell inbox and notify prefs', () => {

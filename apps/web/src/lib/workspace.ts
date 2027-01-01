@@ -67,7 +67,15 @@ export const screenSchema = z.object({
   notify: z.boolean(),
   createdAt: stamp,
 })
-export const ALERT_KIND_KEYS = ['above', 'below', 'vol', 'score', 'phase', 'news'] as const
+export const ALERT_KIND_KEYS = [
+  'above',
+  'below',
+  'vol',
+  'score',
+  'phase',
+  'news',
+  'verdict',
+] as const
 export type AlertKind = (typeof ALERT_KIND_KEYS)[number]
 export const NOTIFY_EVENTS = ['brief', 'alert', 'agent', 'phase', 'regime', 'journal'] as const
 export type NotifyEvent = (typeof NOTIFY_EVENTS)[number]
