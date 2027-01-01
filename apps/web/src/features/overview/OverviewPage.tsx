@@ -1,6 +1,6 @@
 /**
- * Tổng quan (/dashboard), prototype §7.1 `Overview`: one row of index cards + 10 panels
- * (Regime · VNINDEX 6T · Top 10 tăng đột biến · Top 10 giảm mạnh · Heatmap · Độ rộng · Cơ hội · Khối ngoại/tự doanh · Market Brief · Tin).
+ * Tổng quan (/dashboard), prototype §7.1 `Overview`: one row of index cards + 11 panels
+ * (Regime · VNINDEX 6T · Thay đổi hôm nay · Top 10 tăng đột biến · Top 10 giảm mạnh · Heatmap · Độ rộng · Cơ hội · Khối ngoại/tự doanh · Market Brief · Tin).
  * Data: route loader → `getOverview()` server fn → Gateway /internal/v1/overview. A block listed in `meta.missing` renders
  * ErrorState with retry (router.invalidate) and the rest of the page keeps working.
  */
@@ -26,6 +26,7 @@ import { fmtIdx, fmtPct, fmtSigned } from '../../lib/format'
 import type { OverviewView } from '../../lib/market/types'
 import { MoversPanel, moversCopy } from './Movers'
 import { Opportunities } from './Opportunities'
+import { ChangesPanel } from './Changes'
 import {
   BreadthBody,
   BriefList,
@@ -281,6 +282,21 @@ export function OverviewPage() {
           </Panel>
         )}
 
+        {miss.has('changes') || !o.changes ? (
+          <BlockError
+            className="col-span-12"
+            eyebrow="ĐỔI KẾT LUẬN & BREAKOUT"
+            title="Thay đổi hôm nay"
+            lines={5}
+          />
+        ) : (
+          <ChangesPanel
+            changes={o.changes}
+            isToday={o.changes.d === vnToday()}
+            className="col-span-12"
+          />
+        )}
+
         {/* Movers come from the same universe load as Cơ hội, so they share its missing flag. */}
         {(['up', 'down'] as const).map((kind) =>
           miss.has('opportunities') ? (
@@ -441,6 +457,7 @@ export function OverviewSkeleton() {
         </div>
         {block('col-span-12 lg:col-span-5', 8)}
         {block('col-span-12 lg:col-span-7', 8)}
+        {block('col-span-12', 6)}
         {block('col-span-12 lg:col-span-6', 6)}
         {block('col-span-12 lg:col-span-6', 6)}
         {block('col-span-12', 6)}

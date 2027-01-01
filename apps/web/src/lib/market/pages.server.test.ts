@@ -123,6 +123,22 @@ const wireOverview: WireOverview = {
   opportunities: [],
   gainers: [wireMover],
   losers: [{ ...wireMover, symbol: 'VNM', change: -0.82, volX: 1 }],
+  changes: {
+    d: '2026-11-06',
+    rows: [
+      {
+        symbol: 'HPG',
+        name: 'Hòa Phát',
+        exchange: 'HOSE',
+        price: 28.45,
+        change: 1.97,
+        stage: 'Vượt nền',
+        from: 'watch',
+        to: 'early',
+        breakout: 'confirmed',
+      },
+    ],
+  },
   news: [wireNews],
   totalTickers: 1516,
 }
@@ -169,6 +185,7 @@ describe('market page mappers', () => {
     expect(o.totalTickers).toBe(1516)
     expect(o.gainers.map((r) => [r.symbol, r.change, r.volX])).toEqual([['HPG', 1.97, 1.8]])
     expect(o.losers.map((r) => [r.symbol, r.change])).toEqual([['VNM', -0.82]])
+    expect(o.changes?.rows[0]).toMatchObject({ symbol: 'HPG', from: 'watch', to: 'early' })
   })
 
   it('keeps locked numbers out of the view and marks the lock', () => {

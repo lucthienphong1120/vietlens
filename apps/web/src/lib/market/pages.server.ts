@@ -180,6 +180,7 @@ export function toOverview(w: WireOverview, now: Date = new Date()): OverviewVie
     opportunities: w.opportunities.map(toRow),
     gainers: w.gainers.map(toRow),
     losers: w.losers.map(toRow),
+    changes: w.changes,
     news: w.news.map((n) => toNews(n, now)),
     totalTickers: w.totalTickers,
   }
@@ -220,6 +221,7 @@ const OVERVIEW_BLOCKS = [
   'brief',
   'sectors',
   'opportunities',
+  'changes',
   'news',
 ]
 
@@ -241,6 +243,7 @@ export async function loadOverview(
         opportunities: [],
         gainers: [],
         losers: [],
+        changes: null,
         news: [],
         totalTickers: 0,
       }),

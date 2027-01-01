@@ -381,6 +381,20 @@ export const markets: Record<string, string> = {
     'Ranked by % drop in the session. Traded ≥ ₫1 bn.',
   'Chưa có mã tăng đột biến': 'No volume surges yet',
   'Chưa có mã giảm mạnh': 'No big drops yet',
+  'ĐỔI KẾT LUẬN & BREAKOUT': 'NEW CONCLUSIONS & BREAKOUTS',
+  'Thay đổi hôm nay': 'What changed today',
+  'Thay đổi phiên {d}': 'What changed on {d}',
+  '{up} mã có kết luận tốt lên, {down} mã xấu đi, {b} mã breakout.':
+    '{up} conclusions improved, {down} worsened, {b} breakouts.',
+  'KL xác nhận': 'Volume confirmed',
+  'KL chưa xác nhận': 'Volume not confirmed',
+  'Trong watchlist': 'In your watchlist',
+  sang: 'to',
+  'So với phiên liền trước của từng mã, tính sau giờ đóng cửa. Mã trong watchlist xếp trước.':
+    "Compared with each ticker's previous session, computed after the close. Your watchlist comes first.",
+  'Thu gọn': 'Show less',
+  'Xem tất cả {n} mã': 'Show all {n} tickers',
+  'Không mã nào đổi kết luận': 'No conclusion changed',
   'Danh sách được tính lại sau mỗi phiên.': 'The list is recomputed after each session.',
   'KL / TB 20 phiên': 'Vol / 20-session avg',
   // overview greeting and market summary

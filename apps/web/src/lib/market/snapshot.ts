@@ -232,6 +232,8 @@ export const snapshotSource: MarketSource = {
       losers: ROWS.filter((r) => r.change < 0)
         .sort((a, b) => a.change - b.change || a.symbol.localeCompare(b.symbol))
         .slice(0, 10),
+      // The snapshot holds one session, so nothing to compare with.
+      changes: null,
       news: NEWS.filter((n) => n.impact === 'Tác động cao')
         .concat(NEWS.filter((n) => n.impact !== 'Tác động cao'))
         .slice(0, 5),

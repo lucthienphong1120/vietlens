@@ -24,6 +24,7 @@ type fakeMarket struct {
 	universeCalls atomic.Int32
 	newsQ         store.NewsQuery
 	breadthErr    error
+	changesErr    error
 	empty         bool
 	noFlows       bool // sector_waves rows without foreign_net/prop_net yet
 	longRun       bool // the current regime started before the fetched window
@@ -125,6 +126,20 @@ func (f *fakeMarket) Universe(context.Context) ([]store.UniverseRow, error) {
 			ICB: [3]string{"3000", "3500", "3570"}, D: d2, Close: 61_000, PrevClose: 61_500, Volume: 3_100_000,
 			Scores: [6]int{40, 60, 50, 50, 50, 40}, Convergence: 45, Early: 30, Verdict: "watch", Stage: "sideways"},
 	}, nil
+}
+
+func (f *fakeMarket) Changes(context.Context) (*store.ChangesRow, error) {
+	if f.changesErr != nil {
+		return nil, f.changesErr
+	}
+	if f.empty {
+		return nil, nil
+	}
+	return &store.ChangesRow{D: d2, Rows: []store.ChangeRow{
+		{Symbol: "HPG", Verdict: "early", From: "watch", Breakout: ptr(true)},
+		{Symbol: "NOROW", Verdict: "out", From: "watch"}, // not in the universe: no price to show
+		{Symbol: "VNM", Verdict: "watch", From: "pullback"},
+	}}, nil
 }
 
 func (f *fakeMarket) ListedCount(context.Context) (int, error) { return 1516, nil }
@@ -330,7 +345,7 @@ func TestMarketOverviewMissingBlocks(t *testing.T) {
 		t.Fatalf("empty data must still be 200: %d %s", code, body)
 	}
 	env := decode[envelope[wireOverview]](t, body)
-	for _, b := range []string{"indices", "regime", "breadth"} {
+	for _, b := range []string{"indices", "regime", "breadth", "changes"} {
 		if !contains(env.Meta.Missing, b) {
 			t.Errorf("missing must list %s: %v", b, env.Meta.Missing)
 		}

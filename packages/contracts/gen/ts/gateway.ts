@@ -770,6 +770,29 @@ export interface components {
             url: string;
             symbols: string[];
         };
+        /** @description what the newest scored session changed: conclusion differs from the previous scored session, or first close above the pivot. Improved first, then breakouts alone, then worsened */
+        SessionChanges: {
+            /** Format: date */
+            d: string;
+            rows: {
+                symbol: string;
+                name: string;
+                exchange: string;
+                /** @description thousand đồng */
+                price: number;
+                change: number;
+                /** @description label */
+                stage: string;
+                /** @description null = conclusion unchanged */
+                from: components["schemas"]["verdict"] | null;
+                to: components["schemas"]["verdict"];
+                /**
+                 * @description confirmed = volume ≥ 1.4× average
+                 * @enum {string|null}
+                 */
+                breakout: "confirmed" | "unconfirmed" | null;
+            }[];
+        };
         MarketOverview: {
             indices: components["schemas"]["IndexCard"][];
             vnindex: components["schemas"]["SeriesPoint"][];
@@ -784,6 +807,7 @@ export interface components {
             gainers: components["schemas"]["UniverseRow"][];
             /** @description top 10: change < 0, traded ≥ 1 tỷ ₫, last two bars = the latest two market sessions; change asc */
             losers: components["schemas"]["UniverseRow"][];
+            changes: components["schemas"]["SessionChanges"] | null;
             news: components["schemas"]["MarketNewsItem"][];
             totalTickers: number;
         };

@@ -866,9 +866,30 @@ components:
         source: { type: string }
         url: { type: string }
         symbols: { type: array, items: { type: string } }
+    SessionChanges:
+      type: object
+      description: 'what the newest scored session changed: conclusion differs from the previous scored session, or first close above the pivot. Improved first, then breakouts alone, then worsened'
+      required: [d, rows]
+      properties:
+        d: { type: string, format: date }
+        rows:
+          type: array
+          items:
+            type: object
+            required: [symbol, name, exchange, price, change, stage, from, to, breakout]
+            properties:
+              symbol: { type: string }
+              name: { type: string }
+              exchange: { type: string }
+              price: { type: number, description: 'thousand đồng' }
+              change: { type: number }
+              stage: { type: string, description: 'label' }
+              from: { description: 'null = conclusion unchanged', oneOf: [{ $ref: './canonical/labels.schema.json#/$defs/verdict' }, { type: 'null' }] }
+              to: { $ref: './canonical/labels.schema.json#/$defs/verdict' }
+              breakout: { type: [string, 'null'], enum: [confirmed, unconfirmed, null], description: 'confirmed = volume ≥ 1.4× average' }
     MarketOverview:
       type: object
-      required: [indices, vnindex, ftdIndex, regime, breadth, brief, sectors, opportunities, gainers, losers, news, totalTickers]
+      required: [indices, vnindex, ftdIndex, regime, breadth, brief, sectors, opportunities, gainers, losers, changes, news, totalTickers]
       properties:
         indices: { type: array, items: { $ref: '#/components/schemas/IndexCard' } }
         vnindex: { type: array, items: { $ref: '#/components/schemas/SeriesPoint' } }
@@ -880,6 +901,7 @@ components:
         opportunities: { type: array, items: { $ref: '#/components/schemas/UniverseRow' } }
         gainers: { type: array, description: 'top 10: change > 0, volX ≥ 1.3, traded ≥ 1 tỷ ₫, last two bars = the latest two market sessions; change desc', items: { $ref: '#/components/schemas/UniverseRow' } }
         losers: { type: array, description: 'top 10: change < 0, traded ≥ 1 tỷ ₫, last two bars = the latest two market sessions; change asc', items: { $ref: '#/components/schemas/UniverseRow' } }
+        changes: { oneOf: [{ $ref: '#/components/schemas/SessionChanges' }, { type: 'null' }] }
         news: { type: array, items: { $ref: '#/components/schemas/MarketNewsItem' } }
         totalTickers: { type: integer }
     Universe:

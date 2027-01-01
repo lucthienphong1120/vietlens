@@ -61,6 +61,8 @@ type MarketStore interface {
 	// Universe returns every listed symbol that has a bar and a scored
 	// (verdict + stage) analytics row.
 	Universe(ctx context.Context) ([]UniverseRow, error)
+	// Changes returns what the newest scored session changed; nil before the first one.
+	Changes(ctx context.Context) (*ChangesRow, error)
 	ListedCount(ctx context.Context) (int, error)
 	// News lists items published at or before q.Before, newest first, with the total.
 	News(ctx context.Context, q NewsQuery) ([]NewsRow, int, error)
@@ -147,6 +149,19 @@ type UniverseRow struct {
 	RSRatio, RSMom         *float64
 	VolX, PivotDist        *float64
 	Pivot                  *int64 // đồng
+}
+
+// ChangesRow lists the symbols whose conclusion differs from their previous scored session, or
+// that closed above the pivot for the first time, on session D.
+type ChangesRow struct {
+	D    time.Time
+	Rows []ChangeRow
+}
+
+type ChangeRow struct {
+	Symbol, Verdict string
+	From            string // previous verdict; "" when it did not change or there is none
+	Breakout        *bool  // nil = no breakout; else whether volume confirmed it
 }
 
 type NewsQuery struct {
@@ -445,6 +460,46 @@ func (p *Postgres) Universe(ctx context.Context) ([]UniverseRow, error) {
 		}
 		r.RSRatio, r.RSMom, r.VolX, r.PivotDist = floatp(rs), floatp(mom), floatp(volx), floatp(pivDist)
 		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+
+// Changes compares verdicts in scores_daily, as the alerter does, and takes the breakout from
+// mkt.signals. A symbol not scored on the newest session has no change that day.
+func (p *Postgres) Changes(ctx context.Context) (*ChangesRow, error) {
+	var d *time.Time
+	if err := p.pool.QueryRow(ctx, `SELECT max(d) FROM mkt.scores_daily WHERE verdict IS NOT NULL`).Scan(&d); err != nil || d == nil {
+		return nil, err
+	}
+	rows, err := p.pool.Query(ctx, `
+		SELECT a.symbol, a.verdict, CASE WHEN p.verdict <> a.verdict THEN p.verdict ELSE '' END, g.confirmed
+		FROM mkt.scores_daily a
+		JOIN mkt.symbols s ON s.symbol = a.symbol AND s.status = 'listed'
+		LEFT JOIN LATERAL (
+			SELECT x.verdict FROM mkt.scores_daily x
+			WHERE x.symbol = a.symbol AND x.d < a.d AND x.verdict IS NOT NULL
+			ORDER BY x.d DESC LIMIT 1
+		) p ON TRUE
+		LEFT JOIN LATERAL (
+			SELECT COALESCE((x.payload->>'confirmed')::boolean, FALSE) AS confirmed FROM mkt.signals x
+			WHERE x.symbol = a.symbol AND x.type = 'breakout' AND x.payload->>'d' = $1::date::text
+			  AND x.ts >= $1::date
+			ORDER BY x.ts DESC LIMIT 1
+		) g ON TRUE
+		WHERE a.d = $1::date AND a.verdict IS NOT NULL
+		  AND (p.verdict <> a.verdict OR g.confirmed IS NOT NULL)
+		ORDER BY a.symbol`, *d)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := &ChangesRow{D: *d}
+	for rows.Next() {
+		var r ChangeRow
+		if err := rows.Scan(&r.Symbol, &r.Verdict, &r.From, &r.Breakout); err != nil {
+			return nil, err
+		}
+		out.Rows = append(out.Rows, r)
 	}
 	return out, rows.Err()
 }

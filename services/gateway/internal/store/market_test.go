@@ -132,6 +132,52 @@ func TestMarketStoreOnTempDB(t *testing.T) {
 		}
 	})
 
+	t.Run("Changes", func(t *testing.T) {
+		exec := func(q string) {
+			t.Helper()
+			if _, err := pg.Pool().Exec(ctx, q); err != nil {
+				t.Fatal(err)
+			}
+		}
+		defer exec(`DELETE FROM mkt.scores_daily WHERE model_version = 'chg'`)
+		defer exec(`DELETE FROM mkt.symbols WHERE name = 'chg'`)
+		defer exec(`DELETE FROM mkt.signals`)
+		exec(`INSERT INTO mkt.symbols (symbol, name, exchange, status) VALUES ('SAME','chg','HOSE','listed'), ('BRK','chg','HOSE','listed'),
+			('NEW','chg','HOSE','listed'), ('OLD','chg','HOSE','listed'), ('GAP','chg','HOSE','listed')`)
+		// HPG (seeded 'early' on 06/11) was 'watch'. GAP last traded in October. OLD changed a day earlier. XYZ is delisted.
+		exec(`INSERT INTO mkt.scores_daily (symbol, d, verdict, stage, model_version) VALUES
+			('HPG','2026-11-04','out','sideways','chg'), ('HPG','2026-11-05','watch','sideways','chg'),
+			('SAME','2026-11-05','watch','sideways','chg'), ('SAME','2026-11-06','watch','sideways','chg'),
+			('BRK','2026-11-05','entry','near_pivot','chg'), ('BRK','2026-11-06','entry','breakout','chg'),
+			('NEW','2026-11-06','early','breakout','chg'),
+			('OLD','2026-11-04','watch','sideways','chg'), ('OLD','2026-11-05','out','downtrend','chg'),
+			('GAP','2026-10-01','early','breakout','chg'), ('GAP','2026-11-06','out','downtrend','chg'),
+			('XYZ','2026-11-05','watch','sideways','chg'), ('XYZ','2026-11-06','out','downtrend','chg')`)
+		exec(`INSERT INTO mkt.signals (symbol, ts, type, payload) VALUES
+			('HPG','2026-11-06 15:00+07','breakout','{"d":"2026-11-06","confirmed":true}'),
+			('BRK','2026-11-06 15:00+07','breakout','{"d":"2026-11-06","confirmed":false}'),
+			('SAME','2026-11-05 15:00+07','breakout','{"d":"2026-11-05","confirmed":true}'),
+			('SAME','2026-11-06 15:00+07','verdict_change','{"d":"2026-11-06"}')`)
+		got, err := pg.Changes(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got == nil || !got.D.Equal(day(2026, 11, 6)) {
+			t.Fatalf("session: %+v", got)
+		}
+		var s []string
+		for _, r := range got.Rows {
+			b := "-"
+			if r.Breakout != nil {
+				b = fmt.Sprint(*r.Breakout)
+			}
+			s = append(s, r.Symbol+":"+r.From+">"+r.Verdict+":"+b)
+		}
+		if g, w := strings.Join(s, " "), "BRK:>entry:false GAP:early>out:- HPG:watch>early:true"; g != w {
+			t.Errorf("changes:\n got %s\nwant %s", g, w)
+		}
+	})
+
 	t.Run("Universe", func(t *testing.T) {
 		u, err := pg.Universe(ctx)
 		if err != nil {

@@ -204,6 +204,24 @@ export interface NewsItem {
   symbols: string[]
 }
 
+/** One symbol the newest scored session changed; `from` null = a breakout on the same conclusion. */
+export interface ChangeRow {
+  symbol: string
+  name: string
+  exchange: string
+  price: number
+  change: number
+  stage: string
+  from: VerdictKey | null
+  to: VerdictKey
+  breakout: 'confirmed' | 'unconfirmed' | null
+}
+/** `d` is yyyy-mm-dd; rows arrive improved first, then breakouts alone, then worsened. */
+export interface SessionChanges {
+  d: string
+  rows: ChangeRow[]
+}
+
 export interface OverviewView {
   indices: IndexQuote[]
   vnindex: SeriesPoint[]
@@ -218,6 +236,8 @@ export interface OverviewView {
   gainers: StockRow[]
   /** Top 10 down (traded ≥ 1 tỷ ₫), % change asc. */
   losers: StockRow[]
+  /** null when the block is in `meta.missing`. */
+  changes: SessionChanges | null
   news: NewsItem[]
   totalTickers: number
 }

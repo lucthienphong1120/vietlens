@@ -163,6 +163,24 @@ type newsView struct {
 	Symbols     []string `json:"symbols"`
 }
 
+// changesView is what the newest scored session changed (conclusions, breakouts).
+type changesView struct {
+	D    string       `json:"d"`
+	Rows []changeView `json:"rows"`
+}
+
+type changeView struct {
+	Symbol   string  `json:"symbol"`
+	Name     string  `json:"name"`
+	Exchange string  `json:"exchange"`
+	Price    float64 `json:"price"` // thousand đồng
+	Change   float64 `json:"change"`
+	Stage    string  `json:"stage"`
+	From     *string `json:"from"` // verdict key; null = conclusion unchanged
+	To       string  `json:"to"`
+	Breakout *string `json:"breakout"` // confirmed | unconfirmed; null = none
+}
+
 type overviewView struct {
 	Indices       []indexCard   `json:"indices"`
 	Vnindex       []seriesPoint `json:"vnindex"`
@@ -174,6 +192,7 @@ type overviewView struct {
 	Opportunities []rowView     `json:"opportunities"`
 	Gainers       []rowView     `json:"gainers"`
 	Losers        []rowView     `json:"losers"`
+	Changes       *changesView  `json:"changes"`
 	News          []newsView    `json:"news"`
 	TotalTickers  int           `json:"totalTickers"`
 }
@@ -600,6 +619,11 @@ func (h *Handler) marketOverview(w http.ResponseWriter, r *http.Request) {
 		}
 		slices.SortStableFunc(o.Opportunities, func(a, c rowView) int { return cmp.Compare(c.Early, a.Early) })
 		o.Opportunities = o.Opportunities[:min(8, len(o.Opportunities))]
+		if ch, err := ms.Changes(ctx); err != nil || ch == nil || len(rows) == 0 {
+			b.miss("changes", err)
+		} else {
+			o.Changes = toChanges(ch, rows)
+		}
 		o.Gainers, o.Losers = topMovers(rows) // same universe load: a failure shows as "opportunities" missing
 		news, _ := b.news(ms, store.NewsQuery{Before: h.now().Add(-ent.NewsDelay), Limit: newsPageSize}, "news")
 		slices.SortStableFunc(news, func(a, c newsView) int {
@@ -654,6 +678,53 @@ func topMovers(rows []rowView) (gainers, losers []rowView) {
 		return cmp.Or(cmp.Compare(a.Change, c.Change), cmp.Compare(a.Symbol, c.Symbol))
 	})
 	return gainers[:min(moversN, len(gainers))], losers[:min(moversN, len(losers))]
+}
+
+// toChanges adds price and stage from the universe rows and orders the list: conclusions that
+// improved (best first), breakouts on an unchanged conclusion, then the ones that worsened
+// (highest lost first). Money traded, then the symbol, breaks ties.
+func toChanges(ch *store.ChangesRow, rows []rowView) *changesView {
+	bySym := make(map[string]rowView, len(rows))
+	for _, r := range rows {
+		bySym[r.Symbol] = r
+	}
+	v := &changesView{D: ch.D.Format(time.DateOnly), Rows: []changeView{}}
+	group := func(c changeView) (int, int) {
+		to := domain.Verdict(c.To).Rank()
+		if c.From == nil {
+			return 1, 0
+		}
+		from := domain.Verdict(*c.From).Rank()
+		if to > from {
+			return 0, to
+		}
+		return 2, from
+	}
+	for _, r := range ch.Rows {
+		u, ok := bySym[r.Symbol]
+		if !ok {
+			continue
+		}
+		c := changeView{Symbol: u.Symbol, Name: u.Name, Exchange: u.Exchange, Price: u.Price, Change: u.Change, Stage: u.Stage, To: r.Verdict}
+		if r.From != "" {
+			c.From = &r.From
+		}
+		if r.Breakout != nil {
+			s := "unconfirmed"
+			if *r.Breakout {
+				s = "confirmed"
+			}
+			c.Breakout = &s
+		}
+		v.Rows = append(v.Rows, c)
+	}
+	slices.SortFunc(v.Rows, func(a, c changeView) int {
+		ga, ra := group(a)
+		gc, rc := group(c)
+		return cmp.Or(cmp.Compare(ga, gc), cmp.Compare(rc, ra),
+			cmp.Compare(bySym[c.Symbol].turnover, bySym[a.Symbol].turnover), cmp.Compare(a.Symbol, c.Symbol))
+	})
+	return v
 }
 
 func boolInt(v bool) int {
