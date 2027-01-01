@@ -233,7 +233,7 @@ function NewAlertDialog({
             ) : f.kind === 'news' ? (
               <Input className="text-[13px]" value={t('Mọi tin mức Cao')} readOnly />
             ) : f.kind === 'verdict' ? (
-              <Input className="text-[13px]" value={t('Mọi lần đổi kết luận')} readOnly />
+              <Input className="text-[13px]" value={t('Mọi lần đổi')} readOnly />
             ) : (
               <Input
                 className="num text-right"

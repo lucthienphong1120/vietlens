@@ -185,7 +185,7 @@ export const stocks: Record<string, string> = {
   'có khối lượng gấp': 'trades at volume',
   'Đổi kết luận': 'Conclusion changes',
   'đổi kết luận': 'changes conclusion',
-  'Mọi lần đổi kết luận': 'Every change of conclusion',
+  'Mọi lần đổi': 'Every change',
   'Mỗi lần đổi sẽ báo một lần, khi có dữ liệu cuối ngày.':
     'You get one alert per change, once the end-of-day data is in.',
   'Nhập hệ số khối lượng lớn hơn 0, ví dụ 1.5.': 'Enter a volume multiple above 0, e.g. 1.5.',

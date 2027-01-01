@@ -468,7 +468,7 @@ export const workspace: Record<string, string> = {
 
   // alerts, notifications (added)
   'Mọi lần đổi pha': 'Every phase change',
-  'Mọi lần đổi kết luận': 'Every change of conclusion',
+  'Mọi lần đổi': 'Every change',
   'Đổi kết luận': 'Conclusion changes',
   '× TB20': '× avg20',
   'Đăng nhập để tạo cảnh báo': 'Sign in to create alerts',

@@ -189,7 +189,7 @@ export function AlertDialog({
             >
               <Input
                 className={noValue ? 'text-[13px]' : 'num text-right'}
-                value={noValue ? t('Mọi lần đổi kết luận') : val}
+                value={noValue ? t('Mọi lần đổi') : val}
                 readOnly={noValue}
                 onChange={(e) => setVal(e.target.value)}
                 inputMode="decimal"
