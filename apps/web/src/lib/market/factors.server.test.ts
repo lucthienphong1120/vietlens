@@ -373,6 +373,7 @@ describe('factors.server', () => {
         },
       ],
       paper: [],
+      verdicts: null,
     }
 
     it('maps the camelCase decimals to percent for every tier', async () => {
@@ -390,6 +391,26 @@ describe('factors.server', () => {
       expect(r.data.paper).toEqual([])
       expect(r.meta.missing).toEqual(['paper_book'])
       expect(r.meta.asOf).toBe(ZERO)
+    })
+
+    it('passes the verdict block on, and a gateway without it gives null', async () => {
+      const verdicts = {
+        history: 'filling' as const,
+        computedAt: '2027-01-03T06:00:00+07:00',
+        targetFrom: '2023-01-03',
+        filledTo: null,
+        scoresFrom: '2025-11-20',
+        scoresTo: '2026-12-31',
+        rows: [],
+      }
+      const load = async (data: unknown) => {
+        const { c } = gw({
+          'GET /internal/v1/performance/public': () => json({ data, meta: metaMissing([]) }),
+        })
+        return (await loadPublicPerformance(guest, c)).data.verdicts
+      }
+      expect(await load({ ...pub, verdicts })).toEqual(verdicts)
+      expect(await load({ backtests: [], paper: [] })).toBeNull()
     })
 
     it('outage gives downMeta', async () => {

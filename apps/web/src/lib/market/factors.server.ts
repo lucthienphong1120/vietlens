@@ -18,6 +18,7 @@ import {
   type JobV,
   type NavView,
   type PaperV,
+  type VerdictPerfV,
 } from './factor-view'
 import { GatewayUnavailable, gatewayClient, type GatewayCtx } from './gateway'
 import { isLocked, type LockedBlock, type Meta, type View } from './types'
@@ -259,9 +260,13 @@ export async function loadFactorLab(ctx: GatewayCtx, client: Client = gatewayCli
 export async function loadPublicPerformance(
   ctx: GatewayCtx,
   client: Client = gatewayClient(),
-): Promise<View<{ backtests: BacktestRow[]; paper: PaperV[] }>> {
+): Promise<View<{ backtests: BacktestRow[]; paper: PaperV[]; verdicts: VerdictPerfV | null }>> {
   const r = await call<S['PublicPerformance']>(client, '/performance/public', ctx)
-  if (!r) return { data: { backtests: [], paper: [] }, meta: downMeta(['backtests', 'paper_book']) }
+  if (!r)
+    return {
+      data: { backtests: [], paper: [], verdicts: null },
+      meta: downMeta(['backtests', 'paper_book']),
+    }
   return {
     data: {
       backtests: r.data.backtests.map(toPublicBacktest),
@@ -270,6 +275,7 @@ export async function loadPublicPerformance(
         useRegime: p.useRegime,
         view: navView(p.d, p.nav, p.ewNav, p.benchNav),
       })),
+      verdicts: r.data.verdicts ?? null,
     },
     meta: r.meta,
   }

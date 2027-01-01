@@ -164,4 +164,38 @@ export const factors: Record<string, string> = {
   'Chưa có backtest nào': 'No backtests yet',
   'Gửi tham số bên cạnh để chạy backtest đầu tiên.':
     'Submit the parameters beside it to run your first backtest.',
+
+  // Verdict track record
+  'Kết quả tín hiệu, kiểm định thẳng thắn.': 'Signal results, tested honestly.',
+  'Kết quả mô phỏng của từng kết luận, rồi kiểm định walk-forward và hold-out của danh mục nhân tố. Công khai cho mọi người.':
+    'Simulated results of each verdict, then walk-forward and hold-out tests of the factor portfolio. Public for everyone.',
+  'Kết luận của VietLens': 'VietLens verdicts',
+  'Mua theo từng kết luận thì được gì?': 'What does buying on each verdict return?',
+  'Chưa tải được kết quả của các kết luận': 'Could not load the verdict results',
+  'Chưa có kết quả': 'No results yet',
+  'Kết quả được tính mỗi sáng Chủ nhật.': 'Results are computed every Sunday morning.',
+  'Đang chấm lại điểm các phiên cũ từ {from}. Đủ lịch sử thì số liệu mới hiện ở đây.':
+    'Scoring past sessions from {from}. The numbers appear here once the history is complete.',
+  'Tiến độ chấm lại lịch sử': 'History scoring progress',
+  'Đã tới phiên {d} ({p}%), cập nhật mỗi sáng Chủ nhật.':
+    'Reached {d} ({p}%), updated every Sunday morning.',
+  'Chưa chấm phiên cũ nào, cập nhật mỗi sáng Chủ nhật.':
+    'No past session scored yet, updated every Sunday morning.',
+  'Số lệnh': 'Trades',
+  'Tỷ lệ thắng': 'Win rate',
+  'R trung bình': 'Mean R',
+  'Số phiên giữ': 'Sessions held',
+  'Điểm từ {a} đến {b}, tính ngày {c}.': 'Scores from {a} to {b}, computed on {c}.',
+  'Chưa chấm lại đủ các phiên cũ, nên số liệu chỉ gồm khoảng này.':
+    'Past sessions are not fully scored, so the numbers cover this range only.',
+  'Kết quả mô phỏng theo kết luận': 'Simulated results by verdict',
+  'Chưa đủ dữ liệu để kết luận': 'Not enough data to conclude',
+  'R là lãi hoặc lỗ so với mức rủi ro đã định (từ giá vào tới điểm dừng lỗ). R âm là lỗ trung bình sau phí, thuế và trượt giá.':
+    'R is the gain or loss relative to the planned risk (entry to stop-loss). A negative R is an average loss after fees, tax and slippage.',
+  'Đây là mô phỏng trên điểm tính lại cho quá khứ, không phải lệnh thật. Mua ở phiên sau khi mã đổi sang kết luận đó, giữ tối đa 20 phiên.':
+    'This is a simulation on scores recomputed for the past, not real trades. It buys in the session after a symbol changes to the verdict and holds for at most 20 sessions.',
+  'Các năm cũ có thể thiếu tin tức, dòng tiền và một phần giá trị giao dịch. Một số mã đã hủy niêm yết không có trong dữ liệu, nên kết quả có thể đẹp hơn thực tế.':
+    'Older years may lack news, money flow and part of the traded value. Some delisted symbols are not in the data, so results may look better than reality.',
+  'Dưới 200 lệnh hoặc chưa đủ 2 năm điểm thì chưa đủ dữ liệu để kết luận.':
+    'Under 200 trades or 2 years of scores there is not enough data to conclude.',
 }

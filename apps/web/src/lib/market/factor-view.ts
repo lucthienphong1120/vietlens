@@ -42,6 +42,7 @@ export interface BacktestRow {
   equalWeight: Headline
   vnindex: Headline
 }
+export type VerdictPerfV = S['VerdictPerformance']
 export interface NavView {
   labels: string[]
   nav: number[]

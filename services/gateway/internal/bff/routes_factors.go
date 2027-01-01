@@ -3,6 +3,7 @@ package bff
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -221,6 +222,29 @@ type publicPaper struct {
 type publicPerformance struct {
 	Backtests []publicBacktest `json:"backtests"`
 	Paper     []publicPaper    `json:"paper"`
+	// Verdicts is null before the first computation and when it cannot be read.
+	Verdicts *domain.VerdictPerformance `json:"verdicts"`
+}
+
+// publicVerdicts reads the verdicts' track record. It never fails the page: on an error the block is
+// null and named in Missing. While the old sessions are still being scored no numbers leave the server.
+func (h *Handler) publicVerdicts(ctx context.Context) (*domain.VerdictPerformance, []string) {
+	vs, ok := h.store.(store.VerdictPerfStore)
+	if !ok {
+		return nil, nil
+	}
+	v, err := vs.VerdictPerformance(ctx)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		h.log.Warn("verdict performance unavailable", "err", err)
+		return nil, []string{"verdict_performance"}
+	}
+	if v.History == "filling" {
+		v.Rows = []domain.VerdictOutcome{}
+	}
+	return &v, nil
 }
 
 // storedMetrics reads the snake_case keys of portfolio_backtests.metrics; every other key is dropped.
@@ -276,6 +300,8 @@ func (h *Handler) performancePublic(w http.ResponseWriter, r *http.Request) {
 			meta.AsOf = m2.AsOf
 		}
 		meta.Missing = append(append([]string{}, m1.Missing...), m2.Missing...)
+		verdicts, missing := h.publicVerdicts(ctx)
+		out.Verdicts, meta.Missing = verdicts, append(meta.Missing, missing...)
 		return out, meta, nil
 	})
 }

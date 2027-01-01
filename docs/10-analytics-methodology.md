@@ -324,7 +324,11 @@ Free nhận `trade_plan: { locked: true }`, không có số (`01` §4.3).
   - Sharpe = trung bình / độ lệch chuẩn (ddof = 1) của lợi suất ngày × √252, lãi suất phi rủi ro 0. MDD đo từ vốn ban đầu 1.
   - Turnover = ½·Σ|Δ trọng số| mỗi ngày (kể cả tiền mặt, tính cả bước vào lệnh đầu và ra lệnh cuối), chia số ngày, nhân 252.
   - Cổng phát hành chia hai nửa tại điểm giữa ngày tín hiệu sớm nhất và muộn nhất. Nửa nào thiếu lệnh ở một bên thì bỏ qua; chưa có version cũ thì tiêu chí 3 đạt; out-of-sample không có lệnh thì trượt.
-- **Thống kê công khai** (KPI "Chất lượng tín hiệu", `01` §7) lấy từ cùng pipeline, công bố theo quý.
+- **Thống kê công khai** (KPI "Chất lượng tín hiệu", `01` §7): hiệu quả của `early`, `entry`, `pullback` ở trang Hiệu suất tín hiệu, tính lại mỗi sáng Chủ nhật bằng runner trên với tham số mặc định (`verdict_perf.py`, bảng `mkt.verdict_performance`). Kết quả xấu cũng hiện.
+  - `hm-analytics verdicts fill` (mỗi đêm): chấm tối đa 30 phiên cũ còn thiếu, từ phiên cũ nhất trở đi vì kết luận phụ thuộc phiên trước. Phạm vi từ 01/2023, sau 252 phiên VNINDEX đầu; 10 phiên mới nhất để job hằng ngày lo. RAM trống dưới 600 MB, hoặc RAM cộng swap dưới 1.600 MB, thì bỏ đêm đó.
+  - Ba lần liền không tiến thêm phiên nào thì ngừng (`--force` để chạy lại). Khi đó, hoặc sau 14 ngày không có lần nào thành công, trạng thái là `stalled`: trang hiện số của đoạn điểm liền mạch gần nhất.
+  - `hm-analytics verdicts publish` (mỗi tuần): chỉ tính trên đoạn điểm liền mạch tới phiên mới nhất. Đang nạp (`filling`) thì Gateway không gửi số ra ngoài. Đã từng đủ mà có lỗ hổng mới thì giữ kết quả cũ cho tới khi lấp xong.
+  - Dưới 200 lệnh hoặc dưới 2 năm điểm thì gắn nhãn "chưa đủ dữ liệu để kết luận".
 - **Golden test:** 39 mã trong `apps/web/src/data/stocks.json`, kiểm stage + verdict + convergence (±1 điểm) + plan (k, %SL, tỷ trọng). Có chênh lệch thì analyst phải xác nhận.
 
 ## 12. Đối chiếu với snapshot (`apps/web/src/data`, 05/11/2026)

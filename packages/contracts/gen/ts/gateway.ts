@@ -1591,7 +1591,43 @@ export interface components {
             ewNav: (number | null)[];
             benchNav: (number | null)[];
         };
+        /** @description Simulated trades of one verdict after costs; null = no trades */
+        VerdictOutcome: {
+            /** @enum {string} */
+            verdict: "early" | "entry" | "pullback";
+            trades: number;
+            /** @description Ratio 0-1 */
+            winRate: number | null;
+            /** @description In units of the planned risk */
+            meanR: number | null;
+            meanSessions: number | null;
+            /** @description At least 200 trades and 2 years of scores */
+            enough: boolean;
+        };
+        VerdictPerformance: {
+            /**
+             * @description rows is empty while filling
+             * @enum {string}
+             */
+            history: "filling" | "complete" | "stalled";
+            /** Format: date-time */
+            computedAt: string;
+            /** Format: date */
+            targetFrom: string;
+            /**
+             * Format: date
+             * @description Last session scored without a gap since targetFrom
+             */
+            filledTo: string | null;
+            /** Format: date */
+            scoresFrom: string;
+            /** Format: date */
+            scoresTo: string;
+            rows: components["schemas"]["VerdictOutcome"][];
+        };
         PublicPerformance: {
+            /** @description Null before the first computation or when it cannot be read (then named in meta.missing) */
+            verdicts: components["schemas"]["VerdictPerformance"] | null;
             backtests: components["schemas"]["PublicBacktest"][];
             paper: components["schemas"]["PublicPaper"][];
         };

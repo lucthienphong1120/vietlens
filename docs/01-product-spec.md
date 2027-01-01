@@ -106,7 +106,7 @@ Trial: 7 ngày Pro, không cần thẻ (VietQR không hỗ trợ trừ tiền t�
 | Radar mua sớm (F-40) | Top 10, cập nhật EOD | Đầy đủ, mỗi 15 phút | Đầy đủ, mỗi 1 phút | ✔ |
 | Screener tùy chỉnh (F-41) | — | 3 bộ lọc lưu | 30 bộ lọc lưu | ✔ |
 | Cảnh báo (F-42) | 3 cảnh báo, chỉ email | 30, + Telegram/Push | 200, + Zalo, + webhook | ✔ |
-| Backtest tín hiệu (F-43) | — | Thống kê có sẵn | Tự chạy theo tham số | ✔ |
+| Backtest tín hiệu (F-43) | Hiệu quả từng kết luận (công khai) | Thống kê có sẵn | Tự chạy theo tham số | ✔ |
 | Chi tiết mã + chart (F-50) | 1 năm, 3 chỉ báo | 10 năm, toàn bộ chỉ báo | + intraday 1 phút | ✔ |
 | BCTC & định giá | 4 quý | 20 quý | 40 quý + xuất Excel | ✔ |
 | Kế hoạch giao dịch (vùng mua/SL/TP) | Ẩn số cụ thể | ✔ | ✔ | ✔ |

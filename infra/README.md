@@ -41,6 +41,8 @@ Template đi kèm trong `infra/vps/`:
 | `vietlens-gateway.service` | Go data gateway (API + WS hub) |
 | `vietlens-ingest-schedule.service` | Lịch ingest VCI hằng ngày |
 | `vietlens-analytics-watch.service` | Tính lại analytics khi có nến mới |
+| `vietlens-verdicts-fill.timer` | 02:00 mỗi đêm: chấm 30 phiên cũ còn thiếu (từ 01/2023), đủ thì không làm gì |
+| `vietlens-verdicts-publish.timer` | 06:00 Chủ nhật: tính hiệu quả từng kết luận cho trang Hiệu suất tín hiệu |
 | `vietlens-ingest-rt.service` | Stream realtime DNSE (chỉ bật khi có key) |
 | `vietlens-alerter.service` | Đánh giá rule cảnh báo, gửi in-app + email |
 | `nginx-site.conf` | vhost HTTP; certbot thêm block 443 sau khi có DNS |

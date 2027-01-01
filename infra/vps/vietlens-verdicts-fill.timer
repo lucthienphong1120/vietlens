@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly verdict history fill until complete
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 Asia/Ho_Chi_Minh
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,18 @@
+# Install with the same EnvironmentFile= line as vietlens-analytics-watch.service (drop-in or edit).
+[Unit]
+Description=VietLens verdict history, next 30 old sessions
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=oneshot
+User=sysadmin
+Group=sysadmin
+WorkingDirectory=/home/sysadmin/vietlens
+ExecStart=/home/sysadmin/vietlens/.venv/bin/hm-analytics verdicts fill
+TimeoutStartSec=60min
+# A run over the limit is killed alone; the web, gateway and alerter keep their memory.
+MemoryMax=1400M
+OOMScoreAdjust=800
+Nice=19
+IOSchedulingClass=idle

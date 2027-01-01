@@ -1780,10 +1780,35 @@ components:
         nav: { type: array, items: { type: number } }
         ewNav: { type: array, items: { type: [number, 'null'] } }
         benchNav: { type: array, items: { type: [number, 'null'] } }
+    VerdictOutcome:
+      type: object
+      required: [verdict, trades, winRate, meanR, meanSessions, enough]
+      description: Simulated trades of one verdict after costs; null = no trades
+      properties:
+        verdict: { type: string, enum: [early, entry, pullback] }
+        trades: { type: integer }
+        winRate: { type: [number, 'null'], description: Ratio 0-1 }
+        meanR: { type: [number, 'null'], description: In units of the planned risk }
+        meanSessions: { type: [number, 'null'] }
+        enough: { type: boolean, description: At least 200 trades and 2 years of scores }
+    VerdictPerformance:
+      type: object
+      required: [history, computedAt, targetFrom, filledTo, scoresFrom, scoresTo, rows]
+      properties:
+        history: { type: string, enum: [filling, complete, stalled], description: 'rows is empty while filling' }
+        computedAt: { type: string, format: date-time }
+        targetFrom: { type: string, format: date }
+        filledTo: { type: [string, 'null'], format: date, description: Last session scored without a gap since targetFrom }
+        scoresFrom: { type: string, format: date }
+        scoresTo: { type: string, format: date }
+        rows: { type: array, items: { $ref: '#/components/schemas/VerdictOutcome' } }
     PublicPerformance:
       type: object
-      required: [backtests, paper]
+      required: [backtests, paper, verdicts]
       properties:
+        verdicts:
+          description: Null before the first computation or when it cannot be read (then named in meta.missing)
+          oneOf: [{ $ref: '#/components/schemas/VerdictPerformance' }, { type: 'null' }]
         backtests: { type: array, items: { $ref: '#/components/schemas/PublicBacktest' } }
         paper: { type: array, items: { $ref: '#/components/schemas/PublicPaper' } }
     PublicPerformanceEnvelope:

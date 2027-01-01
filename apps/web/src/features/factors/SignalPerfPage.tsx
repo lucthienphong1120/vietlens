@@ -1,5 +1,6 @@
 /**
- * Hiệu suất tín hiệu: public (every tier, guests included) walk-forward and hold-out
+ * Hiệu suất tín hiệu: public (every tier, guests included). First the simulated result of
+ * the verdicts early / entry / pullback, then walk-forward and hold-out
  * results of the factor portfolio, plus the paper book once it exists. The copy is
  * deliberately plain: no robust edge, and the hold-out trails VNINDEX. Only the first
  * sentence is static; every number comes from the data (holdoutVerdict).
@@ -9,16 +10,22 @@ import { useRouter } from '@tanstack/react-router'
 import { Disclaimer, EmptyState, ErrorState, PageTitle, Panel } from '../../components/ui'
 import { fmtPct } from '../../lib/format'
 import { useT } from '../../lib/i18n'
-import { holdoutVerdict, type BacktestRow, type PaperV } from '../../lib/market/factor-view'
+import {
+  holdoutVerdict,
+  type BacktestRow,
+  type PaperV,
+  type VerdictPerfV,
+} from '../../lib/market/factor-view'
 import type { View } from '../../lib/market/types'
 import { AsOf, HeadlineTable, NavPanel } from './parts'
+import { VerdictPerf } from './VerdictPerf'
 
-type Perf = View<{ backtests: BacktestRow[]; paper: PaperV[] }>
+type Perf = View<{ backtests: BacktestRow[]; paper: PaperV[]; verdicts: VerdictPerfV | null }>
 
 export function SignalPerfPage({ perf }: { perf: Perf }) {
   const t = useT()
   const router = useRouter()
-  const { backtests, paper } = perf.data
+  const { backtests, paper, verdicts } = perf.data
   const failed = perf.meta.freshness === 'down'
   const hold = backtests.filter((b) => b.kind === 'holdout')
   const walk = backtests.filter((b) => b.kind === 'walk_forward')
@@ -37,9 +44,9 @@ export function SignalPerfPage({ perf }: { perf: Perf }) {
     <>
       <PageTitle
         eyebrow={t('Hiệu suất tín hiệu')}
-        title={t('Tín hiệu nhân tố, kiểm định thẳng thắn.')}
+        title={t('Kết quả tín hiệu, kiểm định thẳng thắn.')}
         desc={t(
-          'Kết quả walk-forward và hold-out của danh mục nhân tố, so với danh mục cân bằng đều và VNINDEX. Công khai cho mọi người.',
+          'Kết quả mô phỏng của từng kết luận, rồi kiểm định walk-forward và hold-out của danh mục nhân tố. Công khai cho mọi người.',
         )}
         right={failed ? undefined : <AsOf asOf={perf.meta.asOf} />}
       />
@@ -53,9 +60,14 @@ export function SignalPerfPage({ perf }: { perf: Perf }) {
           </div>
         ) : (
           <>
+            <VerdictPerf
+              perf={verdicts}
+              down={perf.meta.missing.includes('verdict_performance')}
+              className="col-span-12"
+            />
             <Panel
               className="col-span-12"
-              eyebrow={t('Kết luận')}
+              eyebrow={t('Danh mục nhân tố')}
               title={t('Chưa có lợi thế ổn định')}
             >
               <p className="text-[15px] leading-relaxed">

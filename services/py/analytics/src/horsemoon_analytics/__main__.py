@@ -2,6 +2,8 @@
 `hm-analytics backfill [--days N] [--date D]`, `hm-analytics watch` (run daily after each ingest load),
 `hm-analytics backtest --rule R [--from D] [--to D] [--max-hold N] [--limit-days N] [--include-illiquid]`
 (read-only text report),
+`hm-analytics verdicts fill [--force]` (score the next old sessions, nightly) and
+`hm-analytics verdicts publish` (store the public track record of the verdicts, weekly),
 `hm-analytics factors validate [--start D] [--end D]` (validate the seed library, store metrics),
 `hm-analytics factors maintain` (re-validate due active factors, retire the ones that now fail),
 `hm-analytics factors screen [--date D] [--horizon {5,10,20}]` (store market info and the ensemble),
@@ -27,7 +29,7 @@ from datetime import date
 
 import psycopg
 
-from . import backtest_runner, factor_cycle, factors_runner, jobs, pf_runner
+from . import backtest_runner, factor_cycle, factors_runner, jobs, pf_runner, verdict_perf
 from .backtest import MAX_HOLD
 from .db import run_daily, url_from_env, watch
 
@@ -160,6 +162,12 @@ def main(argv: list[str] | None = None) -> int:
         "--holdout", action="store_true", help="run the 2-year hold-out: once, after the method is frozen"
     )
     pbt.add_argument("--repeat-holdout", action="store_true", help="a second look at the hold-out; recorded")
+    ver = sub.add_parser("verdicts", help="public track record of the verdicts").add_subparsers(
+        dest="verdicts_cmd", required=True
+    )
+    vfill = ver.add_parser("fill", help="score the next 30 missing old sessions (nightly)")
+    vfill.add_argument("--force", action="store_true", help="try again after repeated failures")
+    ver.add_parser("publish", help="backtest each verdict and store the result (weekly)")
     wrk = sub.add_parser("worker", help="run queued custom backtests from app.jobs")
     wrk.add_argument("--once", action="store_true", help="handle at most one job, then exit")
     enq = sub.add_parser("jobs", help="job queue").add_subparsers(dest="jobs_cmd", required=True)
@@ -202,6 +210,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     url = url_from_env()
+    if args.cmd == "verdicts":
+        if args.verdicts_cmd == "fill":
+            return verdict_perf.fill(url, force=args.force)
+        return verdict_perf.publish(url)
     if args.cmd == "worker":
         if not args.once:
             jobs.worker(url)  # loops until killed

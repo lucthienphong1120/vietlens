@@ -67,6 +67,8 @@ class Data:
     exchanges: dict[str, str]
     regimes: dict[np.datetime64, str]
     calendar: np.ndarray  # datetime64[D], sorted
+    # First and last score date of the range when `rows` holds only some verdicts; None: read from `rows`.
+    span: tuple[np.datetime64, np.datetime64] | None = None
 
 
 def parse_rule(text: str) -> Rule:
@@ -89,7 +91,7 @@ def build_signals(
 ) -> tuple[list[Signal], list[Skip]]:
     cal = data.calendar
     held = {(r.symbol, r.d) for r in data.rows if _true(r, rule)}
-    first = min((r.d for r in data.rows), default=None)
+    first = data.span[0] if data.span else min((r.d for r in data.rows), default=None)
     signals: list[Signal] = []
     skipped: list[Skip] = []
     for r in sorted(data.rows, key=lambda r: (r.symbol, r.d)):
@@ -164,7 +166,7 @@ def run_rule(
             exit_d[s.symbol] = out.exit_d
     result = run(kept, data.bars, {"max_hold": max_hold, "group_by": ("year", "stage", "regime")})
     result["skipped"] = skipped + result["skipped"]
-    days = [r.d for r in data.rows]
+    days = list(data.span) if data.span else [r.d for r in data.rows]
     split = gate_split(result["trades"], min(days).astype(date), max(days).astype(date)) if days else None
     return {
         **result,
@@ -252,8 +254,9 @@ def report(result: dict, rule_text: str, first: date, last: date) -> str:
     return "\n".join(lines)
 
 
-def load(conn, *, start: date | None, end: date | None) -> Data:
-    """All SQL of the runner (read-only SELECTs). Bars cover the symbols with score rows plus VNINDEX."""
+def load(conn, *, start: date | None, end: date | None, verdict: str | None = None) -> Data:
+    """All SQL of the runner (read-only SELECTs). Bars cover the symbols with score rows plus VNINDEX.
+    `verdict` keeps only the rows with that verdict (enough for its own rule, far less memory)."""
     from .db import _arr, _dates
 
     # The 2M-row score join goes parallel, and the dev container's /dev/shm is too small for the workers.
@@ -274,8 +277,9 @@ def load(conn, *, start: date | None, end: date | None) -> Data:
             " i.atr14, 'illiquid' = ANY(COALESCE(s.flags, '{}'))"
             " FROM mkt.scores_daily s JOIN mkt.indicators_daily i ON i.symbol = s.symbol AND i.d = s.d"
             " WHERE s.model_version = %(mv)s AND (%(start)s::date IS NULL OR s.d >= %(start)s)"
-            " AND (%(end)s::date IS NULL OR s.d <= %(end)s) ORDER BY s.d, s.symbol",
-            {"mv": MODEL_VERSION, "start": start, "end": end},
+            " AND (%(end)s::date IS NULL OR s.d <= %(end)s)"
+            " AND (%(verdict)s::text IS NULL OR s.verdict = %(verdict)s) ORDER BY s.d, s.symbol",
+            {"mv": MODEL_VERSION, "start": start, "end": end, "verdict": verdict},
         )
     ]
     if not rows:
