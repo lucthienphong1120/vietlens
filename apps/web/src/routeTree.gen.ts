@@ -37,6 +37,7 @@ import { Route as DashboardScreenerRouteImport } from './routes/dashboard.screen
 import { Route as DashboardSectorsRouteImport } from './routes/dashboard.sectors'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
 import { Route as DashboardStrategyRouteImport } from './routes/dashboard.strategy'
+import { Route as DashboardTaiSanRouteImport } from './routes/dashboard.tai-san'
 import { Route as DashboardWatchlistRouteImport } from './routes/dashboard.watchlist'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as DashboardAdminInfraRouteImport } from './routes/dashboard.admin_.infra'
@@ -190,6 +191,11 @@ const DashboardStrategyRoute = DashboardStrategyRouteImport.update({
   path: '/strategy',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardTaiSanRoute = DashboardTaiSanRouteImport.update({
+  id: '/tai-san',
+  path: '/tai-san',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardWatchlistRoute = DashboardWatchlistRouteImport.update({
   id: '/watchlist',
   path: '/watchlist',
@@ -277,6 +283,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/sectors': typeof DashboardSectorsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/strategy': typeof DashboardStrategyRoute
+  '/dashboard/tai-san': typeof DashboardTaiSanRoute
   '/dashboard/watchlist': typeof DashboardWatchlistRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -315,6 +322,7 @@ export interface FileRoutesByTo {
   '/dashboard/sectors': typeof DashboardSectorsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/strategy': typeof DashboardStrategyRoute
+  '/dashboard/tai-san': typeof DashboardTaiSanRoute
   '/dashboard/watchlist': typeof DashboardWatchlistRoute
   '/dashboard': typeof DashboardIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -357,6 +365,7 @@ export interface FileRoutesById {
   '/dashboard/sectors': typeof DashboardSectorsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/strategy': typeof DashboardStrategyRoute
+  '/dashboard/tai-san': typeof DashboardTaiSanRoute
   '/dashboard/watchlist': typeof DashboardWatchlistRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -400,6 +409,7 @@ export interface FileRouteTypes {
     | '/dashboard/sectors'
     | '/dashboard/settings'
     | '/dashboard/strategy'
+    | '/dashboard/tai-san'
     | '/dashboard/watchlist'
     | '/dashboard/'
     | '/api/auth/$'
@@ -438,6 +448,7 @@ export interface FileRouteTypes {
     | '/dashboard/sectors'
     | '/dashboard/settings'
     | '/dashboard/strategy'
+    | '/dashboard/tai-san'
     | '/dashboard/watchlist'
     | '/dashboard'
     | '/api/auth/$'
@@ -479,6 +490,7 @@ export interface FileRouteTypes {
     | '/dashboard/sectors'
     | '/dashboard/settings'
     | '/dashboard/strategy'
+    | '/dashboard/tai-san'
     | '/dashboard/watchlist'
     | '/dashboard/'
     | '/api/auth/$'
@@ -702,6 +714,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardStrategyRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/tai-san': {
+      id: '/dashboard/tai-san'
+      path: '/tai-san'
+      fullPath: '/dashboard/tai-san'
+      preLoaderRoute: typeof DashboardTaiSanRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/watchlist': {
       id: '/dashboard/watchlist'
       path: '/watchlist'
@@ -836,6 +855,7 @@ interface DashboardRouteChildren {
   DashboardSectorsRoute: typeof DashboardSectorsRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
   DashboardStrategyRoute: typeof DashboardStrategyRoute
+  DashboardTaiSanRoute: typeof DashboardTaiSanRoute
   DashboardWatchlistRoute: typeof DashboardWatchlistRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardAdminInfraRoute: typeof DashboardAdminInfraRoute
@@ -863,6 +883,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardSectorsRoute: DashboardSectorsRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
   DashboardStrategyRoute: DashboardStrategyRoute,
+  DashboardTaiSanRoute: DashboardTaiSanRoute,
   DashboardWatchlistRoute: DashboardWatchlistRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardAdminInfraRoute: DashboardAdminInfraRoute,

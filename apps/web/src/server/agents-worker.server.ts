@@ -5,6 +5,9 @@
  */
 let timer: ReturnType<typeof setInterval> | undefined
 let running = false
+/** Tổng tài sản: prices and this month's point, at start and then every 6 hours. */
+const NET_WORTH_MS = 6 * 3600_000
+let netWorthAt = 0
 
 export function ensureAgentsWorker(intervalMs = 60_000) {
   if (timer || process.env.HM_AGENTS_WORKER === 'off' || process.env.VITEST) return
@@ -16,7 +19,13 @@ export function ensureAgentsWorker(intervalMs = 60_000) {
         import('./agents.server'),
         import('./market-reader.server'),
       ])
-      await runDue(await marketReader(), new Date())
+      const reader = await marketReader()
+      await runDue(reader, new Date())
+      if (Date.now() >= netWorthAt) {
+        netWorthAt = Date.now() + NET_WORTH_MS
+        const { netWorthTick } = await import('./net-worth.server')
+        await netWorthTick(reader)
+      }
     } catch (error) {
       console.error('agents worker tick failed', error)
     } finally {
