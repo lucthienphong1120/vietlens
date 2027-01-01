@@ -12,6 +12,7 @@ import {
   unlinkTelegram,
   updateRule,
 } from './alerts.server'
+import { WATCHLIST } from '../features/alerts/meta'
 import { seedSector, seedSymbol, seedUser, testPool } from './fixtures/mkt'
 
 // Users "al_*" and symbols "AL*" belong to this file only.
@@ -107,6 +108,21 @@ describe('alert rules in app.alert_rules', () => {
     await expect(
       createRule(pro, { ...rule('al-ngan-hang'), kind: 'verdict', value: null }),
     ).rejects.toThrow()
+  })
+
+  it('takes the whole watchlist as a target, for changes of conclusion only', async () => {
+    const all = { ...rule(WATCHLIST), value: null, once: false }
+    await expect(createRule(pro, { ...all, kind: 'verdict' })).rejects.toThrow(/Watchlist đang/)
+    await pool.query('INSERT INTO app.workspaces(owner_id,data) VALUES($1,$2)', [pro.id, '{}'])
+    await pool.query("INSERT INTO app.watchlist_items(owner_id,symbol,ord) VALUES($1,'ALA',0)", [
+      pro.id,
+    ])
+    await expect(createRule(pro, { ...all, kind: 'verdict' })).resolves.toMatchObject({
+      kind: 'verdict',
+      target: WATCHLIST,
+    })
+    await expect(createRule(pro, { ...all, kind: 'news' })).rejects.toThrow(/WATCHLIST/)
+    await pool.query('DELETE FROM app.workspaces WHERE owner_id=$1', [pro.id])
   })
 })
 

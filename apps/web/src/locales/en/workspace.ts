@@ -469,6 +469,12 @@ export const workspace: Record<string, string> = {
   // alerts, notifications (added)
   'Mọi lần đổi pha': 'Every phase change',
   'Mọi lần đổi': 'Every change',
+  'Cả watchlist': 'Whole watchlist',
+  'Cả watchlist ({n} mã)': 'Whole watchlist ({n} tickers)',
+  'Mỗi phiên tối đa một tin từ 19:30, gộp mọi mã đổi kết luận. Mã thêm vào sau cũng được tính.':
+    'At most one message per session, from 19:30, listing every ticker whose conclusion changed. Tickers you add later count too.',
+  'Watchlist đang trống. Thêm mã vào watchlist trước.':
+    'Your watchlist is empty. Add tickers to it first.',
   'Đổi kết luận': 'Conclusion changes',
   '× TB20': '× avg20',
   'Đăng nhập để tạo cảnh báo': 'Sign in to create alerts',

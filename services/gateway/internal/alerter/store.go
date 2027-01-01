@@ -95,6 +95,9 @@ func (s *PGStore) Facts(ctx context.Context, r Rule) (Facts, error) {
 	case "phase":
 		return s.phaseFacts(ctx, r.Target)
 	case "verdict":
+		if r.Target == Watchlist {
+			return s.watchlistFacts(ctx, r.OwnerID)
+		}
 		return s.verdictFacts(ctx, r.Target)
 	case "news":
 		return s.newsFacts(ctx, r.Target)
@@ -206,6 +209,40 @@ FROM (SELECT d, verdict, convergence, lead(verdict) OVER (ORDER BY d DESC) AS pr
             WHERE symbol=$1 AND verdict IS NOT NULL ORDER BY d DESC LIMIT 2) x) a
 ORDER BY a.d DESC LIMIT 1`, symbol).Scan(&f.Verdict, &f.Convergence, &f.DataDate, &f.PrevVerdict)
 	return f, noRows(err)
+}
+
+// watchlistFacts returns the newest session scored for any symbol the owner follows, and the
+// symbols whose conclusion changed on it. A symbol last scored earlier has no change that day.
+func (s *PGStore) watchlistFacts(ctx context.Context, owner string) (Facts, error) {
+	var f Facts
+	rows, err := s.pool.Query(ctx, `
+SELECT w.symbol, x.ds[1], x.vs[1], COALESCE(x.vs[2], '')
+FROM app.watchlist_items w
+CROSS JOIN LATERAL (
+  SELECT array_agg(d ORDER BY d DESC) AS ds, array_agg(verdict ORDER BY d DESC) AS vs
+  FROM (SELECT d, verdict FROM mkt.scores_daily
+        WHERE symbol = w.symbol AND verdict IS NOT NULL ORDER BY d DESC LIMIT 2) y
+) x
+WHERE w.owner_id = $1 AND x.ds IS NOT NULL
+ORDER BY x.ds[1] DESC, w.symbol`, owner)
+	if err != nil {
+		return f, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var c VerdictChange
+		var d time.Time
+		if err := rows.Scan(&c.Symbol, &d, &c.To, &c.From); err != nil {
+			return f, err
+		}
+		if f.DataDate.IsZero() {
+			f.DataDate = d
+		}
+		if d.Equal(f.DataDate) && c.From != "" && c.From != c.To {
+			f.Changes = append(f.Changes, c)
+		}
+	}
+	return f, rows.Err()
 }
 
 func (s *PGStore) newsFacts(ctx context.Context, symbol string) (Facts, error) {

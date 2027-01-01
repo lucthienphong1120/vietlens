@@ -9,6 +9,7 @@ import { TIERS, type Tier } from '../lib/domain'
 import { ALERT_KIND_KEYS, CHANNELS, NOTIFY_EVENTS, type Channel } from '../lib/workspace'
 import {
   NO_VALUE,
+  WATCHLIST,
   type AlertRuleInput,
   type AlertRuleView,
   type DeliveryView,
@@ -43,7 +44,15 @@ export const ruleInputSchema = z.object({
   once: z.boolean(),
 })
 
-async function checkTarget(kind: AlertRuleInput['kind'], target: string) {
+async function checkTarget(who: Who, kind: AlertRuleInput['kind'], target: string) {
+  if (kind === 'verdict' && target === WATCHLIST) {
+    const { rowCount } = await getPool().query(
+      'SELECT 1 FROM app.watchlist_items WHERE owner_id=$1 LIMIT 1',
+      [who.id],
+    )
+    if (!rowCount) throw new UserError('Watchlist đang trống. Thêm mã vào watchlist trước.')
+    return
+  }
   const sql =
     kind === 'phase'
       ? 'SELECT 1 FROM mkt.sectors WHERE slug=$1'
@@ -98,7 +107,7 @@ export async function createRule(who: Who, raw: AlertRuleInput): Promise<AlertRu
   if (!NO_VALUE.has(input.kind) && input.value == null)
     throw new UserError('Nhập ngưỡng lớn hơn 0.')
   checkChannels(who, input.channels)
-  await checkTarget(input.kind, target)
+  await checkTarget(who, input.kind, target)
   const max = LIMITS[who.tier].alerts
   const { rows } = await withOwnerLock(who.id, (client) =>
     client.query<RuleRow>(

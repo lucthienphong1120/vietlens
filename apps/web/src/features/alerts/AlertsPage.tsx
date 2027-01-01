@@ -36,6 +36,7 @@ import {
   CH_DELIVERED,
   CH_TIER,
   NO_VALUE,
+  WATCHLIST,
   channelLabel,
   type AlertKind,
   type AlertRuleInput,
@@ -148,7 +149,7 @@ function NewAlertDialog({
   onSave: (d: Draft) => Promise<void>
   sectors: PageData['sectors']
 }) {
-  const { tier } = useHm()
+  const { tier, watch } = useHm()
   const t = useT()
   const initial = (): Draft => ({ kind: 'above', t: '', v: '', ch: ['Email'], once: true })
   const [f, setF] = useState<Draft>(initial)
@@ -168,7 +169,7 @@ function NewAlertDialog({
       t:
         ALERT_KINDS[kind].target === 'sector'
           ? (sectors[0]?.id ?? '')
-          : k.target === 'sector'
+          : k.target === 'sector' || x.t === WATCHLIST
             ? ''
             : x.t,
       v: defaultValue(kind),
@@ -223,6 +224,8 @@ function NewAlertDialog({
                   </option>
                 ))}
               </Select>
+            ) : f.t === WATCHLIST ? (
+              <Input className="text-[13px]" value={t('Cả watchlist')} readOnly />
             ) : (
               <SymbolPicker value={f.t} onChange={(s) => setF((x) => ({ ...x, t: s }))} />
             )}
@@ -244,6 +247,27 @@ function NewAlertDialog({
             )}
           </Field>
         </div>
+        {f.kind === 'verdict' && (
+          <label className="flex cursor-pointer items-start gap-2 text-[13px]">
+            <input
+              type="checkbox"
+              className="mt-1"
+              disabled={!watch.length}
+              checked={f.t === WATCHLIST}
+              onChange={(e) => setF((x) => ({ ...x, t: e.target.checked ? WATCHLIST : '' }))}
+            />
+            <span>
+              {t('Cả watchlist ({n} mã)').replace('{n}', String(watch.length))}
+              <span className="block text-[12px] c-muted">
+                {watch.length
+                  ? t(
+                      'Mỗi phiên tối đa một tin từ 19:30, gộp mọi mã đổi kết luận. Mã thêm vào sau cũng được tính.',
+                    )
+                  : t('Watchlist đang trống. Thêm mã vào watchlist trước.')}
+              </span>
+            </span>
+          </label>
+        )}
         <fieldset>
           <legend className="f-mono mb-2 text-micro uppercase tracking-[0.12em] c-subtle">
             {t('Kênh nhận')}
@@ -337,7 +361,11 @@ export function AlertsPage({ data }: { data: PageData }) {
       </>
     )
   const label = (a: AlertRuleView) =>
-    ALERT_KINDS[a.kind].target === 'sector' ? t(sectorName.get(a.target) ?? a.target) : a.target
+    a.target === WATCHLIST
+      ? t('Cả watchlist')
+      : ALERT_KINDS[a.kind].target === 'sector'
+        ? t(sectorName.get(a.target) ?? a.target)
+        : a.target
   const cond = (a: AlertRuleView) => {
     const k = ALERT_KINDS[a.kind]
     if (NO_VALUE.has(a.kind)) return t(k.l)
@@ -470,7 +498,11 @@ export function AlertsPage({ data }: { data: PageData }) {
                       />
                     </td>
                     <td>
-                      {ALERT_KINDS[a.kind].target === 'stock' ? (
+                      {a.target === WATCHLIST ? (
+                        <Link to="/dashboard/watchlist" className="hv-lime text-[13px]">
+                          {label(a)}
+                        </Link>
+                      ) : ALERT_KINDS[a.kind].target === 'stock' ? (
                         <Link
                           to="/dashboard/stocks/$symbol"
                           params={{ symbol: a.target.toLowerCase() }}

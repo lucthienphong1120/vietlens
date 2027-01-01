@@ -216,6 +216,7 @@ CREATE TABLE mkt.trading_calendar (d DATE PRIMARY KEY, is_trading BOOLEAN NOT NU
 CREATE TABLE mkt.ohlcv_daily (symbol TEXT, d DATE, c BIGINT, v BIGINT);
 CREATE TABLE mkt.quotes_snapshot (symbol TEXT PRIMARY KEY, ts TIMESTAMPTZ, last BIGINT, total_v BIGINT);
 CREATE TABLE mkt.scores_daily (symbol TEXT, d DATE, convergence NUMERIC, vol_x NUMERIC, verdict TEXT);
+CREATE TABLE app.watchlist_items (owner_id TEXT, symbol TEXT);
 CREATE TABLE app.alert_rules (id TEXT PRIMARY KEY, once BOOLEAN, fired BOOLEAN DEFAULT false, fired_at TIMESTAMPTZ,
   fired_data_date DATE, updated_at TIMESTAMPTZ);
 INSERT INTO app.alert_rules (id, once) VALUES ('r', false);
@@ -282,6 +283,27 @@ ON CONFLICT (d) DO UPDATE SET is_trading = true`)
 	}
 	if f, err := s.Facts(ctx, Rule{Kind: "verdict", Target: "FPT"}); err != nil || f.Verdict != "early" || f.PrevVerdict != "" {
 		t.Errorf("first verdict ever = %+v, %v", f, err)
+	}
+
+	watch := func(owner string) Facts {
+		t.Helper()
+		f, err := s.Facts(ctx, Rule{Kind: "verdict", Target: Watchlist, OwnerID: owner})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f
+	}
+	exec(`INSERT INTO mkt.scores_daily VALUES ('SSI', '2026-11-05', 1, 1, 'out'), ('SSI', '2026-11-06', 1, 1, 'out'),
+  ('OLD', '2026-11-04', 1, 1, 'out'), ('OLD', '2026-11-05', 1, 1, 'early'), ('MWG', '2026-11-05', 1, 1, 'early'), ('MWG', '2026-11-06', 1, 1, 'out')`)
+	exec(`INSERT INTO app.watchlist_items VALUES ('u1', 'VCB'), ('u1', 'FPT'), ('u1', 'SSI'), ('u1', 'OLD'), ('u1', 'NONE'), ('u2', 'MWG'), ('u2', 'OLD')`)
+	if f := watch("u1"); !f.DataDate.Equal(day(6)) || len(f.Changes) != 1 || f.Changes[0] != (VerdictChange{"VCB", "watch", "early"}) {
+		t.Errorf("watchlist u1 = %+v", f)
+	}
+	if f := watch("u2"); len(f.Changes) != 1 || f.Changes[0] != (VerdictChange{"MWG", "early", "out"}) {
+		t.Errorf("watchlist u2 = %+v", f)
+	}
+	if f := watch("nobody"); !f.DataDate.IsZero() || f.Changes != nil {
+		t.Errorf("empty watchlist = %+v", f)
 	}
 
 	for _, c := range []struct {

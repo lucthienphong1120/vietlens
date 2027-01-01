@@ -20,13 +20,16 @@ export const ALERT_KINDS: Record<
   verdict: { l: 'Đổi kết luận', target: 'stock', unit: '' },
 }
 
+/** Target of a `verdict` rule that covers the owner's whole watchlist (Watchlist in the alerter). */
+export const WATCHLIST = 'WATCHLIST'
+
 /** Kinds without a threshold: value is null. */
 export const NO_VALUE: ReadonlySet<AlertKind> = new Set(['phase', 'news', 'verdict'])
 
 export interface AlertRuleView {
   id: string
   kind: AlertKind
-  /** Symbol, or sector slug for `phase`. */
+  /** Symbol, sector slug for `phase`, or WATCHLIST for `verdict`. */
   target: string
   /** nghìn ₫ for above/below, × TB20 for vol, score for score; null for NO_VALUE kinds. */
   value: number | null

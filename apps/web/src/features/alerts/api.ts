@@ -1,7 +1,7 @@
 /** Server functions for Cảnh báo, the Topbar bell and Cài đặt → Thông báo (app.alert_* tables). */
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
-import type { AlertRuleInput, NotifySettings } from './meta'
+import { WATCHLIST, type AlertRuleInput, type NotifySettings } from './meta'
 
 const load = () =>
   Promise.all([import('../../server/alerts.server'), import('../../server/who.server')])
@@ -29,7 +29,11 @@ export const getAlertsPage = createServerFn({ method: 'GET' }).handler(async () 
       a.listDeliveries(who, { limit: 50 }),
       a.getNotify(who),
     ])
-    const symbols = [...new Set(rules.filter((r) => r.kind !== 'phase').map((r) => r.target))]
+    const symbols = [
+      ...new Set(
+        rules.filter((r) => r.kind !== 'phase' && r.target !== WATCHLIST).map((r) => r.target),
+      ),
+    ]
     const quotes = (await reader.quotes(symbols, { tier: who.tier })).data
     return { signedIn: true as const, rules, deliveries, notify, sectors, quotes }
   })

@@ -2,10 +2,14 @@
 package alerter
 
 import (
+	"cmp"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/horsemoon/gateway/internal/domain"
 )
 
 // vn is Vietnam time; it has no DST so a fixed zone avoids needing tzdata.
@@ -21,6 +25,20 @@ type Rule struct {
 	CreatedAt                 time.Time
 }
 
+// Watchlist is the target of a verdict rule that covers every symbol its owner follows
+// (WATCHLIST in apps/web/src/features/alerts/meta.ts). It sends one message per session.
+const Watchlist = "WATCHLIST"
+
+// A session is scored at about 17:00 and again at about 19:00, when proprietary flows are in, and
+// the second run may change a conclusion. The watchlist message waits for it.
+const digestHour, digestMinute = 19, 30
+
+// maxListed keeps the watchlist message readable and inside the push and Telegram size limits.
+const maxListed = 20
+
+// VerdictChange is one symbol whose conclusion differs from its previous session.
+type VerdictChange struct{ Symbol, From, To string }
+
 type NewsItem struct {
 	Title       string
 	PublishedAt time.Time
@@ -31,8 +49,9 @@ type NewsItem struct {
 // Price is in nghìn đồng.
 type Facts struct {
 	Price, VolRatio, Convergence *float64
-	DataDate                     time.Time // session Price, VolRatio, Convergence or Verdict belongs to
-	Verdict, PrevVerdict         string    // newest two sessions of mkt.scores_daily
+	DataDate                     time.Time       // session Price, VolRatio, Convergence or Verdict belongs to
+	Verdict, PrevVerdict         string          // newest two sessions of mkt.scores_daily
+	Changes                      []VerdictChange // watchlist rule: what changed on DataDate
 	Phase, PrevPhase             string
 	PhaseDate                    time.Time // date of the latest sector_waves row
 	News                         []NewsItem
@@ -135,6 +154,9 @@ func Evaluate(r Rule, f Facts, now time.Time) (Hit, bool) {
 				fmt.Sprintf("Ngành %s chuyển pha %s → %s.", r.Target, f.PrevPhase, f.Phase)}, true
 		}
 	case "verdict":
+		if r.Target == Watchlist {
+			return watchlistHit(f, now)
+		}
 		from, to := verdictVI[f.PrevVerdict], verdictVI[f.Verdict]
 		if from == "" || to == "" || from == to {
 			return Hit{}, false
@@ -156,6 +178,37 @@ func Evaluate(r Rule, f Facts, now time.Time) (Hit, bool) {
 		}
 	}
 	return Hit{}, false
+}
+
+// watchlistHit lists the symbols that changed on the session, improved ones first.
+func watchlistHit(f Facts, now time.Time) (Hit, bool) {
+	local := now.In(vn)
+	if dayKey(f.DataDate, time.UTC) == dayKey(now, vn) && local.Hour()*60+local.Minute() < digestHour*60+digestMinute {
+		return Hit{}, false
+	}
+	gain := func(c VerdictChange) int { return domain.Verdict(c.To).Rank() - domain.Verdict(c.From).Rank() }
+	var list []VerdictChange
+	for _, c := range f.Changes {
+		if verdictVI[c.From] != "" && verdictVI[c.To] != "" && c.From != c.To {
+			list = append(list, c)
+		}
+	}
+	if len(list) == 0 {
+		return Hit{}, false
+	}
+	slices.SortFunc(list, func(a, b VerdictChange) int {
+		return cmp.Or(cmp.Compare(gain(b), gain(a)), cmp.Compare(a.Symbol, b.Symbol))
+	})
+	var lines []string
+	for _, c := range list[:min(maxListed, len(list))] {
+		lines = append(lines, fmt.Sprintf("%s: %s → %s", c.Symbol, verdictVI[c.From], verdictVI[c.To]))
+	}
+	if more := len(list) - maxListed; more > 0 {
+		lines = append(lines, fmt.Sprintf("và %d mã khác", more))
+	}
+	// "; " keeps the lines apart where the page shows them as one paragraph.
+	return Hit{fmt.Sprintf("Watchlist: %d mã đổi kết luận", len(list)),
+		strings.Join(lines, ";\n") + ".\n" + strings.TrimSpace(session(f)) + " Không phải khuyến nghị đầu tư."}, true
 }
 
 // Due reports whether the rule may fire now: a once-rule fires a single time,
