@@ -34,7 +34,7 @@ func (s *PGStore) Close() { s.pool.Close() }
 
 func (s *PGStore) DueRules(ctx context.Context) ([]RuleCtx, error) {
 	rows, err := s.pool.Query(ctx, `
-SELECT r.id, r.owner_id, r.kind, r.target, r.value::float8, r.channels, r.once, r.fired, r.fired_at, r.created_at,
+SELECT r.id, r.owner_id, r.kind, r.target, r.value::float8, r.channels, r.once, r.fired, r.fired_at, r.fired_data_date, r.created_at,
        u.email, u.name, COALESCE(p.quiet_from, ''), COALESCE(p.quiet_to, ''), COALESCE(tg.target, '')
 FROM app.alert_rules r
 JOIN app.users u ON u.id = r.owner_id
@@ -49,13 +49,37 @@ WHERE r.enabled AND (NOT r.fired OR NOT r.once)`)
 	for rows.Next() {
 		var rc RuleCtx
 		if err := rows.Scan(&rc.ID, &rc.OwnerID, &rc.Kind, &rc.Target, &rc.Value, &rc.Channels, &rc.Once, &rc.Fired,
-			&rc.FiredAt, &rc.CreatedAt, &rc.Email, &rc.Name, &rc.Prefs.QuietFrom, &rc.Prefs.QuietTo, &rc.TelegramChat); err != nil {
+			&rc.FiredAt, &rc.FiredData, &rc.CreatedAt, &rc.Email, &rc.Name, &rc.Prefs.QuietFrom, &rc.Prefs.QuietTo, &rc.TelegramChat); err != nil {
 			return nil, err
 		}
 		out = append(out, rc)
 	}
 	return out, rows.Err()
 }
+
+// eodDueHour: a session's daily data is expected from 18:00 Vietnam time on, as in store.DataLag.
+const eodDueHour = 18
+
+// ExpectedSession returns the last trading day whose daily data should be in by now:
+// mkt.trading_calendar where it has the date, else Monday–Friday.
+func (s *PGStore) ExpectedSession(ctx context.Context, now time.Time) (time.Time, error) {
+	local := now.In(vn)
+	if local.Hour() < eodDueHour {
+		local = local.AddDate(0, 0, -1)
+	}
+	var d time.Time
+	err := s.pool.QueryRow(ctx, `
+SELECT max(x.d) FROM (SELECT $1::date - n AS d FROM generate_series(0, 30) n) x
+LEFT JOIN mkt.trading_calendar c ON c.d = x.d
+WHERE COALESCE(c.is_trading, EXTRACT(ISODOW FROM x.d) < 6)`, local.Format(time.DateOnly)).Scan(&d)
+	return d, err
+}
+
+// snapTradingDaySQL keeps a quotes_snapshot row q only when its Vietnam date is a trading day:
+// a weekend or holiday refresh carries the previous session's numbers (see internal/store).
+const snapTradingDaySQL = ` AND COALESCE(
+  (SELECT c.is_trading FROM mkt.trading_calendar c WHERE c.d = (q.ts AT TIME ZONE 'Asia/Ho_Chi_Minh')::date),
+  EXTRACT(ISODOW FROM q.ts AT TIME ZONE 'Asia/Ho_Chi_Minh') < 6)`
 
 func (s *PGStore) Facts(ctx context.Context, r Rule) (Facts, error) {
 	switch r.Kind {
@@ -65,8 +89,8 @@ func (s *PGStore) Facts(ctx context.Context, r Rule) (Facts, error) {
 		return s.volFacts(ctx, r.Target)
 	case "score":
 		var f Facts
-		err := s.pool.QueryRow(ctx, `SELECT convergence::float8 FROM mkt.scores_daily
-			WHERE symbol=$1 AND convergence IS NOT NULL ORDER BY d DESC LIMIT 1`, r.Target).Scan(&f.Convergence)
+		err := s.pool.QueryRow(ctx, `SELECT convergence::float8, d FROM mkt.scores_daily
+			WHERE symbol=$1 AND convergence IS NOT NULL ORDER BY d DESC LIMIT 1`, r.Target).Scan(&f.Convergence, &f.DataDate)
 		return f, noRows(err)
 	case "phase":
 		return s.phaseFacts(ctx, r.Target)
@@ -100,7 +124,7 @@ func (s *PGStore) priceFacts(ctx context.Context, symbol string) (Facts, error) 
 	}
 	var last float64
 	var ts time.Time
-	err = s.pool.QueryRow(ctx, `SELECT last::float8/1000, ts FROM mkt.quotes_snapshot WHERE symbol=$1`, symbol).Scan(&last, &ts)
+	err = s.pool.QueryRow(ctx, `SELECT q.last::float8/1000, q.ts FROM mkt.quotes_snapshot q WHERE q.symbol=$1`+snapTradingDaySQL, symbol).Scan(&last, &ts)
 	hasSnap := err == nil
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return f, err
@@ -110,9 +134,9 @@ func (s *PGStore) priceFacts(ctx context.Context, symbol string) (Facts, error) 
 	snapDay := time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
 	switch {
 	case hasSnap && (!hasDaily || snapDay.After(day)):
-		f.Price = &last
+		f.Price, f.DataDate = &last, snapDay
 	case hasDaily:
-		f.Price = &close
+		f.Price, f.DataDate = &close, day
 	}
 	return f, nil
 }
@@ -121,17 +145,17 @@ func (s *PGStore) volFacts(ctx context.Context, symbol string) (Facts, error) {
 	var f Facts
 	var ratio *float64
 	err := s.pool.QueryRow(ctx, `
-SELECT q.total_v::float8 / NULLIF(a.avg_v, 0)
+SELECT q.total_v::float8 / NULLIF(a.avg_v, 0), (q.ts AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
 FROM mkt.quotes_snapshot q,
      LATERAL (SELECT avg(v)::float8 AS avg_v FROM (
          SELECT v FROM mkt.ohlcv_daily WHERE symbol=$1 ORDER BY d DESC LIMIT 20) x) a
-WHERE q.symbol=$1 AND (q.ts AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date`, symbol).Scan(&ratio)
+WHERE q.symbol=$1 AND (q.ts AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date`+snapTradingDaySQL, symbol).Scan(&ratio, &f.DataDate)
 	if err := noRows(err); err != nil {
 		return f, err
 	}
 	if ratio == nil {
-		err = s.pool.QueryRow(ctx, `SELECT vol_x::float8 FROM mkt.scores_daily
-			WHERE symbol=$1 AND vol_x IS NOT NULL ORDER BY d DESC LIMIT 1`, symbol).Scan(&ratio)
+		err = s.pool.QueryRow(ctx, `SELECT vol_x::float8, d FROM mkt.scores_daily
+			WHERE symbol=$1 AND vol_x IS NOT NULL ORDER BY d DESC LIMIT 1`, symbol).Scan(&ratio, &f.DataDate)
 		if err := noRows(err); err != nil {
 			return f, err
 		}
@@ -197,9 +221,13 @@ func (s *PGStore) InsertDelivery(ctx context.Context, d Delivery) (int64, error)
 	return id, err
 }
 
-// MarkFired records the fire time; only once-rules are flagged fired (repeating rules re-arm daily).
-func (s *PGStore) MarkFired(ctx context.Context, ruleID string, at time.Time) error {
-	_, err := s.pool.Exec(ctx, `UPDATE app.alert_rules SET fired = once, fired_at = $2, updated_at = now() WHERE id = $1`, ruleID, at)
+// MarkFired records the fire time and the session behind it; only once-rules are flagged fired (repeating rules re-arm daily).
+func (s *PGStore) MarkFired(ctx context.Context, ruleID string, at, dataDate time.Time) error {
+	var day *time.Time
+	if !dataDate.IsZero() {
+		day = &dataDate
+	}
+	_, err := s.pool.Exec(ctx, `UPDATE app.alert_rules SET fired = once, fired_at = $2, fired_data_date = $3, updated_at = now() WHERE id = $1`, ruleID, at, day)
 	return err
 }
 

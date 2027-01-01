@@ -486,7 +486,8 @@ sudo -u "$APP_USER" bash -lc "
   pnpm install --frozen-lockfile
   pnpm --filter @horsemoon/web build
 "
-# chạy lại vòng migration ở bước 4 (chỉ file mới được áp dụng)
+# chạy lại vòng migration ở bước 4 (chỉ file mới được áp dụng), TRƯỚC khi thay binary alerter:
+# từ 0025 alerter đọc cột app.alert_rules.fired_data_date, thiếu cột thì mọi cảnh báo dừng
 sudo systemctl restart vietlens-web
 ```
 

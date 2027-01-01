@@ -37,6 +37,9 @@ func TestPGStoreQueries(t *testing.T) {
 			t.Errorf("Facts(%s): %v", kind, err)
 		}
 	}
+	if d, err := s.ExpectedSession(ctx, time.Now()); err != nil || d.IsZero() {
+		t.Errorf("ExpectedSession = %v, %v", d, err)
+	}
 	f, err := s.Facts(ctx, Rule{Kind: "above", Target: "HPG"})
 	if err != nil {
 		t.Fatal(err)

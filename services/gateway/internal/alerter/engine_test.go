@@ -19,7 +19,20 @@ type fakeStore struct {
 }
 
 func (s *fakeStore) DueRules(context.Context) ([]RuleCtx, error) { return s.rules, nil }
-func (s *fakeStore) Facts(context.Context, Rule) (Facts, error)  { return s.facts, nil }
+
+// friday is the session the fake store expects; facts without a date belong to it.
+var friday = time.Date(2026, 11, 6, 0, 0, 0, 0, time.UTC)
+
+func (s *fakeStore) Facts(context.Context, Rule) (Facts, error) {
+	f := s.facts
+	if f.DataDate.IsZero() {
+		f.DataDate = friday
+	}
+	return f, nil
+}
+func (s *fakeStore) ExpectedSession(context.Context, time.Time) (time.Time, error) {
+	return friday, nil
+}
 func (s *fakeStore) InsertDelivery(_ context.Context, d Delivery) (int64, error) {
 	if err := s.insertErr[d.Channel]; err != nil {
 		return 0, err
@@ -28,14 +41,14 @@ func (s *fakeStore) InsertDelivery(_ context.Context, d Delivery) (int64, error)
 	s.deliveries = append(s.deliveries, d)
 	return d.ID, nil
 }
-func (s *fakeStore) MarkFired(_ context.Context, id string, at time.Time) error {
+func (s *fakeStore) MarkFired(_ context.Context, id string, at, dataDate time.Time) error {
 	if s.markErr != nil {
 		return s.markErr
 	}
 	s.fired = append(s.fired, id)
 	for i := range s.rules {
 		if s.rules[i].ID == id {
-			s.rules[i].Fired, s.rules[i].FiredAt = true, &at
+			s.rules[i].Fired, s.rules[i].FiredAt, s.rules[i].FiredData = true, &at, &dataDate
 		}
 	}
 	return nil

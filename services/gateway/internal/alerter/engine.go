@@ -32,7 +32,10 @@ type Store interface {
 	DueRules(ctx context.Context) ([]RuleCtx, error)
 	Facts(ctx context.Context, r Rule) (Facts, error)
 	InsertDelivery(ctx context.Context, d Delivery) (int64, error)
-	MarkFired(ctx context.Context, ruleID string, at time.Time) error
+	// ExpectedSession is the last trading day whose daily data should be in by now.
+	ExpectedSession(ctx context.Context, now time.Time) (time.Time, error)
+	// MarkFired records a fire; dataDate is the session it was based on (zero for phase and news).
+	MarkFired(ctx context.Context, ruleID string, at, dataDate time.Time) error
 	QueuedDeliveries(ctx context.Context) ([]Queued, error)
 	SetStatus(ctx context.Context, id int64, status, errText string) error
 }
@@ -64,6 +67,10 @@ func (e *Engine) Pass(ctx context.Context) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	expected, err := e.Store.ExpectedSession(ctx, now)
+	if err != nil {
+		return 0, err
+	}
 	fired := 0
 	for _, rc := range rules {
 		if !Due(rc.Rule, now) {
@@ -74,11 +81,14 @@ func (e *Engine) Pass(ctx context.Context) (int, error) {
 			e.Log.Error("facts", "rule", rc.ID, "err", err)
 			continue
 		}
+		if !Usable(rc.Rule, facts, expected) {
+			continue
+		}
 		hit, ok := Evaluate(rc.Rule, facts, now)
 		if !ok {
 			continue
 		}
-		if err := e.deliver(ctx, rc, hit, now); err != nil {
+		if err := e.deliver(ctx, rc, hit, now, facts.DataDate); err != nil {
 			e.Log.Error("deliver", "rule", rc.ID, "err", err)
 			continue
 		}
@@ -89,8 +99,8 @@ func (e *Engine) Pass(ctx context.Context) (int, error) {
 
 // deliver claims the rule first (MarkFired) so a later write error can never make
 // the next pass fire it again; per-channel errors are logged and the loop continues.
-func (e *Engine) deliver(ctx context.Context, rc RuleCtx, hit Hit, now time.Time) error {
-	if err := e.Store.MarkFired(ctx, rc.ID, now); err != nil {
+func (e *Engine) deliver(ctx context.Context, rc RuleCtx, hit Hit, now, dataDate time.Time) error {
+	if err := e.Store.MarkFired(ctx, rc.ID, now, dataDate); err != nil {
 		return err
 	}
 	d := Delivery{RuleID: rc.ID, OwnerID: rc.OwnerID, Title: hit.Title, Body: hit.Body}

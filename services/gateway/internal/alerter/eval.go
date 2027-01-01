@@ -17,6 +17,7 @@ type Rule struct {
 	Channels                  []string
 	Once, Fired               bool
 	FiredAt                   *time.Time
+	FiredData                 *time.Time // session of the data behind the last fire; nil when unknown
 	CreatedAt                 time.Time
 }
 
@@ -30,6 +31,7 @@ type NewsItem struct {
 // Price is in nghìn đồng.
 type Facts struct {
 	Price, VolRatio, Convergence *float64
+	DataDate                     time.Time // session Price, VolRatio or Convergence belongs to
 	Phase, PrevPhase             string
 	PhaseDate                    time.Time // date of the latest sector_waves row
 	News                         []NewsItem
@@ -41,6 +43,37 @@ type Prefs struct{ QuietFrom, QuietTo string }
 
 func num(v float64) string { return strconv.FormatFloat(v, 'f', 2, 64) }
 
+// Usable reports whether the facts may fire the rule. Price, volume and score rules need data
+// of the expected session or newer, and a repeating rule needs a newer session than the one it
+// last fired on. Phase and news rules compare their own dates in Evaluate.
+func Usable(r Rule, f Facts, expected time.Time) bool {
+	if r.Kind == "phase" || r.Kind == "news" {
+		return true
+	}
+	if f.DataDate.IsZero() || expected.IsZero() {
+		return false
+	}
+	day := dayKey(f.DataDate, time.UTC)
+	if day < dayKey(expected, time.UTC) {
+		return false
+	}
+	if r.Once || r.FiredAt == nil {
+		return true
+	}
+	if r.FiredData != nil {
+		return day > dayKey(*r.FiredData, time.UTC)
+	}
+	return day > dayKey(*r.FiredAt, vn)
+}
+
+// session is the "which day is this number from" line of a message.
+func session(f Facts) string {
+	if f.DataDate.IsZero() {
+		return ""
+	}
+	return " Dữ liệu phiên " + f.DataDate.Format("02/01/2006") + "."
+}
+
 // Evaluate reports whether the rule fires for the given facts.
 func Evaluate(r Rule, f Facts, now time.Time) (Hit, bool) {
 	switch r.Kind {
@@ -50,21 +83,21 @@ func Evaluate(r Rule, f Facts, now time.Time) (Hit, bool) {
 		}
 		if r.Kind == "above" && *f.Price >= *r.Value {
 			return Hit{r.Target + " vượt " + num(*r.Value),
-				fmt.Sprintf("Giá %s ≥ ngưỡng %s (nghìn ₫).", num(*f.Price), num(*r.Value))}, true
+				fmt.Sprintf("Giá %s ≥ ngưỡng %s (nghìn ₫).", num(*f.Price), num(*r.Value)) + session(f)}, true
 		}
 		if r.Kind == "below" && *f.Price <= *r.Value {
 			return Hit{r.Target + " thủng " + num(*r.Value),
-				fmt.Sprintf("Giá %s ≤ ngưỡng %s (nghìn ₫).", num(*f.Price), num(*r.Value))}, true
+				fmt.Sprintf("Giá %s ≤ ngưỡng %s (nghìn ₫).", num(*f.Price), num(*r.Value)) + session(f)}, true
 		}
 	case "vol":
 		if r.Value != nil && f.VolRatio != nil && *f.VolRatio >= *r.Value {
 			return Hit{r.Target + " khối lượng đột biến",
-				fmt.Sprintf("Khối lượng gấp %s lần TB20 (ngưỡng %s lần).", num(*f.VolRatio), num(*r.Value))}, true
+				fmt.Sprintf("Khối lượng gấp %s lần TB20 (ngưỡng %s lần).", num(*f.VolRatio), num(*r.Value)) + session(f)}, true
 		}
 	case "score":
 		if r.Value != nil && f.Convergence != nil && *f.Convergence >= *r.Value {
 			return Hit{r.Target + " điểm hội tụ " + num(*f.Convergence),
-				fmt.Sprintf("Điểm hội tụ %s ≥ ngưỡng %s.", num(*f.Convergence), num(*r.Value))}, true
+				fmt.Sprintf("Điểm hội tụ %s ≥ ngưỡng %s.", num(*f.Convergence), num(*r.Value)) + session(f)}, true
 		}
 	case "phase":
 		since := r.CreatedAt
