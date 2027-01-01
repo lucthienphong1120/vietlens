@@ -40,6 +40,15 @@ func TestShapeFreeLocksPlanAndAnalystPoints(t *testing.T) {
 	}
 }
 
+// A stock without a plan must not be sold as a locked one.
+func TestShapeFreeKeepsNoPlanNull(t *testing.T) {
+	v := sampleView()
+	v.Plan = domain.Lockable[[]domain.PlanItem]{}
+	if b, _ := json.Marshal(Shape(v, For(Free))); !strings.Contains(string(b), `"plan":null`) {
+		t.Errorf("free, no plan: %s", b)
+	}
+}
+
 func TestShapePaidTiersSeeEverything(t *testing.T) {
 	for _, tier := range []Tier{Pro, Max, Team} {
 		got := Shape(sampleView(), For(tier))

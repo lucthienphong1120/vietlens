@@ -135,6 +135,27 @@ func TestBuildStockViewNullPlan(t *testing.T) {
 	}
 }
 
+// No plan is a gap only at the stages that carry one; elsewhere the page says why there is none.
+func TestBuildStockViewNoPlanByStage(t *testing.T) {
+	for stage, gap := range map[string]bool{
+		"base_early": true, "near_pivot": true, "breakout": true, "extended": true,
+		"sideways": false, "weakening": false, "downtrend": false,
+	} {
+		sc := hpgScore()
+		sc.Stage, sc.Plan = stage, nil
+		v, meta, err := buildStockView(hpg, lastBar, prevBar, sc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := slices.Contains(meta.Missing, "plan"); got != gap {
+			t.Errorf("%s: plan missing = %v, want %v", stage, got, gap)
+		}
+		if b, _ := json.Marshal(v); !strings.Contains(string(b), `"plan":null`) {
+			t.Errorf("%s: plan must stay null on the wire", stage)
+		}
+	}
+}
+
 func TestBuildStockViewEdgeCases(t *testing.T) {
 	t.Run("no previous bar means change 0", func(t *testing.T) {
 		v, _, err := buildStockView(hpg, lastBar, barRow{}, hpgScore())

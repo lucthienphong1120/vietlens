@@ -166,10 +166,11 @@ func buildStockView(sym symbolRow, last, prev barRow, score *scoreRow) (domain.S
 		}
 		view.Convergence, view.EarlyScore = score.Convergence, score.EarlyScore
 		view.Verdict, view.Stage = verdict.Label(), stage.Label()
-		if plan == nil { // empty or JSON null: no plan stored, keep view.Plan null
-			missing = append(missing, "plan")
-		} else {
+		switch { // no plan stored (empty or JSON null) keeps view.Plan null
+		case plan != nil:
 			view.Plan = domain.Open(plan)
+		case stage.HasPlan(): // a gap; at the other stages having no plan is the answer
+			missing = append(missing, "plan")
 		}
 	}
 

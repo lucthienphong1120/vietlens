@@ -133,6 +133,15 @@ func (s Stage) Label() string                   { o, _ := stages.find(s); return
 func (s Stage) Tone() Tone                      { o, _ := stages.find(s); return o.tone }
 func StageFromLabel(label string) (Stage, bool) { return stages.byLabel(label) }
 
+// HasPlan reports whether the pipeline builds a trade plan at this stage (docs/10 §9).
+func (s Stage) HasPlan() bool {
+	switch s {
+	case StageBaseEarly, StageNearPivot, StageBreakout, StageExtended:
+		return true
+	}
+	return false
+}
+
 // Flag qualifies a stage (doc 10 §1).
 type Flag string
 

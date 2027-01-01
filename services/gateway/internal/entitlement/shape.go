@@ -11,7 +11,8 @@ import (
 // Locked parts are replaced by {locked:true, upgrade:<tier>} — the real values
 // are dropped, not hidden. v is never mutated: cached views are shared.
 func Shape(v domain.StockView, e Entitlements) domain.StockView {
-	if !e.TradePlanVisible {
+	// Without a plan there is nothing to unlock: null tells the page to say why.
+	if !e.TradePlanVisible && v.Plan.Value != nil {
 		v.Plan = v.Plan.Lock(string(UpgradeFor(func(x Entitlements) bool { return x.TradePlanVisible })))
 	}
 	if !e.FullAnalystDetail {

@@ -207,12 +207,12 @@ func TestStockReadsRationale(t *testing.T) {
 			t.Errorf("%s reported missing although the rationale has it: %v", m, meta.Missing)
 		}
 	}
-	// HSG has a score row without rationale
+	// HSG has a score row without rationale; sideways, so no plan is not a gap
 	_, meta, err = pg.Stock(ctx, "HSG")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !contains(meta.Missing, "lead") || !contains(meta.Missing, "plan") {
+	if !contains(meta.Missing, "lead") || contains(meta.Missing, "plan") {
 		t.Errorf("HSG missing %v", meta.Missing)
 	}
 }
